@@ -1,0 +1,54 @@
+# Public dataset sources used by NEXUS (Phase 2).
+# Every file is pinned by version and SHA-256 so downloads are reproducible.
+# data_origin for all rows loaded from these files is "real" (public).
+
+datasets:
+  dataco:
+    title: "DataCo SMART SUPPLY CHAIN FOR BIG DATA ANALYSIS"
+    role: primary
+    publisher: "Mendeley Data (Constante, Silva, Pereira; Instituto Politecnico de Leiria)"
+    landing_page: "https://data.mendeley.com/datasets/8gx2fvg2k6/5"
+    doi: "10.17632/8gx2fvg2k6.5"
+    version: 5
+    licence: "CC BY 4.0"
+    licence_url: "http://creativecommons.org/licenses/by/4.0"
+    citation: >-
+      Constante, Fabian; Silva, Fernando; Pereira, António (2019),
+      "DataCo SMART SUPPLY CHAIN FOR BIG DATA ANALYSIS", Mendeley Data, V5,
+      doi: 10.17632/8gx2fvg2k6.5
+    target_dir: data/raw/dataco
+    files:
+      - name: DataCoSupplyChainDataset.csv
+        url: "https://data.mendeley.com/public-files/datasets/8gx2fvg2k6/files/72784be5-36d3-44fe-b75d-0edbf1999f65/file_downloaded"
+        sha256: fa6d022ed437155e1a2f0378710602848703c8a7f203f7ff5d77805bf8480aa6
+        size_bytes: 95910149
+        encoding: latin-1
+      - name: DescriptionDataCoSupplyChain.csv
+        url: "https://data.mendeley.com/public-files/datasets/8gx2fvg2k6/files/29dc7b05-dda6-4834-8354-5b5cc44430df/file_downloaded"
+        sha256: 9828e34669bd6d77e3b4463364cc44a5d52446b5e246fc258758cfe592566c4b
+        size_bytes: 3444
+        encoding: latin-1
+    # tokenized_access_logs.csv (clickstream, ~95 MB) is deliberately not downloaded:
+    # it has no shipment, supplier or inventory content and no join key to orders.
+
+  usaid_scms:
+    title: "Supply Chain Shipment Pricing Data (USAID SCMS)"
+    role: secondary_benchmark
+    publisher: "USAID (data.usaid.gov)"
+    landing_page: "https://data.amerigeoss.org/dataset/supply-chain-shipment-pricing-data"
+    licence: "Public (US Government open data); verify on source page before redistribution"
+    target_dir: data/raw/usaid_scms
+    files:
+      - name: SCMS_Delivery_History_Dataset.csv
+        url: "https://data.usaid.gov/api/views/a3rc-nmf6/rows.csv?accessType=DOWNLOAD"
+        sha256: null   # filled on first download; the export endpoint is not versioned
+        encoding: utf-8
+
+  olist:
+    title: "Brazilian E-Commerce Public Dataset by Olist"
+    role: evaluated_not_used
+    landing_page: "https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce"
+    licence: "CC BY-NC-SA 4.0"
+    note: >-
+      Requires a Kaggle account. Evaluated from its published schema only.
+      Not needed for the MVP; see reports/phase2/dataset_evaluation.md.

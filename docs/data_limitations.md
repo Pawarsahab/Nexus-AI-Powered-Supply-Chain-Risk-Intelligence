@@ -1,0 +1,60 @@
+# Data limitations (DataCo, Phase 2)
+
+Each limitation lists what was measured, what it means for NEXUS, and how later phases handle it. Numbers come from `reports/phase2/data_quality_report.md`.
+
+## L1. The late flag is mostly a function of shipping mode
+
+- **Measured.** Scheduled days are fixed per mode (Same Day 0, First Class 1, Second Class 2, Standard 4). Real days are uniform within a mode (chi-square p = 0.87 Standard, 0.99 Second Class, 0.05 Same Day) and First Class always takes exactly 2 days. Late rate: First Class 95.3%, Second Class 76.7%, Same Day 46.2%, Standard 38.1%. A mode-only rule is right on 69.44% of orders. Late rate barely varies by market (54.1% to 55.3%).
+- **Meaning.** The source looks generated with random transit times per mode. Features known at order time (product, customer, market, quantity, date) are unlikely to add much signal beyond mode.
+- **Handling.** Phase 5 reports the mode-only rule as a baseline that every model must beat, and reports the actual lift honestly. Any synthetic carrier or route effect added for demo realism is kept in a separate, labelled target and never mixed into the metrics for the real label.
+
+## L2. No actual delivery timestamp
+
+- **Measured.** `shipping_date` always equals `order_date + days_real` (whole days) except Same Day orders, which always show 12 hours elapsed regardless of `days_real` (0 or 1).
+- **Meaning.** "Real shipping days" is the only outcome; there is no separate dispatch and delivery date, and no intermediate tracking events.
+- **Handling.** `core.shipments` stores promised and actual transit days. `shipment_events` (dispatch, in transit, delivered) are synthetic and derived from these durations, and are labelled so. For Same Day, `days_real` is the source of truth, not the timestamp.
+
+## L3. Cancelled shipments carry late flag 0
+
+- **Measured.** 4,423 order-item rows (1,650 of the 2,855 cancelled orders) have `days_real > days_scheduled` but flag 0; all are `Shipping canceled`. The flag is otherwise exact.
+- **Handling.** Cancelled orders are excluded from delay-model training and from OTD (a cancelled shipment is neither on time nor late). They count in the cancellation-rate KPI.
+
+## L4. Structural break from October 2017
+
+- **Measured.** Median monthly units 11,463 before vs 2,124 after; orders become single-item (1.02 items per order); 18 products appear only after and 87 only before; only Europe and Pacific Asia remain; five departments (Book Shop, Discs Shop, Health and Beauty, Pet Shop, Technology) exist only after the break.
+- **Handling.** Forecasting (Phase 7) uses 2015-01 to 2017-09 as the main training and backtest window. Products that exist only after the break get a naive baseline and are flagged "insufficient history". Dashboards show the break as an annotated event.
+
+## L5. Market is confounded with time
+
+- **Measured.** In 26 of 37 months every order goes to a single market.
+- **Handling.** No causal reading of market effects. Time-based splits will also shift market mix; Phase 5 reports metrics by market to make this visible.
+
+## L6. Customer geography is the store, not the destination
+
+- **Measured.** Customer country is only "EE. UU." or "Puerto Rico"; destination country matches the customer country on 7.83% of orders; latitude and longitude lie in the US/Puerto Rico store area while orders go to 164 countries.
+- **Handling.** Destination analytics use `order_country`, `order_region` and `market`. Store coordinates are kept as origin-store context only. Destination coordinates for maps come from a country centroid lookup (derived, labelled) in Phase 3.
+
+## L7. Missing supply-side entities
+
+- **Measured.** No supplier, warehouse, carrier, route, inventory, purchase order, capacity or freight-cost columns exist.
+- **Handling.** Generated synthetically under `data/synthetic/` with seeded, versioned generators (Phase 3), specified in `synthetic_data_requirements.md`. Every such row has `data_origin = 'synthetic'`. Module C, E (inventory part), F and I results are labelled as computed on synthetic operational data.
+
+## L8. Redundant, constant and personal columns
+
+- **Measured.** Six column pairs are identical on every row (for example `benefit_per_order` = `order_profit_per_order`). `customer_email`, `customer_password` are masked constants; `product_description` is empty; `product_status` is always 0. First name, last name and street are personal data.
+- **Handling.** Redundant and constant columns are dropped in staging. Personal names and streets are not loaded at all (not needed for any requirement; privacy by default). The raw file stays untouched in `data/raw/`.
+
+## L9. Single list price and rounded discount rate
+
+- **Measured.** Each product has one price for the whole period. The discount rate is rounded to 2 decimals (true 0.055 shown as 0.06); 70 rows differ by more than that rounding.
+- **Handling.** Price-volatility KPIs for suppliers (Module C) must come from synthetic purchase prices, not DataCo list prices. Staging recomputes the exact discount rate as `discount / sales` and keeps the published one for reference.
+
+## L10. Naming and text issues
+
+- **Measured.** Several names are misleading (`sales_per_customer` is item-level, `order_profit_per_order` is item-level). Text columns have trailing spaces (e.g. 17,925 `order_region` values). The file is Latin-1. City names repeat across countries (64 city names map to more than one country). Category name "Electronics" is used by two category ids (13 and 37).
+- **Handling.** snake_case renaming with corrected meanings in the data dictionary; trimming in staging; Latin-1 decoding; cities keyed by (city, country); categories keyed by id, with the duplicate name disambiguated as "Electronics (13)" and "Electronics (37)".
+
+## L11. Concentrated demand
+
+- **Measured.** 8 of 118 products make up 80% of units; 31 products have 13 weeks of history or less.
+- **Handling.** Phase 7 reports forecast accuracy separately for high-volume and long-tail series and does not average them into one headline number.

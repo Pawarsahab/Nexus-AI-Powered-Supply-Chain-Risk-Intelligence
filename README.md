@@ -1,0 +1,45 @@
+# NEXUS Supply Chain Intelligence
+
+**Predict Risks. Optimize Operations. Make Smarter Decisions.**
+
+NEXUS is an AI-powered supply chain risk intelligence platform: delay prediction, supplier risk, demand and inventory forecasting, network analytics, optimization, scenario simulation and an evidence-backed AI analyst. Every number comes from SQL, statistics, ML or a solver; the LLM only explains.
+
+> Status: **Phase 2 of 16 (data understanding)**. See `docs/progress.md`.
+
+## Repository layout
+
+```
+backend/        FastAPI app (from Phase 3/13): api, core, database, schemas, services,
+                models, analytics, agents, graph, optimization, simulation, alerts, rag, jobs
+frontend/       Next.js app (Phase 14)
+data/           raw/ (public, downloaded), staging/, processed/, synthetic/  -- not committed
+pipelines/      data pipelines; pipelines/profiling = Phase 2 profiling library
+ml/             shipment_delay, supplier_risk, demand_forecasting, evaluation
+scripts/        command-line entry points
+configs/        dataset sources, data dictionary metadata, later model/synthetic configs
+reports/        generated reports (reports/phase2/...)
+docs/           requirements, data docs, decisions (ADRs), progress tracker
+tests/          tests for pipelines and scripts
+notebooks/      exploratory notebooks (Phase 4)
+documents/      synthetic policy and contract documents (Phase 10)
+docker/         Dockerfiles (Phase 3 onwards)
+```
+
+## Phase 2 quick start (Windows PowerShell)
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements-data.txt
+python scripts/download_data.py dataco
+python scripts/profile_dataco.py
+python -m pytest
+```
+
+Outputs: `reports/phase2/data_quality_report.md`, `reports/phase2/dataco_profile.json`, `docs/data_dictionary.md`.
+
+## Data
+
+Primary dataset: DataCo SMART SUPPLY CHAIN FOR BIG DATA ANALYSIS (Constante, Silva, Pereira, 2019), Mendeley Data V5, doi:10.17632/8gx2fvg2k6.5, licensed CC BY 4.0. NEXUS modifies it (renaming, cleaning, dropping personal fields) and adds clearly labelled synthetic supply-side data. Real, synthetic and derived data are always kept apart and labelled.
+
+Data docs: `docs/dataset_evaluation.md`, `docs/data_download.md`, `docs/data_dictionary.md`, `docs/data_limitations.md`, `docs/synthetic_data_requirements.md`.

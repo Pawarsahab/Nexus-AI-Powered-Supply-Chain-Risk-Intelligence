@@ -1,0 +1,493 @@
+# Data dictionary metadata for DataCoSupplyChainDataset.csv (DataCo v5, CC BY 4.0).
+# This file holds the human-curated meaning of each column. Measured statistics
+# (null %, distinct counts, ranges) are added by scripts/profile_dataco.py and
+# written to docs/data_dictionary.md, so no number in the dictionary is typed by hand.
+#
+# Fields
+#   column      snake_case name used everywhere in NEXUS code
+#   source      exact header in the CSV (trailing spaces in the CSV are stripped on load)
+#   grain       the entity the value really describes, found by functional-dependency checks
+#   role        key | attribute | measure | target | leakage | pii | constant | redundant
+#   at_prediction  yes | no | n/a : is the value known when an order is placed?
+#                  Delay-model features may only use "yes" columns (FR-B-2).
+#   maps_to     planned Phase 3 location (schema.table.column) or "drop"
+#   source_description  wording from DescriptionDataCoSupplyChain.csv, shortened
+#   notes       what profiling showed
+
+columns:
+  - column: payment_type
+    source: Type
+    grain: order
+    role: attribute
+    at_prediction: "yes"
+    maps_to: core.orders.payment_type
+    source_description: Type of transaction made
+    notes: DEBIT, TRANSFER, PAYMENT, CASH.
+
+  - column: days_for_shipping_real
+    source: Days for shipping (real)
+    grain: order
+    role: leakage
+    at_prediction: "no"
+    maps_to: core.shipments.actual_transit_days
+    source_description: Actual shipping days of the purchased product
+    notes: Outcome. Equals shipping_date minus order_date in whole days, except Same Day orders, which always show 12 hours elapsed. Never a feature.
+
+  - column: days_for_shipment_scheduled
+    source: Days for shipment (scheduled)
+    grain: order
+    role: attribute
+    at_prediction: "yes"
+    maps_to: core.shipments.promised_transit_days
+    source_description: Days of scheduled delivery of the purchased product
+    notes: Fully determined by shipping_mode (Same Day 0, First 1, Second 2, Standard 4).
+
+  - column: benefit_per_order
+    source: Benefit per order
+    grain: order_item
+    role: redundant
+    at_prediction: "no"
+    maps_to: drop
+    source_description: Earnings per order placed
+    notes: Identical to order_profit_per_order on every row; item-level despite the name.
+
+  - column: sales_per_customer
+    source: Sales per customer
+    grain: order_item
+    role: redundant
+    at_prediction: "yes"
+    maps_to: drop
+    source_description: Total sales per customer
+    notes: Identical to order_item_total on every row; the name is misleading.
+
+  - column: delivery_status
+    source: Delivery Status
+    grain: order
+    role: leakage
+    at_prediction: "no"
+    maps_to: core.shipments.delivery_status
+    source_description: Advance shipping, Late delivery, Shipping canceled, Shipping on time
+    notes: Post-delivery outcome, a relabelling of the target. Never a feature.
+
+  - column: late_delivery_risk
+    source: Late_delivery_risk
+    grain: order
+    role: target
+    at_prediction: "no"
+    maps_to: core.shipments.is_late
+    source_description: 1 if late, 0 if not
+    notes: Equals days_real > days_scheduled except on cancelled shipments, which are 0.
+
+  - column: category_id
+    source: Category Id
+    grain: product
+    role: key
+    at_prediction: "yes"
+    maps_to: core.product_categories.category_id
+    source_description: Product category code
+    notes: Determines department_id.
+
+  - column: category_name
+    source: Category Name
+    grain: product
+    role: attribute
+    at_prediction: "yes"
+    maps_to: core.product_categories.name
+    source_description: Description of the product category
+    notes: 51 ids but 50 names; one name is shared by two ids (see relationship checks).
+
+  - column: customer_city
+    source: Customer City
+    grain: customer
+    role: attribute
+    at_prediction: "yes"
+    maps_to: core.customers.city
+    source_description: City where the customer made the purchase
+    notes: US and Puerto Rico only, while orders ship worldwide. Describes the purchase store, not the destination.
+
+  - column: customer_country
+    source: Customer Country
+    grain: customer
+    role: attribute
+    at_prediction: "yes"
+    maps_to: core.customers.country
+    source_description: Country where the customer made the purchase
+    notes: Two values, "EE. UU." (Spanish for USA) and Puerto Rico; normalise to ISO codes.
+
+  - column: customer_email
+    source: Customer Email
+    grain: customer
+    role: constant
+    at_prediction: n/a
+    maps_to: drop
+    source_description: Customer's email
+    notes: Masked to XXXXXXXXX on every row.
+
+  - column: customer_fname
+    source: Customer Fname
+    grain: customer
+    role: pii
+    at_prediction: n/a
+    maps_to: drop
+    source_description: Customer name
+    notes: Personal name. Not loaded; customers are referenced by id only.
+
+  - column: customer_id
+    source: Customer Id
+    grain: customer
+    role: key
+    at_prediction: "yes"
+    maps_to: core.customers.customer_id
+    source_description: Customer ID
+    notes: Identical to order_customer_id on every row.
+
+  - column: customer_lname
+    source: Customer Lname
+    grain: customer
+    role: pii
+    at_prediction: n/a
+    maps_to: drop
+    source_description: Customer last name
+    notes: Personal name. Not loaded.
+
+  - column: customer_password
+    source: Customer Password
+    grain: customer
+    role: constant
+    at_prediction: n/a
+    maps_to: drop
+    source_description: Masked customer key
+    notes: Masked to XXXXXXXXX on every row.
+
+  - column: customer_segment
+    source: Customer Segment
+    grain: customer
+    role: attribute
+    at_prediction: "yes"
+    maps_to: core.customers.segment
+    source_description: Consumer, Corporate, Home Office
+    notes: ""
+
+  - column: customer_state
+    source: Customer State
+    grain: customer
+    role: attribute
+    at_prediction: "yes"
+    maps_to: core.customers.state
+    source_description: State of the store where the purchase is registered
+    notes: ""
+
+  - column: customer_street
+    source: Customer Street
+    grain: customer
+    role: pii
+    at_prediction: n/a
+    maps_to: drop
+    source_description: Street of the store where the purchase is registered
+    notes: Street address. Not loaded.
+
+  - column: customer_zipcode
+    source: Customer Zipcode
+    grain: customer
+    role: attribute
+    at_prediction: "yes"
+    maps_to: core.customers.zipcode
+    source_description: Customer zipcode
+    notes: Stored as float in the CSV; load as text with leading zeros restored.
+
+  - column: department_id
+    source: Department Id
+    grain: product
+    role: key
+    at_prediction: "yes"
+    maps_to: core.departments.department_id
+    source_description: Department code of store
+    notes: 11 departments. Used as the basis for synthetic supplier assignment.
+
+  - column: department_name
+    source: Department Name
+    grain: product
+    role: attribute
+    at_prediction: "yes"
+    maps_to: core.departments.name
+    source_description: Department name of store
+    notes: One value has a trailing space ("Health and Beauty "); trim on load.
+
+  - column: latitude
+    source: Latitude
+    grain: customer
+    role: attribute
+    at_prediction: "yes"
+    maps_to: core.customers.store_lat
+    source_description: Latitude of the store
+    notes: Store location (US / Puerto Rico), not the delivery destination.
+
+  - column: longitude
+    source: Longitude
+    grain: customer
+    role: attribute
+    at_prediction: "yes"
+    maps_to: core.customers.store_lon
+    source_description: Longitude of the store
+    notes: Store location, not the delivery destination.
+
+  - column: market
+    source: Market
+    grain: order
+    role: attribute
+    at_prediction: "yes"
+    maps_to: core.orders.market
+    source_description: Africa, Europe, LATAM, Pacific Asia, USCA
+    notes: Destination market.
+
+  - column: order_city
+    source: Order City
+    grain: order
+    role: attribute
+    at_prediction: "yes"
+    maps_to: core.orders.dest_city
+    source_description: Destination city of the order
+    notes: City names are not unique across countries; always pair with order_country.
+
+  - column: order_country
+    source: Order Country
+    grain: order
+    role: attribute
+    at_prediction: "yes"
+    maps_to: core.orders.dest_country
+    source_description: Destination country of the order
+    notes: Spanish country names; map to ISO 3166 in Phase 3.
+
+  - column: order_customer_id
+    source: Order Customer Id
+    grain: order
+    role: redundant
+    at_prediction: "yes"
+    maps_to: core.orders.customer_id
+    source_description: Customer order code
+    notes: Identical to customer_id.
+
+  - column: order_date
+    source: order date (DateOrders)
+    grain: order
+    role: attribute
+    at_prediction: "yes"
+    maps_to: core.orders.order_ts
+    source_description: Date on which the order is made
+    notes: Format m/d/Y H:M, no time zone. This is the prediction timestamp for Module B.
+
+  - column: order_id
+    source: Order Id
+    grain: order
+    role: key
+    at_prediction: "yes"
+    maps_to: core.orders.order_id
+    source_description: Order code
+    notes: One order has one shipment (all order-level fields are constant within an order).
+
+  - column: order_item_cardprod_id
+    source: Order Item Cardprod Id
+    grain: order_item
+    role: redundant
+    at_prediction: "yes"
+    maps_to: drop
+    source_description: Product code generated through the RFID reader
+    notes: Identical to product_card_id.
+
+  - column: order_item_discount
+    source: Order Item Discount
+    grain: order_item
+    role: measure
+    at_prediction: "yes"
+    maps_to: core.order_items.discount_amount
+    source_description: Order item discount value
+    notes: ""
+
+  - column: order_item_discount_rate
+    source: Order Item Discount Rate
+    grain: order_item
+    role: measure
+    at_prediction: "yes"
+    maps_to: core.order_items.discount_rate
+    source_description: Order item discount percentage
+    notes: Fraction 0 to 0.25, not a percentage.
+
+  - column: order_item_id
+    source: Order Item Id
+    grain: order_item
+    role: key
+    at_prediction: "yes"
+    maps_to: core.order_items.order_item_id
+    source_description: Order item code
+    notes: Unique per row; the natural primary key of the file.
+
+  - column: order_item_product_price
+    source: Order Item Product Price
+    grain: order_item
+    role: measure
+    at_prediction: "yes"
+    maps_to: core.order_items.unit_price
+    source_description: Price of product without discount
+    notes: Equals product_price on every row (no price history).
+
+  - column: order_item_profit_ratio
+    source: Order Item Profit Ratio
+    grain: order_item
+    role: measure
+    at_prediction: "no"
+    maps_to: core.order_items.profit_ratio
+    source_description: Order item profit ratio
+    notes: Realised profit; can be strongly negative. Not a delay feature.
+
+  - column: order_item_quantity
+    source: Order Item Quantity
+    grain: order_item
+    role: measure
+    at_prediction: "yes"
+    maps_to: core.order_items.quantity
+    source_description: Number of products per order item
+    notes: 1 to 5. Basis of demand_history.
+
+  - column: sales
+    source: Sales
+    grain: order_item
+    role: measure
+    at_prediction: "yes"
+    maps_to: core.order_items.gross_amount
+    source_description: Value in sales
+    notes: Equals unit_price x quantity.
+
+  - column: order_item_total
+    source: Order Item Total
+    grain: order_item
+    role: measure
+    at_prediction: "yes"
+    maps_to: core.order_items.net_amount
+    source_description: Total amount per order item
+    notes: Equals sales minus order_item_discount.
+
+  - column: order_profit_per_order
+    source: Order Profit Per Order
+    grain: order_item
+    role: measure
+    at_prediction: "no"
+    maps_to: core.order_items.profit_amount
+    source_description: Order profit per order
+    notes: Item-level despite the name; realised profit.
+
+  - column: order_region
+    source: Order Region
+    grain: order
+    role: attribute
+    at_prediction: "yes"
+    maps_to: core.orders.dest_region
+    source_description: World region where the order is delivered
+    notes: 23 regions; nested inside market.
+
+  - column: order_state
+    source: Order State
+    grain: order
+    role: attribute
+    at_prediction: "yes"
+    maps_to: core.orders.dest_state
+    source_description: State of the destination region
+    notes: Latin-1 accents; file is decoded as latin-1.
+
+  - column: order_status
+    source: Order Status
+    grain: order
+    role: leakage
+    at_prediction: "no"
+    maps_to: core.orders.order_status
+    source_description: COMPLETE, PENDING, CLOSED, CANCELED, SUSPECTED_FRAUD and others
+    notes: Snapshot status at extraction time, not at order time. CANCELED and SUSPECTED_FRAUD coincide with "Shipping canceled".
+
+  - column: order_zipcode
+    source: Order Zipcode
+    grain: order
+    role: attribute
+    at_prediction: "yes"
+    maps_to: core.orders.dest_zipcode
+    source_description: Destination zipcode
+    notes: Mostly missing; present only for some USCA orders. Not usable as a general feature.
+
+  - column: product_card_id
+    source: Product Card Id
+    grain: product
+    role: key
+    at_prediction: "yes"
+    maps_to: core.products.product_id
+    source_description: Product code
+    notes: 118 products in the sold history.
+
+  - column: product_category_id
+    source: Product Category Id
+    grain: product
+    role: redundant
+    at_prediction: "yes"
+    maps_to: core.products.category_id
+    source_description: Product category code
+    notes: Identical to category_id.
+
+  - column: product_description
+    source: Product Description
+    grain: product
+    role: constant
+    at_prediction: n/a
+    maps_to: drop
+    source_description: Product description
+    notes: Empty on every row.
+
+  - column: product_image
+    source: Product Image
+    grain: product
+    role: attribute
+    at_prediction: "yes"
+    maps_to: core.products.image_url
+    source_description: Link to the product page
+    notes: URLs on a non-resolving demo domain; kept only as reference text.
+
+  - column: product_name
+    source: Product Name
+    grain: product
+    role: attribute
+    at_prediction: "yes"
+    maps_to: core.products.name
+    source_description: Product name
+    notes: ""
+
+  - column: product_price
+    source: Product Price
+    grain: product
+    role: attribute
+    at_prediction: "yes"
+    maps_to: core.products.list_price
+    source_description: Product price
+    notes: One price per product over the whole period.
+
+  - column: product_status
+    source: Product Status
+    grain: product
+    role: constant
+    at_prediction: n/a
+    maps_to: drop
+    source_description: 1 not available, 0 available
+    notes: 0 on every row; no stock information in the source.
+
+  - column: shipping_date
+    source: shipping date (DateOrders)
+    grain: order
+    role: leakage
+    at_prediction: "no"
+    maps_to: core.shipments.shipped_ts
+    source_description: Exact date and time of shipment
+    notes: Equals order_date + days_for_shipping_real. Despite the name it marks the end of the shipping interval used for lateness.
+
+  - column: shipping_mode
+    source: Shipping Mode
+    grain: order
+    role: attribute
+    at_prediction: "yes"
+    maps_to: core.shipments.shipping_mode
+    source_description: Standard Class, First Class, Second Class, Same Day
+    notes: The strongest single driver of the late flag (see data quality report).

@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Data: raw and generated data are never committed; scripts and hashes are.
+data/raw/**
+data/staging/**
+data/processed/**
+data/synthetic/**
+!data/**/.gitkeep
+*.part
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Notebooks
+.ipynb_checkpoints/
+
+# ML artefacts
+mlruns/
+mlartifacts/
+*.pkl
+*.joblib
+
+# Frontend
+node_modules/
+.next/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

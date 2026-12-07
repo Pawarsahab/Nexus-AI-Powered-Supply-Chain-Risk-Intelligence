@@ -1,0 +1,1903 @@
+{
+  "dataset": "dataco",
+  "rows": 180519,
+  "columns": 53,
+  "column_profile": [
+    {
+      "column": "payment_type",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 4,
+      "min": null,
+      "max": null,
+      "mean": NaN,
+      "top_value": "DEBIT",
+      "top_share": 0.3839
+    },
+    {
+      "column": "days_for_shipping_real",
+      "dtype": "int64",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 7,
+      "min": 0,
+      "max": 6,
+      "mean": 3.4977,
+      "top_value": 2,
+      "top_share": 0.3136
+    },
+    {
+      "column": "days_for_shipment_scheduled",
+      "dtype": "int64",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 4,
+      "min": 0,
+      "max": 4,
+      "mean": 2.9318,
+      "top_value": 4,
+      "top_share": 0.5969
+    },
+    {
+      "column": "benefit_per_order",
+      "dtype": "float64",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 21998,
+      "min": -4274.97998,
+      "max": 911.7999878,
+      "mean": 21.975,
+      "top_value": 0.0,
+      "top_share": 0.0065
+    },
+    {
+      "column": "sales_per_customer",
+      "dtype": "float64",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 2927,
+      "min": 7.489999771,
+      "max": 1939.98999,
+      "mean": 183.1076,
+      "top_value": 122.8399963,
+      "top_share": 0.007
+    },
+    {
+      "column": "delivery_status",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 4,
+      "min": null,
+      "max": null,
+      "mean": NaN,
+      "top_value": "Late delivery",
+      "top_share": 0.5483
+    },
+    {
+      "column": "late_delivery_risk",
+      "dtype": "int64",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 2,
+      "min": 0,
+      "max": 1,
+      "mean": 0.5483,
+      "top_value": 1,
+      "top_share": 0.5483
+    },
+    {
+      "column": "category_id",
+      "dtype": "int64",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 51,
+      "min": 2,
+      "max": 76,
+      "mean": 31.8515,
+      "top_value": 17,
+      "top_share": 0.136
+    },
+    {
+      "column": "category_name",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 50,
+      "min": null,
+      "max": null,
+      "mean": NaN,
+      "top_value": "Cleats",
+      "top_share": 0.136
+    },
+    {
+      "column": "customer_city",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 563,
+      "min": null,
+      "max": null,
+      "mean": NaN,
+      "top_value": "Caguas",
+      "top_share": 0.3699
+    },
+    {
+      "column": "customer_country",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 2,
+      "min": null,
+      "max": null,
+      "mean": NaN,
+      "top_value": "EE. UU.",
+      "top_share": 0.6157
+    },
+    {
+      "column": "customer_email",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 1,
+      "min": null,
+      "max": null,
+      "mean": NaN,
+      "top_value": "XXXXXXXXX",
+      "top_share": 1.0
+    },
+    {
+      "column": "customer_fname",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 782,
+      "min": null,
+      "max": null,
+      "mean": NaN,
+      "top_value": "Mary",
+      "top_share": 0.3609
+    },
+    {
+      "column": "customer_id",
+      "dtype": "int64",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 20652,
+      "min": 1,
+      "max": 20757,
+      "mean": 6691.3795,
+      "top_value": 5654,
+      "top_share": 0.0003
+    },
+    {
+      "column": "customer_lname",
+      "dtype": "str",
+      "null_count": 8,
+      "null_pct": 0.004,
+      "distinct": 1109,
+      "min": null,
+      "max": null,
+      "mean": NaN,
+      "top_value": "Smith",
+      "top_share": 0.3551
+    },
+    {
+      "column": "customer_password",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 1,
+      "min": null,
+      "max": null,
+      "mean": NaN,
+      "top_value": "XXXXXXXXX",
+      "top_share": 1.0
+    },
+    {
+      "column": "customer_segment",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 3,
+      "min": null,
+      "max": null,
+      "mean": NaN,
+      "top_value": "Consumer",
+      "top_share": 0.518
+    },
+    {
+      "column": "customer_state",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 46,
+      "min": null,
+      "max": null,
+      "mean": NaN,
+      "top_value": "PR",
+      "top_share": 0.3843
+    },
+    {
+      "column": "customer_street",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 7458,
+      "min": null,
+      "max": null,
+      "mean": NaN,
+      "top_value": "9126 Wishing Expressway",
+      "top_share": 0.0007
+    },
+    {
+      "column": "customer_zipcode",
+      "dtype": "float64",
+      "null_count": 3,
+      "null_pct": 0.002,
+      "distinct": 995,
+      "min": 603.0,
+      "max": 99205.0,
+      "mean": 35921.1269,
+      "top_value": 725.0,
+      "top_share": 0.3699
+    },
+    {
+      "column": "department_id",
+      "dtype": "int64",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 11,
+      "min": 2,
+      "max": 12,
+      "mean": 5.4435,
+      "top_value": 7,
+      "top_share": 0.3704
+    },
+    {
+      "column": "department_name",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 11,
+      "min": null,
+      "max": null,
+      "mean": NaN,
+      "top_value": "Fan Shop",
+      "top_share": 0.3704
+    },
+    {
+      "column": "latitude",
+      "dtype": "float64",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 11250,
+      "min": -33.93755341,
+      "max": 48.78193283,
+      "mean": 29.72,
+      "top_value": 18.2275734,
+      "top_share": 0.0023
+    },
+    {
+      "column": "longitude",
+      "dtype": "float64",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 4487,
+      "min": -158.0259857,
+      "max": 115.2630768,
+      "mean": -84.9157,
+      "top_value": -66.3706131,
+      "top_share": 0.0212
+    },
+    {
+      "column": "market",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 5,
+      "min": null,
+      "max": null,
+      "mean": NaN,
+      "top_value": "LATAM",
+      "top_share": 0.2858
+    },
+    {
+      "column": "order_city",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 3597,
+      "min": null,
+      "max": null,
+      "mean": NaN,
+      "top_value": "Santo Domingo",
+      "top_share": 0.0122
+    },
+    {
+      "column": "order_country",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 164,
+      "min": null,
+      "max": null,
+      "mean": NaN,
+      "top_value": "Estados Unidos",
+      "top_share": 0.1376
+    },
+    {
+      "column": "order_customer_id",
+      "dtype": "int64",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 20652,
+      "min": 1,
+      "max": 20757,
+      "mean": 6691.3795,
+      "top_value": 5654,
+      "top_share": 0.0003
+    },
+    {
+      "column": "order_date",
+      "dtype": "datetime64[us]",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 65752,
+      "min": "2015-01-01T00:00:00",
+      "max": "2018-01-31T23:38:00",
+      "mean": NaN,
+      "top_value": "2015-01-01T01:24:00",
+      "top_share": 0.0
+    },
+    {
+      "column": "order_id",
+      "dtype": "int64",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 65752,
+      "min": 1,
+      "max": 77204,
+      "mean": 36221.8949,
+      "top_value": 5,
+      "top_share": 0.0
+    },
+    {
+      "column": "order_item_cardprod_id",
+      "dtype": "int64",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 118,
+      "min": 19,
+      "max": 1363,
+      "mean": 692.5098,
+      "top_value": 365,
+      "top_share": 0.1358
+    },
+    {
+      "column": "order_item_discount",
+      "dtype": "float64",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 1017,
+      "min": 0.0,
+      "max": 500.0,
+      "mean": 20.6647,
+      "top_value": 0.0,
+      "top_share": 0.0556
+    },
+    {
+      "column": "order_item_discount_rate",
+      "dtype": "float64",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 18,
+      "min": 0.0,
+      "max": 0.25,
+      "mean": 0.1017,
+      "top_value": 0.029999999,
+      "top_share": 0.0556
+    },
+    {
+      "column": "order_item_id",
+      "dtype": "int64",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 180519,
+      "min": 1,
+      "max": 180519,
+      "mean": 90260.0,
+      "top_value": 1,
+      "top_share": 0.0
+    },
+    {
+      "column": "order_item_product_price",
+      "dtype": "float64",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 75,
+      "min": 9.989999771,
+      "max": 1999.98999,
+      "mean": 141.2325,
+      "top_value": 59.99000168,
+      "top_share": 0.1375
+    },
+    {
+      "column": "order_item_profit_ratio",
+      "dtype": "float64",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 162,
+      "min": -2.75,
+      "max": 0.5,
+      "mean": 0.1206,
+      "top_value": 0.479999989,
+      "top_share": 0.0509
+    },
+    {
+      "column": "order_item_quantity",
+      "dtype": "int64",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 5,
+      "min": 1,
+      "max": 5,
+      "mean": 2.1276,
+      "top_value": 1,
+      "top_share": 0.5492
+    },
+    {
+      "column": "sales",
+      "dtype": "float64",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 193,
+      "min": 9.989999771,
+      "max": 1999.98999,
+      "mean": 203.7721,
+      "top_value": 129.9900055,
+      "top_share": 0.1239
+    },
+    {
+      "column": "order_item_total",
+      "dtype": "float64",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 2927,
+      "min": 7.489999771,
+      "max": 1939.98999,
+      "mean": 183.1076,
+      "top_value": 122.8399963,
+      "top_share": 0.007
+    },
+    {
+      "column": "order_profit_per_order",
+      "dtype": "float64",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 21998,
+      "min": -4274.97998,
+      "max": 911.7999878,
+      "mean": 21.975,
+      "top_value": 0.0,
+      "top_share": 0.0065
+    },
+    {
+      "column": "order_region",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 23,
+      "min": null,
+      "max": null,
+      "mean": NaN,
+      "top_value": "Central America",
+      "top_share": 0.157
+    },
+    {
+      "column": "order_state",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 1089,
+      "min": null,
+      "max": null,
+      "mean": NaN,
+      "top_value": "Inglaterra",
+      "top_share": 0.0372
+    },
+    {
+      "column": "order_status",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 9,
+      "min": null,
+      "max": null,
+      "mean": NaN,
+      "top_value": "COMPLETE",
+      "top_share": 0.3296
+    },
+    {
+      "column": "order_zipcode",
+      "dtype": "float64",
+      "null_count": 155679,
+      "null_pct": 86.24,
+      "distinct": 609,
+      "min": 1040.0,
+      "max": 99301.0,
+      "mean": 55426.1323,
+      "top_value": 10035.0,
+      "top_share": 0.0261
+    },
+    {
+      "column": "product_card_id",
+      "dtype": "int64",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 118,
+      "min": 19,
+      "max": 1363,
+      "mean": 692.5098,
+      "top_value": 365,
+      "top_share": 0.1358
+    },
+    {
+      "column": "product_category_id",
+      "dtype": "int64",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 51,
+      "min": 2,
+      "max": 76,
+      "mean": 31.8515,
+      "top_value": 17,
+      "top_share": 0.136
+    },
+    {
+      "column": "product_description",
+      "dtype": "float64",
+      "null_count": 180519,
+      "null_pct": 100.0,
+      "distinct": 0,
+      "min": null,
+      "max": null,
+      "mean": NaN,
+      "top_value": null,
+      "top_share": NaN
+    },
+    {
+      "column": "product_image",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 118,
+      "min": null,
+      "max": null,
+      "mean": NaN,
+      "top_value": "http://images.acmesports.sports/Perfect+Fitness+Perfect+Rip+Deck",
+      "top_share": 0.1358
+    },
+    {
+      "column": "product_name",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 118,
+      "min": null,
+      "max": null,
+      "mean": NaN,
+      "top_value": "Perfect Fitness Perfect Rip Deck",
+      "top_share": 0.1358
+    },
+    {
+      "column": "product_price",
+      "dtype": "float64",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 75,
+      "min": 9.989999771,
+      "max": 1999.98999,
+      "mean": 141.2325,
+      "top_value": 59.99000168,
+      "top_share": 0.1375
+    },
+    {
+      "column": "product_status",
+      "dtype": "int64",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 1,
+      "min": 0,
+      "max": 0,
+      "mean": 0.0,
+      "top_value": 0,
+      "top_share": 1.0
+    },
+    {
+      "column": "shipping_date",
+      "dtype": "datetime64[us]",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 63701,
+      "min": "2015-01-03T00:00:00",
+      "max": "2018-02-06T22:14:00",
+      "mean": NaN,
+      "top_value": "2015-02-01T02:35:00",
+      "top_share": 0.0001
+    },
+    {
+      "column": "shipping_mode",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "distinct": 4,
+      "min": null,
+      "max": null,
+      "mean": NaN,
+      "top_value": "Standard Class",
+      "top_share": 0.5969
+    }
+  ],
+  "missing": [
+    {
+      "column": "product_description",
+      "null_count": 180519,
+      "null_pct": 100.0
+    },
+    {
+      "column": "order_zipcode",
+      "null_count": 155679,
+      "null_pct": 86.24
+    },
+    {
+      "column": "customer_lname",
+      "null_count": 8,
+      "null_pct": 0.004
+    },
+    {
+      "column": "customer_zipcode",
+      "null_count": 3,
+      "null_pct": 0.002
+    }
+  ],
+  "duplicates": {
+    "rows": 180519,
+    "exact_duplicate_rows": 0,
+    "keys": {
+      "order_item_id": {
+        "columns": [
+          "order_item_id"
+        ],
+        "duplicate_rows": 0,
+        "distinct_keys": 180519,
+        "is_unique": true
+      },
+      "order_id+product_card_id": {
+        "columns": [
+          "order_id",
+          "product_card_id"
+        ],
+        "duplicate_rows": 39786,
+        "distinct_keys": 159763,
+        "is_unique": false
+      },
+      "order_id": {
+        "columns": [
+          "order_id"
+        ],
+        "duplicate_rows": 160669,
+        "distinct_keys": 65752,
+        "is_unique": false
+      }
+    }
+  },
+  "outliers_iqr": [
+    {
+      "column": "sales",
+      "q1": 119.98,
+      "q3": 299.95,
+      "iqr": 179.97,
+      "lower_fence": -149.975,
+      "upper_fence": 569.905,
+      "below": 0,
+      "above": 488,
+      "outlier_pct": 0.27,
+      "min": 9.99,
+      "max": 1999.99
+    },
+    {
+      "column": "order_item_total",
+      "q1": 104.38,
+      "q3": 247.4,
+      "iqr": 143.02,
+      "lower_fence": -110.15,
+      "upper_fence": 461.93,
+      "below": 0,
+      "above": 1943,
+      "outlier_pct": 1.076,
+      "min": 7.49,
+      "max": 1939.99
+    },
+    {
+      "column": "order_item_discount",
+      "q1": 5.4,
+      "q3": 29.99,
+      "iqr": 24.59,
+      "lower_fence": -31.485,
+      "upper_fence": 66.875,
+      "below": 0,
+      "above": 7537,
+      "outlier_pct": 4.175,
+      "min": 0.0,
+      "max": 500.0
+    },
+    {
+      "column": "order_item_discount_rate",
+      "q1": 0.04,
+      "q3": 0.16,
+      "iqr": 0.12,
+      "lower_fence": -0.14,
+      "upper_fence": 0.34,
+      "below": 0,
+      "above": 0,
+      "outlier_pct": 0.0,
+      "min": 0.0,
+      "max": 0.25
+    },
+    {
+      "column": "order_profit_per_order",
+      "q1": 7.0,
+      "q3": 64.8,
+      "iqr": 57.8,
+      "lower_fence": -79.7,
+      "upper_fence": 151.5,
+      "below": 13727,
+      "above": 5215,
+      "outlier_pct": 10.493,
+      "min": -4274.98,
+      "max": 911.8
+    },
+    {
+      "column": "order_item_profit_ratio",
+      "q1": 0.08,
+      "q3": 0.36,
+      "iqr": 0.28,
+      "lower_fence": -0.34,
+      "upper_fence": 0.78,
+      "below": 17300,
+      "above": 0,
+      "outlier_pct": 9.583,
+      "min": -2.75,
+      "max": 0.5
+    },
+    {
+      "column": "product_price",
+      "q1": 50.0,
+      "q3": 199.99,
+      "iqr": 149.99,
+      "lower_fence": -174.985,
+      "upper_fence": 424.975,
+      "below": 0,
+      "above": 2048,
+      "outlier_pct": 1.135,
+      "min": 9.99,
+      "max": 1999.99
+    },
+    {
+      "column": "order_item_quantity",
+      "q1": 1.0,
+      "q3": 3.0,
+      "iqr": 2.0,
+      "lower_fence": -2.0,
+      "upper_fence": 6.0,
+      "below": 0,
+      "above": 0,
+      "outlier_pct": 0.0,
+      "min": 1.0,
+      "max": 5.0
+    },
+    {
+      "column": "days_for_shipping_real",
+      "q1": 2.0,
+      "q3": 5.0,
+      "iqr": 3.0,
+      "lower_fence": -2.5,
+      "upper_fence": 9.5,
+      "below": 0,
+      "above": 0,
+      "outlier_pct": 0.0,
+      "min": 0.0,
+      "max": 6.0
+    }
+  ],
+  "business_rules": [
+    {
+      "rule": "sales = unit price x quantity",
+      "rows_checked": 180519,
+      "pass_share": 1.0,
+      "failures": 0
+    },
+    {
+      "rule": "order_item_total = sales - discount",
+      "rows_checked": 180519,
+      "pass_share": 1.0,
+      "failures": 0
+    },
+    {
+      "rule": "discount / sales = discount_rate (to 2 decimals)",
+      "rows_checked": 180519,
+      "pass_share": 0.999612,
+      "failures": 70
+    },
+    {
+      "rule": "profit ratio = profit / order_item_total",
+      "rows_checked": 180519,
+      "pass_share": 1.0,
+      "failures": 0
+    },
+    {
+      "rule": "shipping_date - order_date = days real (excluding Same Day)",
+      "rows_checked": 170782,
+      "pass_share": 1.0,
+      "failures": 0
+    },
+    {
+      "rule": "Same Day: shipping_date - order_date = 12 hours",
+      "rows_checked": 9737,
+      "pass_share": 1.0,
+      "failures": 0
+    },
+    {
+      "rule": "shipping_date >= order_date",
+      "rows_checked": 180519,
+      "pass_share": 1.0,
+      "failures": 0
+    },
+    {
+      "rule": "late flag = real > scheduled (all rows)",
+      "rows_checked": 180519,
+      "pass_share": 0.975498,
+      "failures": 4423
+    },
+    {
+      "rule": "late flag = real > scheduled (non-cancelled rows)",
+      "rows_checked": 172765,
+      "pass_share": 1.0,
+      "failures": 0
+    },
+    {
+      "rule": "late flag = 1 exactly when status is 'Late delivery'",
+      "rows_checked": 180519,
+      "pass_share": 1.0,
+      "failures": 0
+    },
+    {
+      "rule": "cancelled shipments have late flag 0",
+      "rows_checked": 7754,
+      "pass_share": 1.0,
+      "failures": 0
+    },
+    {
+      "rule": "quantity between 1 and 5",
+      "rows_checked": 180519,
+      "pass_share": 1.0,
+      "failures": 0
+    },
+    {
+      "rule": "discount rate between 0 and 1",
+      "rows_checked": 180519,
+      "pass_share": 1.0,
+      "failures": 0
+    },
+    {
+      "rule": "prices positive",
+      "rows_checked": 180519,
+      "pass_share": 1.0,
+      "failures": 0
+    }
+  ],
+  "relationships": {
+    "functional_dependencies": [
+      {
+        "determinant": [
+          "order_id"
+        ],
+        "dependent": "customer_id",
+        "determinant_values": 65752,
+        "violating_values": 0,
+        "holds": true,
+        "why": "orders table: one customer per order"
+      },
+      {
+        "determinant": [
+          "order_id"
+        ],
+        "dependent": "order_date",
+        "determinant_values": 65752,
+        "violating_values": 0,
+        "holds": true,
+        "why": "orders table: one order timestamp"
+      },
+      {
+        "determinant": [
+          "order_id"
+        ],
+        "dependent": "shipping_mode",
+        "determinant_values": 65752,
+        "violating_values": 0,
+        "holds": true,
+        "why": "one shipment per order"
+      },
+      {
+        "determinant": [
+          "order_id"
+        ],
+        "dependent": "days_for_shipping_real",
+        "determinant_values": 65752,
+        "violating_values": 0,
+        "holds": true,
+        "why": "one shipment per order"
+      },
+      {
+        "determinant": [
+          "order_id"
+        ],
+        "dependent": "late_delivery_risk",
+        "determinant_values": 65752,
+        "violating_values": 0,
+        "holds": true,
+        "why": "lateness is an order/shipment property"
+      },
+      {
+        "determinant": [
+          "order_id"
+        ],
+        "dependent": "delivery_status",
+        "determinant_values": 65752,
+        "violating_values": 0,
+        "holds": true,
+        "why": "one shipment per order"
+      },
+      {
+        "determinant": [
+          "order_id"
+        ],
+        "dependent": "order_country",
+        "determinant_values": 65752,
+        "violating_values": 0,
+        "holds": true,
+        "why": "one destination per order"
+      },
+      {
+        "determinant": [
+          "order_id"
+        ],
+        "dependent": "payment_type",
+        "determinant_values": 65752,
+        "violating_values": 0,
+        "holds": true,
+        "why": "orders table attribute"
+      },
+      {
+        "determinant": [
+          "order_id"
+        ],
+        "dependent": "order_status",
+        "determinant_values": 65752,
+        "violating_values": 0,
+        "holds": true,
+        "why": "orders table attribute"
+      },
+      {
+        "determinant": [
+          "product_card_id"
+        ],
+        "dependent": "product_name",
+        "determinant_values": 118,
+        "violating_values": 0,
+        "holds": true,
+        "why": "products table"
+      },
+      {
+        "determinant": [
+          "product_card_id"
+        ],
+        "dependent": "product_price",
+        "determinant_values": 118,
+        "violating_values": 0,
+        "holds": true,
+        "why": "single list price, no price history"
+      },
+      {
+        "determinant": [
+          "product_card_id"
+        ],
+        "dependent": "category_id",
+        "determinant_values": 118,
+        "violating_values": 0,
+        "holds": true,
+        "why": "product belongs to one category"
+      },
+      {
+        "determinant": [
+          "category_id"
+        ],
+        "dependent": "department_id",
+        "determinant_values": 51,
+        "violating_values": 0,
+        "holds": true,
+        "why": "category nests in department"
+      },
+      {
+        "determinant": [
+          "category_id"
+        ],
+        "dependent": "category_name",
+        "determinant_values": 51,
+        "violating_values": 0,
+        "holds": true,
+        "why": "category lookup"
+      },
+      {
+        "determinant": [
+          "category_name"
+        ],
+        "dependent": "category_id",
+        "determinant_values": 50,
+        "violating_values": 1,
+        "holds": false,
+        "why": "category names unique?"
+      },
+      {
+        "determinant": [
+          "customer_id"
+        ],
+        "dependent": "customer_segment",
+        "determinant_values": 20652,
+        "violating_values": 0,
+        "holds": true,
+        "why": "customers table"
+      },
+      {
+        "determinant": [
+          "customer_id"
+        ],
+        "dependent": "customer_city",
+        "determinant_values": 20652,
+        "violating_values": 0,
+        "holds": true,
+        "why": "customers table"
+      },
+      {
+        "determinant": [
+          "order_region"
+        ],
+        "dependent": "market",
+        "determinant_values": 23,
+        "violating_values": 0,
+        "holds": true,
+        "why": "region nests in market"
+      },
+      {
+        "determinant": [
+          "order_city"
+        ],
+        "dependent": "order_country",
+        "determinant_values": 3597,
+        "violating_values": 64,
+        "holds": false,
+        "why": "city names unique across countries?"
+      },
+      {
+        "determinant": [
+          "order_city",
+          "order_country"
+        ],
+        "dependent": "order_region",
+        "determinant_values": 3665,
+        "violating_values": 43,
+        "holds": false,
+        "why": "destination geography"
+      },
+      {
+        "determinant": [
+          "shipping_mode"
+        ],
+        "dependent": "days_for_shipment_scheduled",
+        "determinant_values": 4,
+        "violating_values": 0,
+        "holds": true,
+        "why": "promise is set by mode"
+      }
+    ],
+    "column_equalities": [
+      {
+        "a": "customer_id",
+        "b": "order_customer_id",
+        "match_share": 1.0,
+        "mismatches": 0
+      },
+      {
+        "a": "product_card_id",
+        "b": "order_item_cardprod_id",
+        "match_share": 1.0,
+        "mismatches": 0
+      },
+      {
+        "a": "category_id",
+        "b": "product_category_id",
+        "match_share": 1.0,
+        "mismatches": 0
+      },
+      {
+        "a": "benefit_per_order",
+        "b": "order_profit_per_order",
+        "match_share": 1.0,
+        "mismatches": 0
+      },
+      {
+        "a": "sales_per_customer",
+        "b": "order_item_total",
+        "match_share": 1.0,
+        "mismatches": 0
+      },
+      {
+        "a": "order_item_product_price",
+        "b": "product_price",
+        "match_share": 1.0,
+        "mismatches": 0
+      }
+    ],
+    "cardinality": {
+      "orders": 65752,
+      "order_items": 180519,
+      "customers": 20652,
+      "products": 118,
+      "categories": 51,
+      "departments": 11,
+      "markets": 5,
+      "order_regions": 23,
+      "order_countries": 164,
+      "order_cities": 3665,
+      "customer_countries": [
+        "EE. UU.",
+        "Puerto Rico"
+      ]
+    },
+    "items_per_order": {
+      "count": 65752.0,
+      "mean": 2.7455,
+      "std": 1.4784,
+      "min": 1.0,
+      "25%": 1.0,
+      "50%": 3.0,
+      "75%": 4.0,
+      "max": 5.0
+    },
+    "orders_per_customer": {
+      "count": 20652.0,
+      "mean": 3.1838,
+      "std": 2.4307,
+      "min": 1.0,
+      "25%": 1.0,
+      "50%": 3.0,
+      "75%": 5.0,
+      "max": 15.0
+    },
+    "category_names_shared_by_ids": {
+      "Electronics": [
+        13,
+        37
+      ]
+    },
+    "products_per_department": {
+      "Outdoors": 53,
+      "Fitness": 15,
+      "Footwear": 15,
+      "Fan Shop": 9,
+      "Golf": 8,
+      "Apparel": 8,
+      "Discs Shop": 4,
+      "Technology": 3,
+      "Book Shop": 1,
+      "Health and Beauty ": 1,
+      "Pet Shop": 1
+    }
+  },
+  "target": {
+    "order_level_rows": 65752,
+    "late_rate": 0.5482,
+    "delivery_status_counts": {
+      "Late delivery": 36048,
+      "Advance shipping": 15127,
+      "Shipping on time": 11722,
+      "Shipping canceled": 2855
+    },
+    "by_shipping_mode": [
+      {
+        "shipping_mode": "First Class",
+        "orders": 10079,
+        "late_rate": 0.9527,
+        "scheduled_days": 1,
+        "real_min": 2,
+        "real_max": 2
+      },
+      {
+        "shipping_mode": "Same Day",
+        "orders": 3571,
+        "late_rate": 0.4615,
+        "scheduled_days": 0,
+        "real_min": 0,
+        "real_max": 1
+      },
+      {
+        "shipping_mode": "Second Class",
+        "orders": 12778,
+        "late_rate": 0.7672,
+        "scheduled_days": 2,
+        "real_min": 2,
+        "real_max": 6
+      },
+      {
+        "shipping_mode": "Standard Class",
+        "orders": 39324,
+        "late_rate": 0.3813,
+        "scheduled_days": 4,
+        "real_min": 2,
+        "real_max": 6
+      }
+    ],
+    "real_days_by_mode": {
+      "First Class": {
+        "2": 10079
+      },
+      "Same Day": {
+        "0": 1844,
+        "1": 1727
+      },
+      "Second Class": {
+        "2": 2565,
+        "3": 2531,
+        "4": 2565,
+        "5": 2553,
+        "6": 2564
+      },
+      "Standard Class": {
+        "2": 7910,
+        "3": 7877,
+        "4": 7858,
+        "5": 7783,
+        "6": 7896
+      }
+    },
+    "real_days_uniformity_test": {
+      "First Class": {
+        "support": [
+          2
+        ],
+        "chi2": null,
+        "p_value": null
+      },
+      "Same Day": {
+        "support": [
+          0,
+          1
+        ],
+        "chi2": 3.833,
+        "p_value": 0.0502
+      },
+      "Second Class": {
+        "support": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "chi2": 0.336,
+        "p_value": 0.9874
+      },
+      "Standard Class": {
+        "support": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "chi2": 1.259,
+        "p_value": 0.8683
+      }
+    },
+    "late_rate_by_market": {
+      "Africa": 0.5413,
+      "Europe": 0.5495,
+      "LATAM": 0.5436,
+      "Pacific Asia": 0.553,
+      "USCA": 0.5483
+    },
+    "status_vs_flag": {
+      "0": {
+        "Advance shipping": 15127,
+        "Late delivery": 0,
+        "Shipping canceled": 2855,
+        "Shipping on time": 11722
+      },
+      "1": {
+        "Advance shipping": 0,
+        "Late delivery": 36048,
+        "Shipping canceled": 0,
+        "Shipping on time": 0
+      }
+    },
+    "accuracy_of_mode_only_rule": 0.6944
+  },
+  "temporal": {
+    "order_date_min": "2015-01-01T00:00:00",
+    "order_date_max": "2018-01-31T23:38:00",
+    "shipping_date_min": "2015-01-03T00:00:00",
+    "shipping_date_max": "2018-02-06T22:14:00",
+    "months": 37,
+    "orders_sharing_a_timestamp": 0,
+    "months_with_one_market_only": 26,
+    "market_by_month": {
+      "2015-01": "LATAM",
+      "2015-02": "LATAM",
+      "2015-03": "LATAM",
+      "2015-04": "LATAM",
+      "2015-05": "LATAM",
+      "2015-06": "Europe",
+      "2015-07": "Europe",
+      "2015-08": "Europe",
+      "2015-09": "Europe",
+      "2015-10": "Europe",
+      "2015-11": "Pacific Asia",
+      "2015-12": "Pacific Asia",
+      "2016-01": "Pacific Asia",
+      "2016-02": "Pacific Asia",
+      "2016-03": "Pacific Asia",
+      "2016-04": "USCA",
+      "2016-05": "USCA",
+      "2016-06": "USCA",
+      "2016-07": "USCA",
+      "2016-08": "USCA",
+      "2016-09": "Africa",
+      "2016-10": "Africa",
+      "2016-11": "Africa",
+      "2016-12": "Africa",
+      "2017-01": "LATAM",
+      "2017-02": "LATAM",
+      "2017-03": "LATAM",
+      "2017-04": "LATAM",
+      "2017-05": "LATAM",
+      "2017-06": "LATAM",
+      "2017-07": "Europe",
+      "2017-08": "Europe",
+      "2017-09": "Europe",
+      "2017-10": "Europe",
+      "2017-11": "Pacific Asia",
+      "2017-12": "Pacific Asia",
+      "2018-01": "Pacific Asia"
+    },
+    "monthly": [
+      {
+        "month": "2015-01",
+        "orders": 1787,
+        "late_rate": 0.5389,
+        "units": 11854,
+        "active_products": 54,
+        "active_markets": 1
+      },
+      {
+        "month": "2015-02",
+        "orders": 1585,
+        "late_rate": 0.5495,
+        "units": 10438,
+        "active_products": 54,
+        "active_markets": 1
+      },
+      {
+        "month": "2015-03",
+        "orders": 1781,
+        "late_rate": 0.5491,
+        "units": 12062,
+        "active_products": 54,
+        "active_markets": 1
+      },
+      {
+        "month": "2015-04",
+        "orders": 1710,
+        "late_rate": 0.5421,
+        "units": 11287,
+        "active_products": 54,
+        "active_markets": 1
+      },
+      {
+        "month": "2015-05",
+        "orders": 1776,
+        "late_rate": 0.5456,
+        "units": 11902,
+        "active_products": 54,
+        "active_markets": 2
+      },
+      {
+        "month": "2015-06",
+        "orders": 1725,
+        "late_rate": 0.5455,
+        "units": 11203,
+        "active_products": 54,
+        "active_markets": 1
+      },
+      {
+        "month": "2015-07",
+        "orders": 1763,
+        "late_rate": 0.5462,
+        "units": 11800,
+        "active_products": 54,
+        "active_markets": 1
+      },
+      {
+        "month": "2015-08",
+        "orders": 1762,
+        "late_rate": 0.5482,
+        "units": 11612,
+        "active_products": 54,
+        "active_markets": 1
+      },
+      {
+        "month": "2015-09",
+        "orders": 1706,
+        "late_rate": 0.5574,
+        "units": 11366,
+        "active_products": 54,
+        "active_markets": 1
+      },
+      {
+        "month": "2015-10",
+        "orders": 1775,
+        "late_rate": 0.5482,
+        "units": 11703,
+        "active_products": 54,
+        "active_markets": 2
+      },
+      {
+        "month": "2015-11",
+        "orders": 1729,
+        "late_rate": 0.5442,
+        "units": 11463,
+        "active_products": 54,
+        "active_markets": 1
+      },
+      {
+        "month": "2015-12",
+        "orders": 1805,
+        "late_rate": 0.5474,
+        "units": 11790,
+        "active_products": 54,
+        "active_markets": 1
+      },
+      {
+        "month": "2016-01",
+        "orders": 1772,
+        "late_rate": 0.5632,
+        "units": 11597,
+        "active_products": 54,
+        "active_markets": 1
+      },
+      {
+        "month": "2016-02",
+        "orders": 1650,
+        "late_rate": 0.5412,
+        "units": 10765,
+        "active_products": 54,
+        "active_markets": 1
+      },
+      {
+        "month": "2016-03",
+        "orders": 1764,
+        "late_rate": 0.5595,
+        "units": 11349,
+        "active_products": 54,
+        "active_markets": 1
+      },
+      {
+        "month": "2016-04",
+        "orders": 1706,
+        "late_rate": 0.5422,
+        "units": 11208,
+        "active_products": 54,
+        "active_markets": 2
+      },
+      {
+        "month": "2016-05",
+        "orders": 1763,
+        "late_rate": 0.5508,
+        "units": 11603,
+        "active_products": 54,
+        "active_markets": 1
+      },
+      {
+        "month": "2016-06",
+        "orders": 1690,
+        "late_rate": 0.5728,
+        "units": 11008,
+        "active_products": 54,
+        "active_markets": 1
+      },
+      {
+        "month": "2016-07",
+        "orders": 1758,
+        "late_rate": 0.5245,
+        "units": 11652,
+        "active_products": 54,
+        "active_markets": 1
+      },
+      {
+        "month": "2016-08",
+        "orders": 1766,
+        "late_rate": 0.5566,
+        "units": 11683,
+        "active_products": 54,
+        "active_markets": 4
+      },
+      {
+        "month": "2016-09",
+        "orders": 1730,
+        "late_rate": 0.5486,
+        "units": 11284,
+        "active_products": 54,
+        "active_markets": 4
+      },
+      {
+        "month": "2016-10",
+        "orders": 1776,
+        "late_rate": 0.5495,
+        "units": 11936,
+        "active_products": 54,
+        "active_markets": 4
+      },
+      {
+        "month": "2016-11",
+        "orders": 1721,
+        "late_rate": 0.5433,
+        "units": 11493,
+        "active_products": 54,
+        "active_markets": 4
+      },
+      {
+        "month": "2016-12",
+        "orders": 1763,
+        "late_rate": 0.5615,
+        "units": 11774,
+        "active_products": 54,
+        "active_markets": 4
+      },
+      {
+        "month": "2017-01",
+        "orders": 1745,
+        "late_rate": 0.5387,
+        "units": 11605,
+        "active_products": 54,
+        "active_markets": 5
+      },
+      {
+        "month": "2017-02",
+        "orders": 1614,
+        "late_rate": 0.5446,
+        "units": 11070,
+        "active_products": 54,
+        "active_markets": 1
+      },
+      {
+        "month": "2017-03",
+        "orders": 1782,
+        "late_rate": 0.5522,
+        "units": 11676,
+        "active_products": 54,
+        "active_markets": 1
+      },
+      {
+        "month": "2017-04",
+        "orders": 1739,
+        "late_rate": 0.5273,
+        "units": 11189,
+        "active_products": 87,
+        "active_markets": 1
+      },
+      {
+        "month": "2017-05",
+        "orders": 1763,
+        "late_rate": 0.5474,
+        "units": 11033,
+        "active_products": 42,
+        "active_markets": 1
+      },
+      {
+        "month": "2017-06",
+        "orders": 1676,
+        "late_rate": 0.5436,
+        "units": 10194,
+        "active_products": 42,
+        "active_markets": 2
+      },
+      {
+        "month": "2017-07",
+        "orders": 1776,
+        "late_rate": 0.5439,
+        "units": 11091,
+        "active_products": 42,
+        "active_markets": 1
+      },
+      {
+        "month": "2017-08",
+        "orders": 1768,
+        "late_rate": 0.5549,
+        "units": 11095,
+        "active_products": 42,
+        "active_markets": 1
+      },
+      {
+        "month": "2017-09",
+        "orders": 1723,
+        "late_rate": 0.5461,
+        "units": 10502,
+        "active_products": 53,
+        "active_markets": 1
+      },
+      {
+        "month": "2017-10",
+        "orders": 2101,
+        "late_rate": 0.5412,
+        "units": 2490,
+        "active_products": 20,
+        "active_markets": 1
+      },
+      {
+        "month": "2017-11",
+        "orders": 2055,
+        "late_rate": 0.5509,
+        "units": 2055,
+        "active_products": 8,
+        "active_markets": 2
+      },
+      {
+        "month": "2017-12",
+        "orders": 2124,
+        "late_rate": 0.5518,
+        "units": 2124,
+        "active_products": 14,
+        "active_markets": 1
+      },
+      {
+        "month": "2018-01",
+        "orders": 2123,
+        "late_rate": 0.5629,
+        "units": 2123,
+        "active_products": 10,
+        "active_markets": 1
+      }
+    ],
+    "regime_change": {
+      "break_month": "2017-10",
+      "orders_per_month_before_median": 1762.0,
+      "orders_per_month_after_median": 2112.0,
+      "units_per_month_before_median": 11463.0,
+      "units_per_month_after_median": 2123.5,
+      "items_per_order_after_mean": 1.0183,
+      "markets_before": [
+        "Africa",
+        "Europe",
+        "LATAM",
+        "Pacific Asia",
+        "USCA"
+      ],
+      "markets_after": [
+        "Europe",
+        "Pacific Asia"
+      ],
+      "products_before": 100,
+      "products_after": 31,
+      "products_only_after": 18,
+      "products_only_before": 87,
+      "departments_only_after": [
+        "Book Shop",
+        "Discs Shop",
+        "Health and Beauty",
+        "Pet Shop",
+        "Technology"
+      ],
+      "late_rate_before": 0.5477,
+      "late_rate_after": 0.5517
+    }
+  },
+  "demand": {
+    "weeks_in_data": 162,
+    "products": 118,
+    "products_by_history_length": {
+      "<=13 weeks": 31,
+      "14-52 weeks": 33,
+      "53-104 weeks": 0,
+      ">104 weeks": 54
+    },
+    "products_for_80pct_units": 8,
+    "median_zero_week_share": 0.05,
+    "weekly_units_per_product": {
+      "count": 7613.0,
+      "mean": 50.4504,
+      "std": 113.1532,
+      "min": 0.0,
+      "25%": 4.0,
+      "50%": 8.0,
+      "75%": 15.0,
+      "max": 601.0
+    },
+    "top10_products_by_units": [
+      {
+        "product_card_id": 365,
+        "units": 73698,
+        "name": "Perfect Fitness Perfect Rip Deck"
+      },
+      {
+        "product_card_id": 502,
+        "units": 62956,
+        "name": "Nike Men's Dri-FIT Victory Golf Polo"
+      },
+      {
+        "product_card_id": 1014,
+        "units": 57803,
+        "name": "O'Brien Men's Neoprene Life Vest"
+      },
+      {
+        "product_card_id": 191,
+        "units": 36680,
+        "name": "Nike Men's Free 5.0+ Running Shoe"
+      },
+      {
+        "product_card_id": 627,
+        "units": 31735,
+        "name": "Under Armour Girls' Toddler Spine Surge Runni"
+      },
+      {
+        "product_card_id": 403,
+        "units": 22246,
+        "name": "Nike Men's CJ Elite 2 TD Football Cleat"
+      },
+      {
+        "product_card_id": 1004,
+        "units": 17325,
+        "name": "Field & Stream Sportsman 16 Gun Fire Safe"
+      },
+      {
+        "product_card_id": 1073,
+        "units": 15500,
+        "name": "Pelican Sunstream 100 Kayak"
+      },
+      {
+        "product_card_id": 957,
+        "units": 13729,
+        "name": "Diamondback Women's Serene Classic Comfort Bi"
+      },
+      {
+        "product_card_id": 977,
+        "units": 998,
+        "name": "ENO Atlas Hammock Straps"
+      }
+    ]
+  },
+  "geography": {
+    "customer_countries": {
+      "EE. UU.": 40440,
+      "Puerto Rico": 25312
+    },
+    "orders_destination_equals_customer_country_share": 0.0783,
+    "orders_by_market": {
+      "Europe": 18561,
+      "Pacific Asia": 17577,
+      "LATAM": 17181,
+      "USCA": 8579,
+      "Africa": 3854
+    },
+    "latlon_ranges": {
+      "lat_min": -33.93755341,
+      "lat_max": 48.78193283,
+      "lon_min": -158.0259857,
+      "lon_max": 115.2630768
+    },
+    "order_zipcode_present_by_market": {
+      "Africa": 0.0,
+      "Europe": 0.0,
+      "LATAM": 0.0,
+      "Pacific Asia": 0.0,
+      "USCA": 0.964
+    }
+  },
+  "text_quality": {
+    "category_name": {
+      "values_with_outer_whitespace": 1475,
+      "values_with_replacement_char": 0
+    },
+    "customer_street": {
+      "values_with_outer_whitespace": 1829,
+      "values_with_replacement_char": 0
+    },
+    "department_name": {
+      "values_with_outer_whitespace": 362,
+      "values_with_replacement_char": 0
+    },
+    "order_region": {
+      "values_with_outer_whitespace": 17925,
+      "values_with_replacement_char": 0
+    },
+    "product_image": {
+      "values_with_outer_whitespace": 886,
+      "values_with_replacement_char": 0
+    },
+    "product_name": {
+      "values_with_outer_whitespace": 1774,
+      "values_with_replacement_char": 0
+    }
+  },
+  "leakage": {
+    "available_at_prediction": [
+      "payment_type",
+      "days_for_shipment_scheduled",
+      "sales_per_customer",
+      "category_id",
+      "category_name",
+      "customer_city",
+      "customer_country",
+      "customer_id",
+      "customer_segment",
+      "customer_state",
+      "customer_zipcode",
+      "department_id",
+      "department_name",
+      "latitude",
+      "longitude",
+      "market",
+      "order_city",
+      "order_country",
+      "order_customer_id",
+      "order_date",
+      "order_id",
+      "order_item_cardprod_id",
+      "order_item_discount",
+      "order_item_discount_rate",
+      "order_item_id",
+      "order_item_product_price",
+      "order_item_quantity",
+      "sales",
+      "order_item_total",
+      "order_region",
+      "order_state",
+      "order_zipcode",
+      "product_card_id",
+      "product_category_id",
+      "product_image",
+      "product_name",
+      "product_price",
+      "shipping_mode"
+    ],
+    "post_outcome_or_unknown_at_prediction": [
+      "days_for_shipping_real",
+      "benefit_per_order",
+      "delivery_status",
+      "late_delivery_risk",
+      "order_item_profit_ratio",
+      "order_profit_per_order",
+      "order_status",
+      "shipping_date"
+    ],
+    "not_applicable": [
+      "customer_email",
+      "customer_fname",
+      "customer_lname",
+      "customer_password",
+      "customer_street",
+      "product_description",
+      "product_status"
+    ]
+  }
+}

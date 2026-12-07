@@ -1,0 +1,7 @@
+# Phase 2 (data understanding) dependencies. Backend requirements arrive in Phase 3/13.
+pandas>=2.2
+numpy>=2.0
+scipy>=1.13
+pyyaml>=6.0
+pyarrow>=17.0
+pytest>=8.0
