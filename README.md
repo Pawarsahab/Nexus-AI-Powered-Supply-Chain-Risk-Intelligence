@@ -4,7 +4,7 @@
 
 NEXUS is an AI-powered supply chain risk intelligence platform: delay prediction, supplier risk, demand and inventory forecasting, network analytics, optimization, scenario simulation and an evidence-backed AI analyst. Every number comes from SQL, statistics, ML or a solver; the LLM only explains.
 
-> Status: **Phase 2 of 16 (data understanding)**. See `docs/progress.md`.
+> Status: **Phase 3 of 16 (database and data engineering)**. See `docs/progress.md`.
 
 ## Repository layout
 
@@ -38,8 +38,21 @@ python -m pytest
 
 Outputs: `reports/phase2/data_quality_report.md`, `reports/phase2/dataco_profile.json`, `docs/data_dictionary.md`.
 
+## Phase 3: database and ETL (Windows PowerShell)
+
+```powershell
+copy .env.example .env        # then set POSTGRES_PASSWORD
+docker compose up -d          # PostgreSQL 16 + pgvector on 127.0.0.1:5433
+alembic -c backend/alembic.ini upgrade head
+python scripts/run_etl.py     # about 90 s: raw -> staging -> core -> synthetic -> 42 checks
+python scripts/generate_db_docs.py
+python -m pytest
+```
+
+Outputs: loaded database, `data/synthetic/*.csv`, `reports/etl/last_run_summary.json`, JSON logs in `reports/etl/`, `docs/database_schema.md`.
+
 ## Data
 
 Primary dataset: DataCo SMART SUPPLY CHAIN FOR BIG DATA ANALYSIS (Constante, Silva, Pereira, 2019), Mendeley Data V5, doi:10.17632/8gx2fvg2k6.5, licensed CC BY 4.0. NEXUS modifies it (renaming, cleaning, dropping personal fields) and adds clearly labelled synthetic supply-side data. Real, synthetic and derived data are always kept apart and labelled.
 
-Data docs: `docs/dataset_evaluation.md`, `docs/data_download.md`, `docs/data_dictionary.md`, `docs/data_limitations.md`, `docs/synthetic_data_requirements.md`.
+Data docs: `docs/data_lineage.md`, `docs/database_schema.md`, `docs/dataset_evaluation.md`, `docs/data_download.md`, `docs/data_dictionary.md`, `docs/data_limitations.md`, `docs/synthetic_data_requirements.md`.

@@ -1,0 +1,132 @@
+# Synthetic data parameters (Phase 3). Every value here is a DESIGN ASSUMPTION used to
+# generate clearly labelled synthetic data. None of it is an observation.
+# Coordinates of real cities and region centroids are approximate public facts (derived).
+# Changing anything here changes generator_version below; rows record it via etl.load_runs.params.
+
+generator_version: "1.0.0"
+source_dataset: nexus_synthetic
+seed: 42                      # overridden by NEXUS_SYNTHETIC_SEED if set
+calendar:
+  start: "2015-01-05"         # first Monday on/after first DataCo order
+  end: "2018-02-05"           # Monday after last DataCo order
+
+warehouses:                   # code, name, type, market, city, country, lat, lon
+  - [DC-MEM, Memphis DC, dc, USCA, Memphis, United States, 35.15, -90.05]
+  - [WH-LAX, Los Angeles Warehouse, warehouse, USCA, Los Angeles, United States, 34.05, -118.24]
+  - [WH-YYZ, Toronto Warehouse, warehouse, USCA, Toronto, Canada, 43.65, -79.38]
+  - [DC-PTY, Panama DC, dc, LATAM, Panama City, Panama, 8.98, -79.52]
+  - [WH-MEX, Mexico City Warehouse, warehouse, LATAM, Mexico City, Mexico, 19.43, -99.13]
+  - [WH-GRU, Sao Paulo Warehouse, warehouse, LATAM, Sao Paulo, Brazil, -23.55, -46.63]
+  - [DC-RTM, Rotterdam DC, dc, Europe, Rotterdam, Netherlands, 51.92, 4.48]
+  - [WH-MAD, Madrid Warehouse, warehouse, Europe, Madrid, Spain, 40.42, -3.70]
+  - [WH-WAW, Warsaw Warehouse, warehouse, Europe, Warsaw, Poland, 52.23, 21.01]
+  - [DC-SIN, Singapore DC, dc, Pacific Asia, Singapore, Singapore, 1.35, 103.82]
+  - [WH-SHA, Shanghai Warehouse, warehouse, Pacific Asia, Shanghai, China, 31.23, 121.47]
+  - [WH-SYD, Sydney Warehouse, warehouse, Pacific Asia, Sydney, Australia, -33.87, 151.21]
+  - [WH-BOM, Mumbai Warehouse, warehouse, Pacific Asia, Mumbai, India, 19.08, 72.88]
+  - [DC-JNB, Johannesburg DC, dc, Africa, Johannesburg, South Africa, -26.20, 28.05]
+  - [WH-LOS, Lagos Warehouse, warehouse, Africa, Lagos, Nigeria, 6.52, 3.38]
+
+# Destination region (DataCo order_region, whitespace-normalised) -> serving warehouse, centroid
+regions:
+  West of USA:      [WH-LAX, 37.0, -119.0]
+  US Center:        [DC-MEM, 39.0, -98.0]
+  East of USA:      [DC-MEM, 40.0, -77.0]
+  South of USA:     [DC-MEM, 32.0, -90.0]
+  Canada:           [WH-YYZ, 50.0, -95.0]
+  Central America:  [WH-MEX, 15.0, -88.0]
+  Caribbean:        [DC-PTY, 18.5, -72.0]
+  South America:    [WH-GRU, -15.0, -60.0]
+  Western Europe:   [DC-RTM, 48.5, 4.0]
+  Northern Europe:  [DC-RTM, 58.0, 10.0]
+  Southern Europe:  [WH-MAD, 41.5, 12.0]
+  Eastern Europe:   [WH-WAW, 50.0, 25.0]
+  Southeast Asia:   [DC-SIN, 5.0, 110.0]
+  South Asia:       [WH-BOM, 22.0, 79.0]
+  Oceania:          [WH-SYD, -25.0, 140.0]
+  Eastern Asia:     [WH-SHA, 35.0, 115.0]
+  West Asia:        [WH-BOM, 30.0, 45.0]
+  Central Asia:     [WH-SHA, 43.0, 68.0]
+  West Africa:      [WH-LOS, 10.0, -2.0]
+  Central Africa:   [WH-LOS, 0.0, 20.0]
+  North Africa:     [DC-JNB, 28.0, 10.0]
+  East Africa:      [DC-JNB, 0.0, 37.0]
+  Southern Africa:  [DC-JNB, -25.0, 25.0]
+
+suppliers:
+  # number of suppliers per department (by DataCo department name, trimmed)
+  per_department:
+    Outdoors: 8
+    Fitness: 5
+    Footwear: 5
+    Fan Shop: 4
+    Golf: 4
+    Apparel: 4
+    Discs Shop: 2
+    Technology: 2
+    Book Shop: 1
+    Health and Beauty: 1
+    Pet Shop: 1
+  countries:                  # country, region, lat, lon (approximate industrial hubs)
+    - [China, East Asia, 23.13, 113.26]
+    - [Vietnam, Southeast Asia, 10.82, 106.63]
+    - [India, South Asia, 13.08, 80.27]
+    - [Bangladesh, South Asia, 23.81, 90.41]
+    - [Indonesia, Southeast Asia, -6.21, 106.85]
+    - [Taiwan, East Asia, 25.03, 121.57]
+    - [Mexico, North America, 25.69, -100.32]
+    - [United States, North America, 33.75, -84.39]
+    - [Turkey, Europe, 41.01, 28.98]
+    - [Italy, Europe, 45.46, 9.19]
+    - [Poland, Europe, 51.76, 19.46]
+    - [Germany, Europe, 48.14, 11.58]
+  tier2_share: 0.25
+  alternatives_per_product: [0, 3]   # min, max alternative suppliers (bounded by department size)
+  single_source_share: 0.20          # target share of products with no alternative
+  unit_cost_factor: [0.45, 0.75]     # unit cost = list price x factor
+  alt_cost_premium: [0.02, 0.15]     # alternatives cost this much more than primary
+  primary_capacity_factor: [1.2, 1.6]  # x peak real monthly demand (network-wide)
+  alt_capacity_factor: [0.3, 0.8]
+  moq_weeks_of_demand: [1, 3]
+  profiles:                          # hidden ground truth per supplier (synthetic_truth)
+    late_prob: [0.04, 0.30]
+    mean_delay_days: [1.0, 6.0]
+    short_ship_prob: [0.01, 0.10]
+    defect_rate: [0.002, 0.03]
+    price_volatility: [0.01, 0.06]
+    deteriorating_suppliers: 4
+    deterioration_factor: [2.0, 3.5]
+    deterioration_months: [4, 8]
+
+lead_time:                     # inbound supplier -> warehouse
+  road_max_km: 2500
+  road_days: [3, 10]
+  ocean_days_per_1000km: 1.6
+  ocean_base_days: [10, 16]
+
+carriers:                      # code, name, modes
+  - [CR-SWIFT, Swift Parcel (fictional), [Same Day, First Class, Second Class]]
+  - [CR-GLOBX, GlobeExpress (fictional), [First Class, Second Class, Standard Class]]
+  - [CR-TERRA, Terra Freight (fictional), [Standard Class, road]]
+  - [CR-OCEAN, BlueWave Ocean Lines (fictional), [ocean]]
+  - [CR-AIRLK, AirLink Cargo (fictional), [air, First Class]]
+  - [CR-METRO, Metro Courier (fictional), [Same Day, Second Class, Standard Class]]
+  - [CR-CONTI, Continental Road (fictional), [road, Standard Class]]
+
+costs:
+  outbound_cost_per_unit_km:   # per unit per km by shipping mode
+    Same Day: 0.0012
+    First Class: 0.0009
+    Second Class: 0.0006
+    Standard Class: 0.0004
+  outbound_min_cost_per_unit: 1.5
+  inbound_cost_per_unit_km: {ocean: 0.00008, road: 0.00025, air: 0.0012}
+  transfer_cost_per_unit_km: 0.0003
+  holding_cost_rate_per_week: 0.004    # x unit cost
+
+inventory:
+  review_period_weeks: 1
+  service_z: 1.65
+  order_up_to_extra_weeks: 3
+  warehouse_capacity_headroom: [1.3, 1.6]
+  initial_cover_weeks: 4

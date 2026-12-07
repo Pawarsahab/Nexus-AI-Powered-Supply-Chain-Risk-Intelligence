@@ -1,6 +1,8 @@
 # Synthetic data requirements (Phase 2 specification, built in Phase 3)
 
-DataCo has no supply-side entities (limitation L7). This document specifies the synthetic data NEXUS needs, how it is tied to the real data, and the rules that keep it honest. Phase 3 implements the generators; nothing here is generated yet.
+DataCo has no supply-side entities (limitation L7). This document specifies the synthetic data NEXUS needs, how it is tied to the real data, and the rules that keep it honest.
+
+**Phase 3 status:** implemented in `pipelines/etl/synthetic.py` with parameters in `configs/synthetic.yaml`. Generated sizes with seed 42: 37 suppliers, 286 supplier-product links, 15 warehouses, 7 carriers, 702 routes, 257,298 shipment events, 101,152 weekly inventory rows, 3,509 purchase orders. Two sizes differ from the ranges below: 37 suppliers (within range) and 15 warehouses instead of 10 to 12, so that each of the 23 regions is served from its own market (ADR 0002). S9 (scenario templates) and S10 (documents) are built in Phases 12 and 10.
 
 ## 1. Rules for all synthetic data
 

@@ -1,0 +1,332 @@
+{
+  "seed": 42,
+  "raw_rows": 180519,
+  "core_order_items": 180519,
+  "synthetic_rows": {
+    "warehouses": 15,
+    "warehouse_regions": 23,
+    "carriers": 7,
+    "carrier_modes": 16,
+    "suppliers": 37,
+    "supplier_profiles": 37,
+    "supplier_products": 286,
+    "transportation_routes": 702,
+    "shipment_links": 65752,
+    "shipment_events": 257298,
+    "demand_history": 39855,
+    "inventory": 101152,
+    "purchase_orders": 3509
+  },
+  "synthetic_hashes": {
+    "warehouses": "fab1eac12ecfff3de5dff328212645dc0e65fc038139c33648fd0aa1aa1fe977",
+    "warehouse_regions": "f147ff63016e093935d0cbe2309a9c3b3b60e1760cdc2758181fce45f08ad493",
+    "carriers": "9f51bf83b7957cdf7f25c3525d13f827813d4b04359b3c572071a733a6f88547",
+    "carrier_modes": "6bf0dea42adff1f74ed015891a13794852822669678859154cd23273fa446fd7",
+    "suppliers": "06151ac4e79d4a236e9081012d845ae6f5bf9ff73fa8d8fadbf2abc702cc8d84",
+    "supplier_profiles": "8b8d5bb3ec4ff3a02a02dfe40572620fa597c46dd7ed8f727096727a5b3e4fdc",
+    "supplier_products": "835b6a140431a2fab2a8ed929de9a11c525316e3378f42a8b0ffca37560db06a",
+    "transportation_routes": "245218d0d2959fc950f76727c96c08f25a57b3f34aa704a0b29561c36c8e7092",
+    "shipment_links": "ead85f557e2184fdd57cbdf2c515a16b2f871fc159868abf21c88f229813a4fc",
+    "shipment_events": "c821ffe0fe05bc2ac7ee2a6f3d9ef84f30796c05b4d93446d1fdba1811378e06",
+    "demand_history": "042129821b7054a72ed3c3c5c1a9a668bf4b023d4d01a294c556cdac4f9f4f5c",
+    "inventory": "a6e22c8984c53d0d4d8ce923a414bcdfe734390285dbb1deeb6cd9458a74b01c",
+    "purchase_orders": "f0168c9bf0679b8a5f5ccb9c4f43ec2d23661876599797c9e8781f7cac451446"
+  },
+  "checks": [
+    {
+      "check": "staging row count equals raw",
+      "layer": "staging",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "core order_items row count equals staging",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "orders equal distinct staging order ids",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "every order has exactly one shipment",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "net sales reconcile with raw order_item_total (cents)",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "units reconcile with raw quantity",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "late flag matches raw for every order",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "no personal or masked columns outside raw",
+      "layer": "staging",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "core.departments rows labelled real",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "core.product_categories rows labelled real",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "core.products rows labelled real",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "core.customers rows labelled real",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "core.order_regions rows labelled real",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "core.orders rows labelled real",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "core.order_items rows labelled real",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "core.shipments rows labelled real",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "core.suppliers rows labelled synthetic",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "core.supplier_products rows labelled synthetic",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "core.warehouses rows labelled synthetic",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "core.warehouse_regions rows labelled synthetic",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "core.carriers rows labelled synthetic",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "core.carrier_modes rows labelled synthetic",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "core.transportation_routes rows labelled synthetic",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "core.shipment_events rows labelled synthetic",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "core.inventory rows labelled synthetic",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "core.purchase_orders rows labelled synthetic",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "core.demand_history rows labelled derived",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "every shipment has synthetic warehouse, carrier, route",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "shipment route matches its region, mode and carrier",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "every product has exactly one primary supplier",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "suppliers only supply products of their own department",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "supplier capacity covers peak monthly real demand",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "network connectivity: every sold product-region has inbound and outbound lanes",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "demand_history reconciles with non-cancelled order units",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "shipment events ordered in time",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "delivered event equals the real source timestamp",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "inventory identity: on_hand(t) = on_hand(t-1) + receipts - shipped",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "warehouse on-hand within capacity every week",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "inventory demand equals demand_history over the simulated weeks",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "purchase orders respect MOQ",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "purchase orders respect monthly supplier capacity",
+      "layer": "core",
+      "severity": "error",
+      "passed": true,
+      "failing_rows": 0
+    },
+    {
+      "check": "cancelled shipments with real days above promise (source convention, flag 0)",
+      "layer": "core",
+      "severity": "warn",
+      "passed": false,
+      "failing_rows": 1650
+    }
+  ],
+  "seconds": 80.4
+}

@@ -5,8 +5,8 @@ Updated at the end of every phase. Progress is counted by phases whose deliverab
 | Phase | Title | Status | Main outputs |
 | --- | --- | --- | --- |
 | 1 | Business requirements and product design | Done (approved) | Phase 1 requirements document (Claude Doc) |
-| 2 | Dataset research and data understanding | **Done, awaiting review** | `docs/dataset_evaluation.md`, `docs/data_dictionary.md`, `reports/phase2/data_quality_report.md`, `docs/data_limitations.md`, `docs/synthetic_data_requirements.md`, profiling code and tests |
-| 3 | Database design and data engineering | Not started | |
+| 2 | Dataset research and data understanding | Done (approved) | `docs/dataset_evaluation.md`, `docs/data_dictionary.md`, `reports/phase2/data_quality_report.md`, `docs/data_limitations.md`, `docs/synthetic_data_requirements.md`, profiling code and tests |
+| 3 | Database design and data engineering | **Done, awaiting review** | Docker Compose Postgres 16 + pgvector, Alembic migrations, ETL (`scripts/run_etl.py`), synthetic generators, 42 data quality checks, `docs/database_schema.md`, `docs/data_lineage.md` |
 | 4 | EDA and business intelligence | Not started | |
 | 5 | Shipment delay prediction | Not started | |
 | 6 | Supplier risk intelligence | Not started | |
@@ -21,7 +21,7 @@ Updated at the end of every phase. Progress is counted by phases whose deliverab
 | 15 | Testing, evaluation and monitoring | Not started | |
 | 16 | Deployment and documentation | Not started | |
 
-Progress: 2 of 16 phases (12.5%).
+Progress: 3 of 16 phases (18.75%).
 
 ## Open decisions
 
