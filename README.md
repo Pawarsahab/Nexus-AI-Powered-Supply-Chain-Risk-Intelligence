@@ -73,6 +73,15 @@ python -m pytest
 
 Outputs: `reports/phase5/delay_model_report.md`, `delay_model_metrics.json` and figures; model files in `artifacts/models/` and MLflow runs in `mlruns/` (both git-ignored); rows in `ml.model_registry` and `ml.risk_predictions`. Browse runs with `mlflow ui --backend-store-uri sqlite:///mlruns/mlflow.db` if the full `mlflow` package is installed. Running the ETL again empties `ml.risk_predictions`; rerun the scoring afterwards.
 
+## Phase 6: supplier risk intelligence (Windows PowerShell)
+
+```powershell
+python scripts/score_suppliers.py     # about 15 s: monthly scores, backtest, deterioration check, report
+python -m pytest
+```
+
+Outputs: rows in `analytics.supplier_risk_scores` (method `srs-1.0`), `reports/phase6/supplier_risk_report.md`, `supplier_risk_results.json` and figures. Weights and thresholds: `configs/supplier_risk.yaml`. Running the ETL again clears the scores; rerun this script afterwards.
+
 ## Data
 
 Primary dataset: DataCo SMART SUPPLY CHAIN FOR BIG DATA ANALYSIS (Constante, Silva, Pereira, 2019), Mendeley Data V5, doi:10.17632/8gx2fvg2k6.5, licensed CC BY 4.0. NEXUS modifies it (renaming, cleaning, dropping personal fields) and adds clearly labelled synthetic supply-side data. Real, synthetic and derived data are always kept apart and labelled.

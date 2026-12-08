@@ -1,0 +1,65 @@
+# Phase 6: supplier risk intelligence (Module C, FR-C-1 to FR-C-8).
+# All supplier data is SYNTHETIC (Phase 3 generator). Scores describe generated suppliers.
+
+method_version: srs-1.0
+
+# Scores are computed as of the first day of each month in this range, from purchase orders whose
+# outcome was known before that day (received before it, or overdue and still open).
+as_of:
+  first: "2015-07-01"
+  last: "2018-02-01"
+window_months: 6               # KPI look-back window
+
+# Small-sample shrinkage: rates are pulled towards the all-supplier rate of the same window with
+# this many pseudo-observations, so a supplier with 2 POs does not get a perfect or terrible score.
+shrinkage_pseudo_count: 10
+min_received_for_score: 1      # below this the supplier keeps its previous score (or none)
+
+disruption:                    # a PO counts as a disruption if either holds
+  delay_days_at_least: 7
+  fill_rate_below: 0.80
+
+# FR-C-2 reliability = 100 x weighted mean of KPI "goodness" in [0, 1].
+# Goodness is linear between the 'worst' and 'best' bounds below (fixed, so scores are comparable
+# over time) and clipped to [0, 1].
+reliability:
+  otd:              {weight: 0.35, worst: 0.50, best: 1.00}
+  mean_delay_days:  {weight: 0.15, worst: 10.0, best: 0.0}
+  fill_rate:        {weight: 0.15, worst: 0.85, best: 1.00}
+  defect_rate:      {weight: 0.15, worst: 0.05, best: 0.0}
+  price_cv:         {weight: 0.10, worst: 0.10, best: 0.0}
+  disruption_rate:  {weight: 0.10, worst: 0.30, best: 0.0}
+
+# FR-C-3 risk = weighted sum of three components, each 0..100 (higher = riskier).
+risk:
+  weights: {unreliability: 0.55, dependency: 0.30, exposure: 0.15}
+  dependency:                  # max of the two, scaled to 0..100
+    spend_share_full_at: 0.60  # department spend share at which dependency is 100
+    sole_source_full_at: 0.50  # share of the supplier's products it alone supplies
+  exposure:                    # mean of the two, scaled to 0..100
+    lead_time_days_full_at: 45 # mean inbound lead time
+    country_share_full_at: 0.80  # share of the department's spend coming from the supplier's country
+  categories:                  # lower bounds
+    medium: 30
+    high: 45
+    critical: 60
+
+# FR-C-4 deterioration: recent OTD vs the prior window, one-sided two-proportion z-test.
+deterioration:
+  recent_months: 3
+  prior_months: 6
+  min_recent_pos: 5
+  min_prior_pos: 5
+  alpha: 0.05
+  min_drop: 0.10               # and OTD must fall by at least this much
+
+# FR-C-5 backtest
+backtest:
+  horizon_months: 3            # realised late rate over the next 3 months
+  min_future_pos: 5
+  step_months: 3               # non-overlapping horizons for the summary statistics
+
+# FR-C-8: scores are labelled 'backtested' only if the backtest supports them, else 'heuristic'.
+label_rule:
+  min_mean_spearman: 0.2
+  max_p_value: 0.05

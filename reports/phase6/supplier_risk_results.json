@@ -1,0 +1,330 @@
+{
+ "method_version": "srs-1.0",
+ "stored_rows": 958,
+ "summary": {
+  "risk_score": {
+   "mean_spearman": 0.1143,
+   "median": 0.1344,
+   "share_positive": 0.5556,
+   "dates": 9,
+   "p_value_mean_gt_0": 0.04265953370136136
+  },
+  "unreliability": {
+   "mean_spearman": 0.3624,
+   "median": 0.3956,
+   "share_positive": 0.8889,
+   "dates": 9,
+   "p_value_mean_gt_0": 0.0007342564374819287
+  },
+  "naive_prev_late_rate": {
+   "mean_spearman": 0.3792,
+   "median": 0.5098,
+   "share_positive": 0.8889,
+   "dates": 9,
+   "p_value_mean_gt_0": 0.001910751084516271
+  },
+  "hidden_true_late_prob": {
+   "mean_spearman": 0.5189,
+   "median": 0.534,
+   "share_positive": 1.0,
+   "dates": 9,
+   "p_value_mean_gt_0": 9.805715495948827e-06
+  }
+ },
+ "labels": {
+  "reliability": "backtested",
+  "risk": "heuristic"
+ },
+ "per_date": [
+  {
+   "as_of_date": "2015-07-01T00:00:00.000",
+   "suppliers": 22,
+   "risk_score": 0.34897064,
+   "unreliability": 0.6657992473,
+   "naive_prev_late_rate": 0.7273420782,
+   "hidden_true_late_prob": 0.7920715183
+  },
+  {
+   "as_of_date": "2015-08-01T00:00:00.000",
+   "suppliers": 21,
+   "risk_score": 0.0170896629,
+   "unreliability": 0.6204862238,
+   "naive_prev_late_rate": 0.7462718523,
+   "hidden_true_late_prob": 0.6664968548
+  },
+  {
+   "as_of_date": "2015-09-01T00:00:00.000",
+   "suppliers": 20,
+   "risk_score": 0.0393350621,
+   "unreliability": 0.6293609942,
+   "naive_prev_late_rate": 0.7413146326,
+   "hidden_true_late_prob": 0.5605246354
+  },
+  {
+   "as_of_date": "2015-10-01T00:00:00.000",
+   "suppliers": 24,
+   "risk_score": 0.1343729687,
+   "unreliability": 0.5912410623,
+   "naive_prev_late_rate": 0.6788525804,
+   "hidden_true_late_prob": 0.533967338
+  },
+  {
+   "as_of_date": "2015-11-01T00:00:00.000",
+   "suppliers": 25,
+   "risk_score": 0.2311896676,
+   "unreliability": 0.3728614504,
+   "naive_prev_late_rate": 0.4243974871,
+   "hidden_true_late_prob": 0.3475629178
+  },
+  {
+   "as_of_date": "2015-12-01T00:00:00.000",
+   "suppliers": 24,
+   "risk_score": 0.2487468833,
+   "unreliability": 0.2509327083,
+   "naive_prev_late_rate": 0.2984061244,
+   "hidden_true_late_prob": 0.4249243771
+  },
+  {
+   "as_of_date": "2016-01-01T00:00:00.000",
+   "suppliers": 21,
+   "risk_score": -0.0438350647,
+   "unreliability": -0.0124308392,
+   "naive_prev_late_rate": -0.0922798781,
+   "hidden_true_late_prob": 0.2204838329
+  },
+  {
+   "as_of_date": "2016-02-01T00:00:00.000",
+   "suppliers": 18,
+   "risk_score": 0.480296917,
+   "unreliability": 0.3848599486,
+   "naive_prev_late_rate": 0.2681925723,
+   "hidden_true_late_prob": 0.3558139147
+  },
+  {
+   "as_of_date": "2016-03-01T00:00:00.000",
+   "suppliers": 24,
+   "risk_score": 0.1030741411,
+   "unreliability": 0.4465084071,
+   "naive_prev_late_rate": 0.3159000223,
+   "hidden_true_late_prob": 0.5794082571
+  },
+  {
+   "as_of_date": "2016-04-01T00:00:00.000",
+   "suppliers": 24,
+   "risk_score": -0.0094811267,
+   "unreliability": 0.263497165,
+   "naive_prev_late_rate": 0.1539059746,
+   "hidden_true_late_prob": 0.4013676958
+  },
+  {
+   "as_of_date": "2016-05-01T00:00:00.000",
+   "suppliers": 23,
+   "risk_score": 0.2368049096,
+   "unreliability": 0.3473811894,
+   "naive_prev_late_rate": 0.365342658,
+   "hidden_true_late_prob": 0.5392487068
+  },
+  {
+   "as_of_date": "2016-06-01T00:00:00.000",
+   "suppliers": 22,
+   "risk_score": 0.0779539357,
+   "unreliability": 0.2549150597,
+   "naive_prev_late_rate": 0.3897512456,
+   "hidden_true_late_prob": 0.5929051164
+  },
+  {
+   "as_of_date": "2016-07-01T00:00:00.000",
+   "suppliers": 22,
+   "risk_score": -0.0993829349,
+   "unreliability": 0.1499361041,
+   "naive_prev_late_rate": 0.0818289551,
+   "hidden_true_late_prob": 0.4245317276
+  },
+  {
+   "as_of_date": "2016-08-01T00:00:00.000",
+   "suppliers": 24,
+   "risk_score": -0.1173654619,
+   "unreliability": 0.2360398322,
+   "naive_prev_late_rate": 0.3215927186,
+   "hidden_true_late_prob": 0.5445059346
+  },
+  {
+   "as_of_date": "2016-09-01T00:00:00.000",
+   "suppliers": 24,
+   "risk_score": 0.2211582208,
+   "unreliability": 0.5755337952,
+   "naive_prev_late_rate": 0.4881036041,
+   "hidden_true_late_prob": 0.6504141377
+  },
+  {
+   "as_of_date": "2016-10-01T00:00:00.000",
+   "suppliers": 23,
+   "risk_score": 0.2879765667,
+   "unreliability": 0.4888674362,
+   "naive_prev_late_rate": 0.5097943389,
+   "hidden_true_late_prob": 0.7149933657
+  },
+  {
+   "as_of_date": "2016-11-01T00:00:00.000",
+   "suppliers": 21,
+   "risk_score": 0.3903328331,
+   "unreliability": 0.695014743,
+   "naive_prev_late_rate": 0.6441998267,
+   "hidden_true_late_prob": 0.7819733139
+  },
+  {
+   "as_of_date": "2016-12-01T00:00:00.000",
+   "suppliers": 21,
+   "risk_score": 0.0486398099,
+   "unreliability": 0.0801899569,
+   "naive_prev_late_rate": 0.120652762,
+   "hidden_true_late_prob": 0.605368445
+  },
+  {
+   "as_of_date": "2017-01-01T00:00:00.000",
+   "suppliers": 20,
+   "risk_score": 0.3140534232,
+   "unreliability": 0.1801188751,
+   "naive_prev_late_rate": 0.3001981251,
+   "hidden_true_late_prob": 0.4279747629
+  },
+  {
+   "as_of_date": "2017-02-01T00:00:00.000",
+   "suppliers": 18,
+   "risk_score": -0.2172394334,
+   "unreliability": 0.0776604738,
+   "naive_prev_late_rate": 0.3820055738,
+   "hidden_true_late_prob": 0.5005952162
+  },
+  {
+   "as_of_date": "2017-03-01T00:00:00.000",
+   "suppliers": 22,
+   "risk_score": 0.1765440266,
+   "unreliability": 0.3975088083,
+   "naive_prev_late_rate": 0.488049717,
+   "hidden_true_late_prob": 0.6002496904
+  },
+  {
+   "as_of_date": "2017-04-01T00:00:00.000",
+   "suppliers": 24,
+   "risk_score": -0.0615186993,
+   "unreliability": 0.3955945256,
+   "naive_prev_late_rate": 0.5383125801,
+   "hidden_true_late_prob": 0.5392703007
+  },
+  {
+   "as_of_date": "2017-05-01T00:00:00.000",
+   "suppliers": 22,
+   "risk_score": 0.1085359133,
+   "unreliability": 0.5057927785,
+   "naive_prev_late_rate": 0.4452308427,
+   "hidden_true_late_prob": 0.6318171244
+  },
+  {
+   "as_of_date": "2017-06-01T00:00:00.000",
+   "suppliers": 19,
+   "risk_score": 0.2180225046,
+   "unreliability": 0.4439571162,
+   "naive_prev_late_rate": 0.376429782,
+   "hidden_true_late_prob": 0.6698917278
+  },
+  {
+   "as_of_date": "2017-07-01T00:00:00.000",
+   "suppliers": 19,
+   "risk_score": 0.1577806113,
+   "unreliability": 0.5385695727,
+   "naive_prev_late_rate": 0.5149961876,
+   "hidden_true_late_prob": 0.6152562385
+  },
+  {
+   "as_of_date": "2017-08-01T00:00:00.000",
+   "suppliers": 17,
+   "risk_score": 0.0674847134,
+   "unreliability": 0.2269940359,
+   "naive_prev_late_rate": 0.5831799748,
+   "hidden_true_late_prob": 0.5914114881
+  },
+  {
+   "as_of_date": "2017-09-01T00:00:00.000",
+   "suppliers": 12,
+   "risk_score": 0.4797364663,
+   "unreliability": 0.2539781292,
+   "naive_prev_late_rate": 0.4585716222,
+   "hidden_true_late_prob": 0.7478244916
+  }
+ ],
+ "tiers": [
+  {
+   "risk_category": "low",
+   "supplier_dates": 188,
+   "future_pos": 2193,
+   "realised_late_rate": 0.1272
+  },
+  {
+   "risk_category": "medium",
+   "supplier_dates": 255,
+   "future_pos": 3989,
+   "realised_late_rate": 0.1612
+  },
+  {
+   "risk_category": "high",
+   "supplier_dates": 63,
+   "future_pos": 655,
+   "realised_late_rate": 0.1573
+  },
+  {
+   "risk_category": "critical",
+   "supplier_dates": 70,
+   "future_pos": 1040,
+   "realised_late_rate": 0.2615
+  }
+ ],
+ "deterioration": {
+  "episodes": [
+   {
+    "supplier_id": 3,
+    "start": "2017-02-01",
+    "end": "2017-06-30",
+    "factor": 2.91,
+    "dates_testable": 6,
+    "detected": true,
+    "first_flag": "2017-06-01",
+    "days_to_detect": 120
+   },
+   {
+    "supplier_id": 10,
+    "start": "2017-04-01",
+    "end": "2017-10-31",
+    "factor": 2.99,
+    "dates_testable": 3,
+    "detected": true,
+    "first_flag": "2017-08-01",
+    "days_to_detect": 122
+   },
+   {
+    "supplier_id": 16,
+    "start": "2016-12-01",
+    "end": "2017-03-31",
+    "factor": 3.24,
+    "dates_testable": 6,
+    "detected": true,
+    "first_flag": "2017-06-01",
+    "days_to_detect": 182
+   },
+   {
+    "supplier_id": 36,
+    "start": "2016-05-01",
+    "end": "2016-10-31",
+    "factor": 2.42,
+    "dates_testable": 0,
+    "detected": false,
+    "first_flag": null,
+    "days_to_detect": null
+   }
+  ],
+  "flags": 47,
+  "false_flags": 41,
+  "tests_outside_episodes": 632,
+  "false_flag_rate": 0.0649
+ }
+}

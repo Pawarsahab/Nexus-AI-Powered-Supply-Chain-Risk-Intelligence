@@ -8,8 +8,8 @@ Updated at the end of every phase. Progress is counted by phases whose deliverab
 | 2 | Dataset research and data understanding | Done (approved) | `docs/dataset_evaluation.md`, `docs/data_dictionary.md`, `reports/phase2/data_quality_report.md`, `docs/data_limitations.md`, `docs/synthetic_data_requirements.md`, profiling code and tests |
 | 3 | Database design and data engineering | Done (approved) | Docker Compose Postgres 16 + pgvector, Alembic migrations, ETL (`scripts/run_etl.py`), synthetic generators, 42 data quality checks, `docs/database_schema.md`, `docs/data_lineage.md` |
 | 4 | EDA and business intelligence | Done (approved) | KPI engine `backend/app/analytics/kpis.py`, analyses `pipelines/eda/`, `python scripts/run_eda.py` writes `reports/phase4/eda_report.md`, `eda_results.json` and 12 figures; limitation L12 |
-| 5 | Shipment delay prediction | **Done, awaiting review** | `ml/shipment_delay/`, `python scripts/train_delay_model.py` (real and synthetic demo targets, MLflow + `ml.model_registry`, batch replay into `ml.risk_predictions`), `scripts/score_shipments.py`, `reports/phase5/delay_model_report.md`, ADR 0003 |
-| 6 | Supplier risk intelligence | Not started | |
+| 5 | Shipment delay prediction | Done (approved) | `ml/shipment_delay/`, `python scripts/train_delay_model.py` (real and synthetic demo targets, MLflow + `ml.model_registry`, batch replay into `ml.risk_predictions`), `scripts/score_shipments.py`, `reports/phase5/delay_model_report.md`, ADR 0003 |
+| 6 | Supplier risk intelligence | **Done, awaiting review** | `backend/app/analytics/supplier_risk.py`, `ml/supplier_risk/`, `python scripts/score_suppliers.py` (monthly as-of scores in `analytics.supplier_risk_scores`, backtest, deterioration check), `reports/phase6/supplier_risk_report.md`, supplier risk index KPI, ADR 0004 |
 | 7 | Demand forecasting and inventory | Not started | |
 | 8 | Graph analytics and logistics network | Not started | |
 | 9 | Supply chain optimization | Not started | |
@@ -21,7 +21,7 @@ Updated at the end of every phase. Progress is counted by phases whose deliverab
 | 15 | Testing, evaluation and monitoring | Not started | |
 | 16 | Deployment and documentation | Not started | |
 
-Progress: 5 of 16 phases (31.25%).
+Progress: 6 of 16 phases (37.5%).
 
 ## Open decisions
 

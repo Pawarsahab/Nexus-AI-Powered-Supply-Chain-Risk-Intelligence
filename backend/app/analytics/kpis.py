@@ -210,16 +210,41 @@ def pending_kpis() -> list[Kpi]:
         Kpi("estimated_disruption_exposure", "Estimated disruption exposure", None, "USD",
             "Sum over at-risk shipments of delay probability x order value", "derived",
             available=False, note="Needs Phase 5 probabilities; see late_order_value for the realised figure"),
-        Kpi("supplier_risk_index", "Supplier risk index", None, "index 0-100",
-            "Spend-weighted mean supplier risk score", "derived", available=False,
-            note="Needs supplier risk scores (Phase 6)"),
         Kpi("forecast_accuracy", "Forecast accuracy (WAPE)", None, "%",
             "WAPE over the backtest window", "derived", available=False, note="Needs forecasts (Phase 7)"),
     ]
 
 
+def supplier_risk_kpis(engine: Engine, f: KpiFilters = KpiFilters(), method_version: str = "srs-1.0") -> list[Kpi]:
+    """Spend-weighted mean of the latest supplier risk scores (Phase 6). Spend = last 6 months of POs
+    before the score date, taken from the score components."""
+    clauses, params = ["r.method_version = :v"], {"v": method_version}
+    if f.supplier_id is not None:
+        clauses.append("r.supplier_id = :supplier_id"); params["supplier_id"] = f.supplier_id
+    if f.date_to:
+        clauses.append("r.as_of_date <= :date_to"); params["date_to"] = f.date_to
+    sql = f"""
+        WITH latest AS (
+            SELECT DISTINCT ON (r.supplier_id) r.supplier_id, r.as_of_date, r.risk_score, r.risk_category,
+                   (r.components->>'spend')::numeric AS spend, r.components->'score_label'->>'risk' AS label
+            FROM analytics.supplier_risk_scores r WHERE {' AND '.join(clauses)}
+            ORDER BY r.supplier_id, r.as_of_date DESC)
+        SELECT sum(risk_score * spend) / NULLIF(sum(spend), 0) AS idx, max(as_of_date) AS as_of,
+               count(*) FILTER (WHERE risk_category = 'critical') AS critical, min(label) AS label FROM latest"""
+    with engine.connect() as conn:
+        r = conn.execute(text(sql), params).mappings().one()
+    if r["idx"] is None:
+        return [Kpi("supplier_risk_index", "Supplier risk index", None, "index 0-100",
+                    "Spend-weighted mean supplier risk score", "synthetic", available=False,
+                    note="Run scripts/score_suppliers.py (Phase 6)")]
+    return [Kpi("supplier_risk_index", "Supplier risk index", round(float(r["idx"]), 2), "index 0-100",
+                f"Spend-weighted mean of the latest supplier risk scores (as of {r['as_of']}); "
+                f"score label: {r['label']}", "synthetic", note=f"{r['critical']} supplier(s) at critical risk")]
+
+
 def all_kpis(engine: Engine, f: KpiFilters = KpiFilters()) -> list[Kpi]:
-    return shipment_kpis(engine, f) + procurement_kpis(engine, f) + inventory_kpis(engine, f) + pending_kpis()
+    return (shipment_kpis(engine, f) + procurement_kpis(engine, f) + inventory_kpis(engine, f)
+            + supplier_risk_kpis(engine, f) + pending_kpis())
 
 
 def _money(v) -> float | None:
