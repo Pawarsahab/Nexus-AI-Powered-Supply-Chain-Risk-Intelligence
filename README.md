@@ -13,11 +13,11 @@ backend/        FastAPI app (from Phase 3/13): api, core, database, schemas, ser
                 models, analytics, agents, graph, optimization, simulation, alerts, rag, jobs
 frontend/       Next.js app (Phase 14)
 data/           raw/ (public, downloaded), staging/, processed/, synthetic/  -- not committed
-pipelines/      data pipelines; pipelines/profiling = Phase 2 profiling library
+pipelines/      profiling (Phase 2), etl (Phase 3), eda (Phase 4)
 ml/             shipment_delay, supplier_risk, demand_forecasting, evaluation
 scripts/        command-line entry points
 configs/        dataset sources, data dictionary metadata, later model/synthetic configs
-reports/        generated reports (reports/phase2/...)
+reports/        generated reports (reports/phase2, phase4, etl)
 docs/           requirements, data docs, decisions (ADRs), progress tracker
 tests/          tests for pipelines and scripts
 notebooks/      exploratory notebooks (Phase 4)
@@ -50,6 +50,16 @@ python -m pytest
 ```
 
 Outputs: loaded database, `data/synthetic/*.csv`, `reports/etl/last_run_summary.json`, JSON logs in `reports/etl/`, `docs/database_schema.md`.
+
+## Phase 4: EDA and business KPIs (Windows PowerShell)
+
+```powershell
+pip install -r requirements-data.txt   # adds matplotlib and statsmodels
+python scripts/run_eda.py              # about 15 s, needs the loaded database
+python -m pytest
+```
+
+Outputs: `reports/phase4/eda_report.md` (findings, KPI table, statistics), `reports/phase4/eda_results.json`, `reports/phase4/figures/*.png`. KPI definitions live in `backend/app/analytics/kpis.py` and are reused by the dashboard API in Phase 13.
 
 ## Data
 

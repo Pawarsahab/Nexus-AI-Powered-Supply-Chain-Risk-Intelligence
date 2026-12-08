@@ -11,3 +11,7 @@ sqlalchemy>=2.0.36
 psycopg[binary]>=3.2
 alembic>=1.14
 python-dotenv>=1.0
+
+# Phase 4 (EDA and business intelligence)
+matplotlib>=3.9
+statsmodels>=0.14
