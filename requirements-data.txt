@@ -15,3 +15,10 @@ python-dotenv>=1.0
 # Phase 4 (EDA and business intelligence)
 matplotlib>=3.9
 statsmodels>=0.14
+
+# Phase 5 (shipment delay prediction)
+scikit-learn>=1.5
+lightgbm>=4.5
+shap>=0.46
+mlflow-skinny>=2.16
+joblib>=1.4

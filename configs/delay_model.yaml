@@ -1,0 +1,95 @@
+# Phase 5: shipment delay prediction (Module B, FR-B-1 to FR-B-10).
+
+seed: 42
+
+# Time-based split on order date (FR-B-3). Cancelled shipments have no delivery outcome and are excluded.
+split:
+  train_end: "2017-01-01"        # train:      order date <  train_end
+  valid_end: "2017-07-01"        # validation: train_end <= order date < valid_end
+                                 # test:       order date >= valid_end  (includes the Oct 2017 break)
+
+# Features known when the order is placed (FR-B-2). Each lists the core columns it is built from;
+# tests/test_delay_leakage.py fails if any of them is an outcome column.
+features:
+  real:
+    categorical:
+      shipping_mode: [core.shipments.shipping_mode]
+      market: [core.orders.market]
+      order_region: [core.orders.order_region]
+      customer_segment: [core.customers.segment]
+      payment_type: [core.orders.payment_type]
+      main_department: [core.order_items.product_id, core.products.category_id, core.product_categories.department_id]
+      order_dow: [core.orders.order_ts]
+    numeric:
+      order_hour: [core.orders.order_ts]
+      order_month: [core.orders.order_ts]
+      same_day_after_noon: [core.shipments.shipping_mode, core.orders.order_ts]
+      promised_transit_days: [core.shipments.promised_transit_days]
+      units: [core.order_items.quantity]
+      order_lines: [core.order_items.order_item_id]
+      order_value: [core.order_items.net_amount]
+      avg_discount_rate: [core.order_items.discount_rate]
+      max_unit_price: [core.order_items.unit_price]
+      customer_prior_orders: [core.orders.customer_id, core.orders.order_ts]
+      customer_prior_late_rate: [core.orders.customer_id, core.shipments.is_late, core.shipments.actual_date, core.orders.order_ts]
+  # Extra features for the synthetic demo target only. All come from the Phase 3 synthetic network.
+  demo_extra:
+    categorical:
+      carrier_code: [core.shipments.carrier_id]
+      warehouse_code: [core.shipments.warehouse_id]
+    numeric:
+      route_distance_km: [core.transportation_routes.distance_km]
+      route_prev_week_utilisation: [core.transportation_routes.weekly_capacity_units, core.orders.order_ts]
+      freight_cost: [core.shipments.freight_cost]
+
+# Columns that are only known after the outcome. customer_prior_late_rate may read is_late and
+# actual_date only for shipments delivered strictly before the order date (checked by a test).
+outcome_columns_allowed_only_as_history: [core.shipments.is_late, core.shipments.actual_date]
+
+models:
+  logistic_regression: {C: 1.0, max_iter: 2000}
+  random_forest: {n_estimators: 300, min_samples_leaf: 20, max_features: sqrt, n_jobs: -1}
+  lightgbm: {n_estimators: 400, learning_rate: 0.05, num_leaves: 31, min_child_samples: 50,
+             subsample: 0.8, subsample_freq: 1, colsample_bytree: 0.8, verbose: -1}
+
+# FR-B-5: imbalance handling is chosen on validation among these options.
+class_weight_options: [null, balanced]
+# FR-B-5: the operating threshold maximises this metric on the second half of validation
+# (accuracy | youden | f1). F1 is not used: with 57% late it favours flagging every shipment.
+threshold_metric: accuracy
+
+# FR-B-7: risk bands on calibrated probability (configurable).
+# medium starts at the operating threshold so every predicted-late shipment is at least medium.
+risk_bands:
+  medium: operating_threshold
+  high: 0.60
+  critical: 0.80
+
+# FR-B-9 promotion gate on the test period: a model is promoted to production only if it is no worse
+# than the shipping mode + Same Day cut-off rule (and the current production version) by more than this.
+promotion:
+  max_roc_auc_drop: 0.005
+  max_brier_increase: 0.002
+
+# ------------------------------------------------------------------ synthetic demo target
+# A SEPARATE, clearly labelled target that adds a synthetic carrier / route / congestion delay on
+# top of the real transit time, so the demo and agents have operational drivers to explain.
+# It never replaces the real label, and its metrics are reported separately.
+# Set enabled: false to skip it everywhere (training script, batch scoring, report).
+demo_target:
+  enabled: true
+  label: "SYNTHETIC demo target: real transit days + generated carrier/route/congestion delay"
+  base_logit: -2.6
+  carrier_effect:          # added to the logit of an extra delay
+    CR-AIRLK: 0.2
+    CR-CONTI: -0.4
+    CR-GLOBX: 0.0
+    CR-METRO: 0.9
+    CR-SWIFT: -0.3
+    CR-TERRA: 0.6
+  per_1000_km: 0.35
+  per_utilisation: 1.8       # times previous-week route utilisation (0..~1.1)
+  peak_months: [11, 12]
+  peak_month_effect: 0.5
+  extra_days: [1, 2, 3]
+  extra_days_p: [0.6, 0.3, 0.1]

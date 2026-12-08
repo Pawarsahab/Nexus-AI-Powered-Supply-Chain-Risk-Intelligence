@@ -61,6 +61,18 @@ python -m pytest
 
 Outputs: `reports/phase4/eda_report.md` (findings, KPI table, statistics), `reports/phase4/eda_results.json`, `reports/phase4/figures/*.png`. KPI definitions live in `backend/app/analytics/kpis.py` and are reused by the dashboard API in Phase 13.
 
+## Phase 5: shipment delay prediction (Windows PowerShell)
+
+```powershell
+pip install -r requirements-data.txt          # adds scikit-learn, LightGBM, SHAP, MLflow
+python scripts/train_delay_model.py           # about 1-2 min: real + synthetic demo models, registry, replay batch
+python scripts/score_shipments.py --shipment 65001
+python scripts/score_shipments.py --from 2018-01-01 --to 2018-02-01
+python -m pytest
+```
+
+Outputs: `reports/phase5/delay_model_report.md`, `delay_model_metrics.json` and figures; model files in `artifacts/models/` and MLflow runs in `mlruns/` (both git-ignored); rows in `ml.model_registry` and `ml.risk_predictions`. Browse runs with `mlflow ui --backend-store-uri sqlite:///mlruns/mlflow.db` if the full `mlflow` package is installed. Running the ETL again empties `ml.risk_predictions`; rerun the scoring afterwards.
+
 ## Data
 
 Primary dataset: DataCo SMART SUPPLY CHAIN FOR BIG DATA ANALYSIS (Constante, Silva, Pereira, 2019), Mendeley Data V5, doi:10.17632/8gx2fvg2k6.5, licensed CC BY 4.0. NEXUS modifies it (renaming, cleaning, dropping personal fields) and adds clearly labelled synthetic supply-side data. Real, synthetic and derived data are always kept apart and labelled.
