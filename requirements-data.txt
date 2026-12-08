@@ -22,3 +22,6 @@ lightgbm>=4.5
 shap>=0.46
 mlflow-skinny>=2.16
 joblib>=1.4
+
+# Phase 8 (graph analytics)
+networkx>=3.4

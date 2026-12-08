@@ -92,6 +92,16 @@ python -m pytest
 
 Outputs: `ml.inventory_forecasts` (model `demand_forecast`, production version in `ml.model_registry` and MLflow), `analytics.inventory_policy`, `analytics.redistribution_candidates`, `reports/phase7/demand_forecast_report.md`, `demand_forecast_results.json` and figures. Settings: `configs/demand_forecast.yaml`. Running the ETL again clears these tables; rerun this script afterwards.
 
+## Phase 8: graph analytics and logistics network (Windows PowerShell)
+
+```powershell
+alembic -c backend/alembic.ini upgrade head   # adds analytics.network_node_metrics (0004)
+python scripts/analyse_network.py             # about 25 s: graph, centrality, disruption impact, report
+python -m pytest
+```
+
+Outputs: `analytics.network_node_metrics`, `reports/phase8/network_report.md`, `network_results.json`, `network.json` (node-link export) and `network.html` (open in a browser: filter node types and lanes, colour by criticality or risk, click a node to highlight its lanes). Settings: `configs/network.yaml`. Running the ETL again clears the metrics; rerun this script afterwards.
+
 ## Data
 
 Primary dataset: DataCo SMART SUPPLY CHAIN FOR BIG DATA ANALYSIS (Constante, Silva, Pereira, 2019), Mendeley Data V5, doi:10.17632/8gx2fvg2k6.5, licensed CC BY 4.0. NEXUS modifies it (renaming, cleaning, dropping personal fields) and adds clearly labelled synthetic supply-side data. Real, synthetic and derived data are always kept apart and labelled.

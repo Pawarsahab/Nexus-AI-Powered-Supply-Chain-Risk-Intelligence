@@ -1,0 +1,24 @@
+# Phase 8: graph analytics and logistics network (Module D, FR-D-1 to FR-D-7).
+# Nodes and lanes are synthetic (Phase 3); the flow volumes on them come from real orders
+# (outbound) and synthetic purchase orders (inbound).
+
+method_version: net-1.0
+
+# Flow volume window: the last 12 months of data.
+volume_window:
+  start: "2017-02-01"
+  end: "2018-02-01"            # exclusive
+
+# Shortest paths (FR-D-3): "cost" = cost per unit, "time" = transit days, "combined" =
+# alpha x cost / median lane cost + (1 - alpha) x days / median lane days.
+paths:
+  combined_alpha: 0.5
+  k_alternatives: 3
+
+# Criticality of a node = share of window units (product x region demand) that can no longer
+# be supplied if the node is removed (FR-D-6).
+criticality_bands:              # lower bounds of the share of units lost
+  low: 0.0001
+  medium: 0.01
+  high: 0.05
+  critical: 0.10

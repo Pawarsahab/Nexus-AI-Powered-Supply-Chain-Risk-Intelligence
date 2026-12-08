@@ -1,0 +1,938 @@
+{
+ "method_version": "net-1.0",
+ "summary": {
+  "nodes": 200,
+  "edges": 1158,
+  "node_types": {
+   "product": 118,
+   "supplier": 37,
+   "region": 23,
+   "warehouse": 10,
+   "carrier": 7,
+   "dc": 5
+  },
+  "edge_kinds": {
+   "inbound": 486,
+   "supplies": 286,
+   "outbound": 184,
+   "operates_from": 170,
+   "transfer": 32
+  }
+ },
+ "articulation_points": [
+  "W:1",
+  "W:10",
+  "W:11",
+  "W:12",
+  "W:13",
+  "W:14",
+  "W:15",
+  "W:2",
+  "W:3",
+  "W:4",
+  "W:5",
+  "W:6",
+  "W:7",
+  "W:8",
+  "W:9"
+ ],
+ "bridges": [
+  {
+   "a": "W:1",
+   "b": "R:East of USA",
+   "lanes": 8
+  },
+  {
+   "a": "W:1",
+   "b": "R:South of USA",
+   "lanes": 8
+  },
+  {
+   "a": "W:1",
+   "b": "R:US Center",
+   "lanes": 8
+  },
+  {
+   "a": "W:2",
+   "b": "R:West of USA",
+   "lanes": 8
+  },
+  {
+   "a": "W:3",
+   "b": "R:Canada",
+   "lanes": 8
+  },
+  {
+   "a": "W:4",
+   "b": "R:Caribbean",
+   "lanes": 8
+  },
+  {
+   "a": "W:5",
+   "b": "R:Central America",
+   "lanes": 8
+  },
+  {
+   "a": "W:6",
+   "b": "R:South America",
+   "lanes": 8
+  },
+  {
+   "a": "W:7",
+   "b": "R:Northern Europe",
+   "lanes": 8
+  },
+  {
+   "a": "W:7",
+   "b": "R:Western Europe",
+   "lanes": 8
+  },
+  {
+   "a": "W:8",
+   "b": "R:Southern Europe",
+   "lanes": 8
+  },
+  {
+   "a": "W:9",
+   "b": "R:Eastern Europe",
+   "lanes": 8
+  },
+  {
+   "a": "W:10",
+   "b": "R:Southeast Asia",
+   "lanes": 8
+  },
+  {
+   "a": "W:11",
+   "b": "R:Central Asia",
+   "lanes": 8
+  },
+  {
+   "a": "W:11",
+   "b": "R:Eastern Asia",
+   "lanes": 8
+  },
+  {
+   "a": "W:12",
+   "b": "R:Oceania",
+   "lanes": 8
+  },
+  {
+   "a": "W:13",
+   "b": "R:South Asia",
+   "lanes": 8
+  },
+  {
+   "a": "W:13",
+   "b": "R:West Asia",
+   "lanes": 8
+  },
+  {
+   "a": "W:14",
+   "b": "R:East Africa",
+   "lanes": 8
+  },
+  {
+   "a": "W:14",
+   "b": "R:North Africa",
+   "lanes": 8
+  },
+  {
+   "a": "W:14",
+   "b": "R:Southern Africa",
+   "lanes": 8
+  },
+  {
+   "a": "W:15",
+   "b": "R:Central Africa",
+   "lanes": 8
+  },
+  {
+   "a": "W:15",
+   "b": "R:West Africa",
+   "lanes": 8
+  }
+ ],
+ "single_lane_bridges": [],
+ "lane_impact": [],
+ "impact": [
+  {
+   "label": "CR-OCEAN",
+   "type": "carrier",
+   "criticality": "critical",
+   "units_lost": 60769.0,
+   "share_%": 65.87,
+   "regions_cut": 7.0,
+   "customers_cut": 3347.0,
+   "products_affected": 112.0,
+   "value_lost": 5207609.72
+  },
+  {
+   "label": "DC-RTM",
+   "type": "dc",
+   "criticality": "critical",
+   "units_lost": 30745.0,
+   "share_%": 33.33,
+   "regions_cut": 2.0,
+   "customers_cut": 6186.0,
+   "products_affected": 64.0,
+   "value_lost": 3484988.68
+  },
+  {
+   "label": "WH-MEX",
+   "type": "warehouse",
+   "criticality": "critical",
+   "units_lost": 27213.0,
+   "share_%": 29.5,
+   "regions_cut": 1.0,
+   "customers_cut": 3539.0,
+   "products_affected": 87.0,
+   "value_lost": 2298949.46
+  },
+  {
+   "label": "WH-GRU",
+   "type": "warehouse",
+   "criticality": "critical",
+   "units_lost": 13644.0,
+   "share_%": 14.79,
+   "regions_cut": 1.0,
+   "customers_cut": 1980.0,
+   "products_affected": 87.0,
+   "value_lost": 1156699.5
+  },
+  {
+   "label": "WH-MAD",
+   "type": "warehouse",
+   "criticality": "high",
+   "units_lost": 7652.0,
+   "share_%": 8.29,
+   "regions_cut": 1.0,
+   "customers_cut": 1657.0,
+   "products_affected": 62.0,
+   "value_lost": 872579.99
+  },
+  {
+   "label": "DC-PTY",
+   "type": "dc",
+   "criticality": "high",
+   "units_lost": 7620.0,
+   "share_%": 8.26,
+   "regions_cut": 1.0,
+   "customers_cut": 1143.0,
+   "products_affected": 86.0,
+   "value_lost": 635808.89
+  },
+  {
+   "label": "S-115",
+   "type": "supplier",
+   "criticality": "high",
+   "units_lost": 7315.0,
+   "share_%": 7.93,
+   "regions_cut": 0.0,
+   "customers_cut": 0.0,
+   "products_affected": 1.0,
+   "value_lost": 262948.78
+  },
+  {
+   "label": "S-128",
+   "type": "supplier",
+   "criticality": "medium",
+   "units_lost": 3776.0,
+   "share_%": 4.09,
+   "regions_cut": 0.0,
+   "customers_cut": 0.0,
+   "products_affected": 2.0,
+   "value_lost": 886256.11
+  },
+  {
+   "label": "DC-SIN",
+   "type": "dc",
+   "criticality": "medium",
+   "units_lost": 1673.0,
+   "share_%": 1.81,
+   "regions_cut": 1.0,
+   "customers_cut": 1673.0,
+   "products_affected": 18.0,
+   "value_lost": 337841.58
+  },
+  {
+   "label": "WH-SYD",
+   "type": "warehouse",
+   "criticality": "medium",
+   "units_lost": 1367.0,
+   "share_%": 1.48,
+   "regions_cut": 1.0,
+   "customers_cut": 1367.0,
+   "products_affected": 18.0,
+   "value_lost": 252401.74
+  },
+  {
+   "label": "WH-SHA",
+   "type": "warehouse",
+   "criticality": "medium",
+   "units_lost": 1252.0,
+   "share_%": 1.36,
+   "regions_cut": 2.0,
+   "customers_cut": 1252.0,
+   "products_affected": 17.0,
+   "value_lost": 272007.12
+  },
+  {
+   "label": "WH-BOM",
+   "type": "warehouse",
+   "criticality": "medium",
+   "units_lost": 1088.0,
+   "share_%": 1.18,
+   "regions_cut": 2.0,
+   "customers_cut": 1088.0,
+   "products_affected": 18.0,
+   "value_lost": 221627.52
+  },
+  {
+   "label": "S-133",
+   "type": "supplier",
+   "criticality": "low",
+   "units_lost": 804.0,
+   "share_%": 0.87,
+   "regions_cut": 0.0,
+   "customers_cut": 0.0,
+   "products_affected": 1.0,
+   "value_lost": 28696.04
+  },
+  {
+   "label": "S-132",
+   "type": "supplier",
+   "criticality": "low",
+   "units_lost": 722.0,
+   "share_%": 0.78,
+   "regions_cut": 0.0,
+   "customers_cut": 0.0,
+   "products_affected": 2.0,
+   "value_lost": 70450.2
+  },
+  {
+   "label": "S-136",
+   "type": "supplier",
+   "criticality": "low",
+   "units_lost": 472.0,
+   "share_%": 0.51,
+   "regions_cut": 0.0,
+   "customers_cut": 0.0,
+   "products_affected": 1.0,
+   "value_lost": 35834.98
+  },
+  {
+   "label": "S-135",
+   "type": "supplier",
+   "criticality": "low",
+   "units_lost": 409.0,
+   "share_%": 0.44,
+   "regions_cut": 0.0,
+   "customers_cut": 0.0,
+   "products_affected": 1.0,
+   "value_lost": 93027.91
+  },
+  {
+   "label": "S-131",
+   "type": "supplier",
+   "criticality": "low",
+   "units_lost": 391.0,
+   "share_%": 0.42,
+   "regions_cut": 0.0,
+   "customers_cut": 0.0,
+   "products_affected": 1.0,
+   "value_lost": 10904.04
+  },
+  {
+   "label": "CR-TERRA",
+   "type": "carrier",
+   "criticality": "low",
+   "units_lost": 356.0,
+   "share_%": 0.39,
+   "regions_cut": 0.0,
+   "customers_cut": 0.0,
+   "products_affected": 4.0,
+   "value_lost": 18551.08
+  },
+  {
+   "label": "S-137",
+   "type": "supplier",
+   "criticality": "low",
+   "units_lost": 346.0,
+   "share_%": 0.38,
+   "regions_cut": 0.0,
+   "customers_cut": 0.0,
+   "products_affected": 1.0,
+   "value_lost": 91249.68
+  },
+  {
+   "label": "S-120",
+   "type": "supplier",
+   "criticality": "low",
+   "units_lost": 263.0,
+   "share_%": 0.29,
+   "regions_cut": 0.0,
+   "customers_cut": 0.0,
+   "products_affected": 3.0,
+   "value_lost": 5336.81
+  },
+  {
+   "label": "S-106",
+   "type": "supplier",
+   "criticality": "low",
+   "units_lost": 231.0,
+   "share_%": 0.25,
+   "regions_cut": 0.0,
+   "customers_cut": 0.0,
+   "products_affected": 2.0,
+   "value_lost": 28331.78
+  },
+  {
+   "label": "S-111",
+   "type": "supplier",
+   "criticality": "low",
+   "units_lost": 198.0,
+   "share_%": 0.21,
+   "regions_cut": 0.0,
+   "customers_cut": 0.0,
+   "products_affected": 1.0,
+   "value_lost": 10490.67
+  },
+  {
+   "label": "CR-CONTI",
+   "type": "carrier",
+   "criticality": "low",
+   "units_lost": 168.0,
+   "share_%": 0.18,
+   "regions_cut": 0.0,
+   "customers_cut": 0.0,
+   "products_affected": 2.0,
+   "value_lost": 22810.51
+  },
+  {
+   "label": "S-122",
+   "type": "supplier",
+   "criticality": "low",
+   "units_lost": 149.0,
+   "share_%": 0.16,
+   "regions_cut": 0.0,
+   "customers_cut": 0.0,
+   "products_affected": 2.0,
+   "value_lost": 13546.08
+  },
+  {
+   "label": "S-123",
+   "type": "supplier",
+   "criticality": "low",
+   "units_lost": 147.0,
+   "share_%": 0.16,
+   "regions_cut": 0.0,
+   "customers_cut": 0.0,
+   "products_affected": 3.0,
+   "value_lost": 28445.33
+  },
+  {
+   "label": "S-124",
+   "type": "supplier",
+   "criticality": "low",
+   "units_lost": 121.0,
+   "share_%": 0.13,
+   "regions_cut": 0.0,
+   "customers_cut": 0.0,
+   "products_affected": 2.0,
+   "value_lost": 12700.8
+  },
+  {
+   "label": "S-121",
+   "type": "supplier",
+   "criticality": "low",
+   "units_lost": 110.0,
+   "share_%": 0.12,
+   "regions_cut": 0.0,
+   "customers_cut": 0.0,
+   "products_affected": 2.0,
+   "value_lost": 12145.14
+  },
+  {
+   "label": "S-119",
+   "type": "supplier",
+   "criticality": "low",
+   "units_lost": 66.0,
+   "share_%": 0.07,
+   "regions_cut": 0.0,
+   "customers_cut": 0.0,
+   "products_affected": 1.0,
+   "value_lost": 1481.79
+  },
+  {
+   "label": "S-105",
+   "type": "supplier",
+   "criticality": "low",
+   "units_lost": 64.0,
+   "share_%": 0.07,
+   "regions_cut": 0.0,
+   "customers_cut": 0.0,
+   "products_affected": 1.0,
+   "value_lost": 1425.75
+  },
+  {
+   "label": "S-101",
+   "type": "supplier",
+   "criticality": "low",
+   "units_lost": 63.0,
+   "share_%": 0.07,
+   "regions_cut": 0.0,
+   "customers_cut": 0.0,
+   "products_affected": 1.0,
+   "value_lost": 7148.14
+  },
+  {
+   "label": "S-107",
+   "type": "supplier",
+   "criticality": "low",
+   "units_lost": 10.0,
+   "share_%": 0.01,
+   "regions_cut": 0.0,
+   "customers_cut": 0.0,
+   "products_affected": 1.0,
+   "value_lost": 5171.9
+  }
+ ],
+ "criticality_counts": {
+  "critical": 4,
+  "high": 3,
+  "medium": 5,
+  "low": 19,
+  "none": 51
+ },
+ "concentration": {
+  "inbound": {
+   "units": 117900,
+   "lanes": 486,
+   "lanes_with_volume": 180,
+   "node_pairs": 486,
+   "top10_pair_share": 0.4549,
+   "top_pairs": [
+    {
+     "from": "S:15",
+     "to": "W:5",
+     "units": 7615,
+     "share": 0.0646
+    },
+    {
+     "from": "S:15",
+     "to": "W:7",
+     "units": 7410,
+     "share": 0.0628
+    },
+    {
+     "from": "S:14",
+     "to": "W:7",
+     "units": 7166,
+     "share": 0.0608
+    },
+    {
+     "from": "S:29",
+     "to": "W:7",
+     "units": 6456,
+     "share": 0.0548
+    },
+    {
+     "from": "S:14",
+     "to": "W:5",
+     "units": 5954,
+     "share": 0.0505
+    },
+    {
+     "from": "S:29",
+     "to": "W:5",
+     "units": 5943,
+     "share": 0.0504
+    },
+    {
+     "from": "S:15",
+     "to": "W:6",
+     "units": 3729,
+     "share": 0.0316
+    },
+    {
+     "from": "S:7",
+     "to": "W:7",
+     "units": 3523,
+     "share": 0.0299
+    },
+    {
+     "from": "S:7",
+     "to": "W:5",
+     "units": 2992,
+     "share": 0.0254
+    },
+    {
+     "from": "S:28",
+     "to": "W:7",
+     "units": 2846,
+     "share": 0.0241
+    }
+   ],
+   "carrier_share": {
+    "C:4": 0.8459,
+    "C:7": 0.1055,
+    "C:3": 0.0486
+   },
+   "carrier_hhi": 0.729
+  },
+  "outbound": {
+   "units": 92254,
+   "lanes": 184,
+   "lanes_with_volume": 80,
+   "node_pairs": 23,
+   "top10_pair_share": 1.0,
+   "top_pairs": [
+    {
+     "from": "W:5",
+     "to": "R:Central America",
+     "units": 27213,
+     "share": 0.295
+    },
+    {
+     "from": "W:7",
+     "to": "R:Western Europe",
+     "units": 22724,
+     "share": 0.2463
+    },
+    {
+     "from": "W:6",
+     "to": "R:South America",
+     "units": 13644,
+     "share": 0.1479
+    },
+    {
+     "from": "W:7",
+     "to": "R:Northern Europe",
+     "units": 8021,
+     "share": 0.0869
+    },
+    {
+     "from": "W:8",
+     "to": "R:Southern Europe",
+     "units": 7652,
+     "share": 0.0829
+    },
+    {
+     "from": "W:4",
+     "to": "R:Caribbean",
+     "units": 7620,
+     "share": 0.0826
+    },
+    {
+     "from": "W:10",
+     "to": "R:Southeast Asia",
+     "units": 1673,
+     "share": 0.0181
+    },
+    {
+     "from": "W:12",
+     "to": "R:Oceania",
+     "units": 1367,
+     "share": 0.0148
+    },
+    {
+     "from": "W:11",
+     "to": "R:Eastern Asia",
+     "units": 1252,
+     "share": 0.0136
+    },
+    {
+     "from": "W:13",
+     "to": "R:South Asia",
+     "units": 1088,
+     "share": 0.0118
+    }
+   ],
+   "carrier_share": {
+    "C:2": 0.2906,
+    "C:6": 0.2356,
+    "C:7": 0.1766,
+    "C:1": 0.1489,
+    "C:3": 0.0972,
+    "C:5": 0.0511
+   },
+   "carrier_hhi": 0.2054
+  },
+  "transfer": {
+   "units": 0,
+   "lanes": 32,
+   "lanes_with_volume": 0,
+   "note": "no volume in the window"
+  }
+ },
+ "scenarios": [
+  {
+   "scenario": "lose DC-RTM (dc)",
+   "regions_cut": "Northern Europe, Western Europe",
+   "customers_cut": 6186,
+   "products_affected": 64,
+   "units_lost": 30745,
+   "share_%": 33.33,
+   "value_lost": 3484988.68
+  },
+  {
+   "scenario": "lose WH-MEX (warehouse)",
+   "regions_cut": "Central America",
+   "customers_cut": 3539,
+   "products_affected": 87,
+   "units_lost": 27213,
+   "share_%": 29.5,
+   "value_lost": 2298949.46
+  },
+  {
+   "scenario": "lose S-115 (supplier)",
+   "regions_cut": "none",
+   "customers_cut": 0,
+   "products_affected": 1,
+   "units_lost": 7315,
+   "share_%": 7.93,
+   "value_lost": 262948.78
+  },
+  {
+   "scenario": "lose CR-OCEAN (carrier)",
+   "regions_cut": "Central Africa, East Africa, North Africa, Oceania, South America, Southern Africa, West Africa",
+   "customers_cut": 3347,
+   "products_affected": 112,
+   "units_lost": 60769,
+   "share_%": 65.87,
+   "value_lost": 5207609.72
+  },
+  {
+   "scenario": "lose the two most critical warehouses together",
+   "regions_cut": "Central America, Northern Europe, Western Europe",
+   "customers_cut": 9725,
+   "products_affected": 109,
+   "units_lost": 57958,
+   "share_%": 62.82,
+   "value_lost": 5783938.14
+  }
+ ],
+ "paths": {
+  "cost": {
+   "nodes": [
+    "S:12",
+    "W:7",
+    "R:Western Europe"
+   ],
+   "legs": [
+    {
+     "from": "S:12",
+     "to": "W:7",
+     "route_id": 172,
+     "kind": "inbound",
+     "carrier": "C:3",
+     "mode": "road",
+     "cost_per_unit": 0.2645,
+     "transit_days": 5
+    },
+    {
+     "from": "W:7",
+     "to": "R:Western Europe",
+     "route_id": 695,
+     "kind": "outbound",
+     "carrier": "C:1",
+     "mode": "Same Day",
+     "cost_per_unit": 1.5,
+     "transit_days": 0
+    }
+   ],
+   "cost_per_unit": 1.7645,
+   "transit_days": 5,
+   "weight": 1.7645
+  },
+  "days": {
+   "nodes": [
+    "S:12",
+    "W:7",
+    "R:Western Europe"
+   ],
+   "legs": [
+    {
+     "from": "S:12",
+     "to": "W:7",
+     "route_id": 172,
+     "kind": "inbound",
+     "carrier": "C:3",
+     "mode": "road",
+     "cost_per_unit": 0.2645,
+     "transit_days": 5
+    },
+    {
+     "from": "W:7",
+     "to": "R:Western Europe",
+     "route_id": 695,
+     "kind": "outbound",
+     "carrier": "C:1",
+     "mode": "Same Day",
+     "cost_per_unit": 1.5,
+     "transit_days": 0
+    }
+   ],
+   "cost_per_unit": 1.7645,
+   "transit_days": 5,
+   "weight": 5.0
+  },
+  "combined": {
+   "nodes": [
+    "S:12",
+    "W:7",
+    "R:Western Europe"
+   ],
+   "legs": [
+    {
+     "from": "S:12",
+     "to": "W:7",
+     "route_id": 172,
+     "kind": "inbound",
+     "carrier": "C:3",
+     "mode": "road",
+     "cost_per_unit": 0.2645,
+     "transit_days": 5
+    },
+    {
+     "from": "W:7",
+     "to": "R:Western Europe",
+     "route_id": 695,
+     "kind": "outbound",
+     "carrier": "C:1",
+     "mode": "Same Day",
+     "cost_per_unit": 1.5,
+     "transit_days": 0
+    }
+   ],
+   "cost_per_unit": 1.7645,
+   "transit_days": 5,
+   "weight": 1.0811
+  },
+  "avoid": "S:12",
+  "alternatives": [
+   {
+    "nodes": [
+     "S:14",
+     "W:7",
+     "R:Western Europe"
+    ],
+    "legs": [
+     {
+      "from": "S:14",
+      "to": "W:7",
+      "route_id": 202,
+      "kind": "inbound",
+      "carrier": "C:7",
+      "mode": "road",
+      "cost_per_unit": 0.5509,
+      "transit_days": 8
+     },
+     {
+      "from": "W:7",
+      "to": "R:Western Europe",
+      "route_id": 695,
+      "kind": "outbound",
+      "carrier": "C:1",
+      "mode": "Same Day",
+      "cost_per_unit": 1.5,
+      "transit_days": 0
+     }
+    ],
+    "cost_per_unit": 2.0509,
+    "transit_days": 8,
+    "weight": 1.2848
+   },
+   {
+    "nodes": [
+     "S:14",
+     "W:9",
+     "W:7",
+     "R:Western Europe"
+    ],
+    "legs": [
+     {
+      "from": "S:14",
+      "to": "W:9",
+      "route_id": 204,
+      "kind": "inbound",
+      "carrier": "C:7",
+      "mode": "road",
+      "cost_per_unit": 0.342,
+      "transit_days": 6
+     },
+     {
+      "from": "W:9",
+      "to": "W:7",
+      "route_id": 503,
+      "kind": "transfer",
+      "carrier": "C:3",
+      "mode": "road",
+      "cost_per_unit": 0.3383,
+      "transit_days": 4
+     },
+     {
+      "from": "W:7",
+      "to": "R:Western Europe",
+      "route_id": 695,
+      "kind": "outbound",
+      "carrier": "C:1",
+      "mode": "Same Day",
+      "cost_per_unit": 1.5,
+      "transit_days": 0
+     }
+    ],
+    "cost_per_unit": 2.1803,
+    "transit_days": 10,
+    "weight": 1.3984
+   },
+   {
+    "nodes": [
+     "S:14",
+     "W:8",
+     "W:7",
+     "R:Western Europe"
+    ],
+    "legs": [
+     {
+      "from": "S:14",
+      "to": "W:8",
+      "route_id": 203,
+      "kind": "inbound",
+      "carrier": "C:4",
+      "mode": "ocean",
+      "cost_per_unit": 0.2187,
+      "transit_days": 19
+     },
+     {
+      "from": "W:8",
+      "to": "W:7",
+      "route_id": 501,
+      "kind": "transfer",
+      "carrier": "C:3",
+      "mode": "road",
+      "cost_per_unit": 0.427,
+      "transit_days": 4
+     },
+     {
+      "from": "W:7",
+      "to": "R:Western Europe",
+      "route_id": 695,
+      "kind": "outbound",
+      "carrier": "C:1",
+      "mode": "Same Day",
+      "cost_per_unit": 1.5,
+      "transit_days": 0
+     }
+    ],
+    "cost_per_unit": 2.1457,
+    "transit_days": 23,
+    "weight": 1.6622
+   }
+  ],
+  "avoid_wh": "W:7",
+  "alt_no_wh": []
+ },
+ "stored": 82
+}

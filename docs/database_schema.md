@@ -63,6 +63,7 @@ erDiagram
 | `core.warehouse_regions` | table | 23 | synthetic 23 | Which warehouse serves each destination region (one serving warehouse per region). |
 | `core.warehouses` | table | 15 | synthetic 15 |  |
 | `analytics.inventory_policy` | table | 89 |  |  |
+| `analytics.network_node_metrics` | table | 82 |  |  |
 | `analytics.redistribution_candidates` | table | 7 |  |  |
 | `analytics.supplier_risk_scores` | table | 958 |  |  |
 | `analytics.v_inventory_latest` | view | 1,083 | synthetic 1,083 | Latest synthetic inventory snapshot per warehouse and product with days of supply. |
@@ -71,7 +72,7 @@ erDiagram
 | `analytics.v_shipments` | view | 65,752 | real 65,752 | One row per shipment with order context. Timing/status real; warehouse, carrier, freight synthetic (link_origin). |
 | `analytics.v_supplier_po_performance` | view | 878 |  | Monthly supplier delivery KPIs from synthetic purchase orders. |
 | `ml.inventory_forecasts` | table | 741 |  |  |
-| `ml.model_registry` | table | 5 |  |  |
+| `ml.model_registry` | table | 6 |  |  |
 | `ml.risk_predictions` | table | 6,105 |  |  |
 | `app.alerts` | table | 0 |  |  |
 | `app.audit_logs` | table | 0 |  |  |
@@ -636,6 +637,37 @@ Indexes: `warehouses_code_key`, `warehouses_pkey`
 Constraints: `inventory_policy_action_check` CHECK ((action = ANY (ARRAY['reorder'::text, 'ok'::text, 'not_served'::text]))); `inventory_policy_demand_share_check` CHECK (((demand_share >= (0)::numeric) AND (demand_share <= (1)::numeric))); `inventory_policy_expected_lt_demand_check` CHECK ((expected_lt_demand >= (0)::numeric)); `inventory_policy_on_hand_check` CHECK ((on_hand >= 0)); `inventory_policy_on_order_check` CHECK ((on_order >= 0)); `inventory_policy_protection_weeks_check` CHECK ((protection_weeks > 0)); `inventory_policy_reorder_point_check` CHECK ((reorder_point >= (0)::numeric)); `inventory_policy_safety_stock_check` CHECK ((safety_stock >= (0)::numeric)); `inventory_policy_segment_check` CHECK ((segment = ANY (ARRAY['high_volume'::text, 'long_tail'::text, 'insufficient_history'::text]))); `inventory_policy_sigma_lt_demand_check` CHECK ((sigma_lt_demand >= (0)::numeric)); `inventory_policy_stockout_probability_check` CHECK (((stockout_probability >= (0)::numeric) AND (stockout_probability <= (1)::numeric))); `inventory_policy_model_id_fkey` FOREIGN KEY (model_id) REFERENCES ml.model_registry(model_id); `inventory_policy_product_id_fkey` FOREIGN KEY (product_id) REFERENCES core.products(product_id); `inventory_policy_warehouse_id_fkey` FOREIGN KEY (warehouse_id) REFERENCES core.warehouses(warehouse_id); `inventory_policy_pkey` PRIMARY KEY (policy_id); `inventory_policy_product_id_warehouse_id_as_of_date_method__key` UNIQUE (product_id, warehouse_id, as_of_date, method_version)
 
 Indexes: `inventory_policy_pkey`, `inventory_policy_product_id_warehouse_id_as_of_date_method__key`, `ix_inventory_policy_asof`
+
+### `analytics.network_node_metrics` (table)
+
+| column | type | null | comment |
+| --- | --- | --- | --- |
+| `metric_id` | bigint | no |  |
+| `as_of_date` | date | no |  |
+| `node_key` | text | no |  |
+| `node_type` | text | no |  |
+| `label` | text | no |  |
+| `in_degree` | integer | yes |  |
+| `out_degree` | integer | yes |  |
+| `betweenness` | numeric(10,6) | yes |  |
+| `pagerank` | numeric(10,6) | yes |  |
+| `is_articulation_point` | boolean | no |  |
+| `units_lost` | integer | yes |  |
+| `share_units_lost` | numeric(8,6) | yes |  |
+| `value_lost` | numeric(14,2) | yes |  |
+| `regions_cut` | integer | yes |  |
+| `customers_cut` | integer | yes |  |
+| `products_affected` | integer | yes |  |
+| `criticality` | text | yes |  |
+| `risk_score` | numeric(8,4) | yes |  |
+| `risk_label` | text | yes |  |
+| `components` | jsonb | no |  |
+| `method_version` | text | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+Constraints: `network_node_metrics_criticality_check` CHECK ((criticality = ANY (ARRAY['none'::text, 'low'::text, 'medium'::text, 'high'::text, 'critical'::text]))); `network_node_metrics_node_type_check` CHECK ((node_type = ANY (ARRAY['supplier'::text, 'warehouse'::text, 'dc'::text, 'region'::text, 'carrier'::text]))); `network_node_metrics_pkey` PRIMARY KEY (metric_id); `network_node_metrics_node_key_as_of_date_method_version_key` UNIQUE (node_key, as_of_date, method_version)
+
+Indexes: `network_node_metrics_node_key_as_of_date_method_version_key`, `network_node_metrics_pkey`
 
 ### `analytics.redistribution_candidates` (table)
 

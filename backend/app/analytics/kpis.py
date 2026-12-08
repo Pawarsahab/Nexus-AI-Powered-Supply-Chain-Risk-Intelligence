@@ -282,9 +282,36 @@ def supplier_risk_kpis(engine: Engine, f: KpiFilters = KpiFilters(), method_vers
                 f"score label: {r['label']}", "synthetic", note=f"{r['critical']} supplier(s) at critical risk")]
 
 
+def network_kpis(engine: Engine, method_version: str = "net-1.0") -> list[Kpi]:
+    """Phase 8: nodes whose loss would cut at least 5% of demand, and the largest such loss."""
+    sql = """SELECT max(as_of_date) AS as_of,
+                    count(*) FILTER (WHERE criticality IN ('high', 'critical')) AS critical_nodes,
+                    max(share_units_lost) AS worst, count(*) FILTER (WHERE is_articulation_point) AS articulation
+             FROM analytics.network_node_metrics
+             WHERE method_version = :v
+               AND as_of_date = (SELECT max(as_of_date) FROM analytics.network_node_metrics WHERE method_version = :v)"""
+    with engine.connect() as conn:
+        r = conn.execute(text(sql), {"v": method_version}).mappings().one()
+    if r["as_of"] is None:
+        return [Kpi("critical_network_nodes", "Critical network nodes", None, "nodes",
+                    "Suppliers, warehouses and carriers whose loss cuts at least 5% of demand", "synthetic",
+                    available=False, note="Run scripts/analyse_network.py (Phase 8)")]
+    with engine.connect() as conn:
+        worst = conn.execute(text("""SELECT label FROM analytics.network_node_metrics
+                                     WHERE method_version = :v AND as_of_date = :a
+                                     ORDER BY share_units_lost DESC NULLS LAST LIMIT 1"""),
+                             {"v": method_version, "a": r["as_of"]}).scalar_one()
+    return [Kpi("critical_network_nodes", "Critical network nodes", int(r["critical_nodes"]), "nodes",
+                "Suppliers, warehouses and carriers whose loss cuts at least 5% of the last 12 months' demand "
+                f"(window ending {r['as_of']})", "synthetic",
+                note=f"{r['articulation']} warehouses are articulation points"),
+            Kpi("worst_single_node_loss", "Worst single-node loss", round(100 * float(r["worst"]), 2), "%",
+                f"Share of window demand lost if the most critical node fails ({worst})", "synthetic")]
+
+
 def all_kpis(engine: Engine, f: KpiFilters = KpiFilters()) -> list[Kpi]:
     return (shipment_kpis(engine, f) + procurement_kpis(engine, f) + inventory_kpis(engine, f)
-            + supplier_risk_kpis(engine, f) + [forecast_accuracy_kpi(engine)] + pending_kpis())
+            + supplier_risk_kpis(engine, f) + [forecast_accuracy_kpi(engine)] + network_kpis(engine) + pending_kpis())
 
 
 def _money(v) -> float | None:

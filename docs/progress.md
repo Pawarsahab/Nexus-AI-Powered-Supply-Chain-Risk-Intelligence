@@ -10,8 +10,8 @@ Updated at the end of every phase. Progress is counted by phases whose deliverab
 | 4 | EDA and business intelligence | Done (approved) | KPI engine `backend/app/analytics/kpis.py`, analyses `pipelines/eda/`, `python scripts/run_eda.py` writes `reports/phase4/eda_report.md`, `eda_results.json` and 12 figures; limitation L12 |
 | 5 | Shipment delay prediction | Done (approved) | `ml/shipment_delay/`, `python scripts/train_delay_model.py` (real and synthetic demo targets, MLflow + `ml.model_registry`, batch replay into `ml.risk_predictions`), `scripts/score_shipments.py`, `reports/phase5/delay_model_report.md`, ADR 0003 |
 | 6 | Supplier risk intelligence | Done (approved) | `backend/app/analytics/supplier_risk.py`, `ml/supplier_risk/`, `python scripts/score_suppliers.py` (monthly as-of scores in `analytics.supplier_risk_scores`, backtest, deterioration check), `reports/phase6/supplier_risk_report.md`, supplier risk index KPI, ADR 0004 |
-| 7 | Demand forecasting and inventory | **Done, awaiting review** | `ml/demand_forecasting/`, `python scripts/forecast_demand.py` (rolling-origin backtest, model per series group, live forecasts in `ml.inventory_forecasts`, policies in `analytics.inventory_policy`, transfer candidates in `analytics.redistribution_candidates`), migration 0003, `reports/phase7/demand_forecast_report.md`, forecast accuracy and stockout risk KPIs, ADR 0005 |
-| 8 | Graph analytics and logistics network | Not started | |
+| 7 | Demand forecasting and inventory | Done (approved) | `ml/demand_forecasting/`, `python scripts/forecast_demand.py` (rolling-origin backtest, model per series group, live forecasts in `ml.inventory_forecasts`, policies in `analytics.inventory_policy`, transfer candidates in `analytics.redistribution_candidates`), migration 0003, `reports/phase7/demand_forecast_report.md`, forecast accuracy and stockout risk KPIs, ADR 0005 |
+| 8 | Graph analytics and logistics network | **Done, awaiting review** | `backend/app/graph/` (NetworkX graph, paths, centrality, single points of failure, disruption impact, concentration), `python scripts/analyse_network.py`, `analytics.network_node_metrics` (migration 0004), `reports/phase8/network_report.md`, `network.html` (filterable view), `network.json`, network KPIs, ADR 0006 |
 | 9 | Supply chain optimization | Not started | |
 | 10 | Enterprise knowledge and RAG | Not started | |
 | 11 | LangGraph multi-agent system | Not started | |
@@ -21,7 +21,7 @@ Updated at the end of every phase. Progress is counted by phases whose deliverab
 | 15 | Testing, evaluation and monitoring | Not started | |
 | 16 | Deployment and documentation | Not started | |
 
-Progress: 7 of 16 phases (43.75%).
+Progress: 8 of 16 phases (50%).
 
 ## Open decisions
 
