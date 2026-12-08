@@ -62,15 +62,17 @@ erDiagram
 | `core.transportation_routes` | table | 702 | synthetic 702 |  |
 | `core.warehouse_regions` | table | 23 | synthetic 23 | Which warehouse serves each destination region (one serving warehouse per region). |
 | `core.warehouses` | table | 15 | synthetic 15 |  |
-| `analytics.supplier_risk_scores` | table | 0 |  |  |
+| `analytics.inventory_policy` | table | 89 |  |  |
+| `analytics.redistribution_candidates` | table | 7 |  |  |
+| `analytics.supplier_risk_scores` | table | 958 |  |  |
 | `analytics.v_inventory_latest` | view | 1,083 | synthetic 1,083 | Latest synthetic inventory snapshot per warehouse and product with days of supply. |
 | `analytics.v_kpi_monthly` | view | 37 |  | Phase 1 KPIs by month. OTD = on-time delivered / delivered (cancelled excluded). Transportation cost is synthetic. |
 | `analytics.v_order_value` | view | 65,752 |  | Order totals from real order items. |
 | `analytics.v_shipments` | view | 65,752 | real 65,752 | One row per shipment with order context. Timing/status real; warehouse, carrier, freight synthetic (link_origin). |
 | `analytics.v_supplier_po_performance` | view | 878 |  | Monthly supplier delivery KPIs from synthetic purchase orders. |
-| `ml.inventory_forecasts` | table | 0 |  |  |
-| `ml.model_registry` | table | 0 |  |  |
-| `ml.risk_predictions` | table | 0 |  |  |
+| `ml.inventory_forecasts` | table | 741 |  |  |
+| `ml.model_registry` | table | 5 |  |  |
+| `ml.risk_predictions` | table | 6,105 |  |  |
 | `app.alerts` | table | 0 |  |  |
 | `app.audit_logs` | table | 0 |  |  |
 | `app.scenario_simulations` | table | 0 |  |  |
@@ -603,6 +605,58 @@ Indexes: `warehouse_regions_pkey`
 Constraints: `warehouses_capacity_units_check` CHECK ((capacity_units > 0)); `warehouses_data_origin_check` CHECK ((data_origin = ANY (ARRAY['real'::text, 'synthetic'::text, 'derived'::text]))); `warehouses_holding_cost_per_unit_week_check` CHECK ((holding_cost_per_unit_week >= (0)::numeric)); `warehouses_warehouse_type_check` CHECK ((warehouse_type = ANY (ARRAY['dc'::text, 'warehouse'::text]))); `warehouses_load_id_fkey` FOREIGN KEY (load_id) REFERENCES etl.load_runs(load_id); `warehouses_pkey` PRIMARY KEY (warehouse_id); `warehouses_code_key` UNIQUE (code)
 
 Indexes: `warehouses_code_key`, `warehouses_pkey`
+
+### `analytics.inventory_policy` (table)
+
+| column | type | null | comment |
+| --- | --- | --- | --- |
+| `policy_id` | bigint | no |  |
+| `product_id` | integer | no |  |
+| `warehouse_id` | integer | no |  |
+| `as_of_date` | date | no |  |
+| `segment` | text | no |  |
+| `model_name` | text | no |  |
+| `model_id` | bigint | yes |  |
+| `protection_weeks` | smallint | no |  |
+| `demand_share` | numeric(6,4) | no |  |
+| `expected_lt_demand` | numeric(12,3) | no |  |
+| `sigma_lt_demand` | numeric(12,3) | no |  |
+| `service_level` | numeric(5,4) | no |  |
+| `safety_stock` | numeric(12,3) | no |  |
+| `reorder_point` | numeric(12,3) | no |  |
+| `on_hand` | integer | no |  |
+| `on_order` | integer | no |  |
+| `stockout_probability` | numeric(6,5) | yes |  |
+| `days_of_supply` | numeric(10,1) | yes |  |
+| `action` | text | no |  |
+| `components` | jsonb | no |  |
+| `method_version` | text | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+Constraints: `inventory_policy_action_check` CHECK ((action = ANY (ARRAY['reorder'::text, 'ok'::text, 'not_served'::text]))); `inventory_policy_demand_share_check` CHECK (((demand_share >= (0)::numeric) AND (demand_share <= (1)::numeric))); `inventory_policy_expected_lt_demand_check` CHECK ((expected_lt_demand >= (0)::numeric)); `inventory_policy_on_hand_check` CHECK ((on_hand >= 0)); `inventory_policy_on_order_check` CHECK ((on_order >= 0)); `inventory_policy_protection_weeks_check` CHECK ((protection_weeks > 0)); `inventory_policy_reorder_point_check` CHECK ((reorder_point >= (0)::numeric)); `inventory_policy_safety_stock_check` CHECK ((safety_stock >= (0)::numeric)); `inventory_policy_segment_check` CHECK ((segment = ANY (ARRAY['high_volume'::text, 'long_tail'::text, 'insufficient_history'::text]))); `inventory_policy_sigma_lt_demand_check` CHECK ((sigma_lt_demand >= (0)::numeric)); `inventory_policy_stockout_probability_check` CHECK (((stockout_probability >= (0)::numeric) AND (stockout_probability <= (1)::numeric))); `inventory_policy_model_id_fkey` FOREIGN KEY (model_id) REFERENCES ml.model_registry(model_id); `inventory_policy_product_id_fkey` FOREIGN KEY (product_id) REFERENCES core.products(product_id); `inventory_policy_warehouse_id_fkey` FOREIGN KEY (warehouse_id) REFERENCES core.warehouses(warehouse_id); `inventory_policy_pkey` PRIMARY KEY (policy_id); `inventory_policy_product_id_warehouse_id_as_of_date_method__key` UNIQUE (product_id, warehouse_id, as_of_date, method_version)
+
+Indexes: `inventory_policy_pkey`, `inventory_policy_product_id_warehouse_id_as_of_date_method__key`, `ix_inventory_policy_asof`
+
+### `analytics.redistribution_candidates` (table)
+
+| column | type | null | comment |
+| --- | --- | --- | --- |
+| `candidate_id` | bigint | no |  |
+| `as_of_date` | date | no |  |
+| `product_id` | integer | no |  |
+| `from_warehouse_id` | integer | no |  |
+| `to_warehouse_id` | integer | no |  |
+| `units` | integer | no |  |
+| `route_id` | integer | yes |  |
+| `transit_days` | smallint | yes |  |
+| `est_cost` | numeric(12,2) | yes |  |
+| `faster_than_supplier` | boolean | yes |  |
+| `method_version` | text | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+Constraints: `redistribution_candidates_check` CHECK ((from_warehouse_id <> to_warehouse_id)); `redistribution_candidates_units_check` CHECK ((units > 0)); `redistribution_candidates_from_warehouse_id_fkey` FOREIGN KEY (from_warehouse_id) REFERENCES core.warehouses(warehouse_id); `redistribution_candidates_product_id_fkey` FOREIGN KEY (product_id) REFERENCES core.products(product_id); `redistribution_candidates_route_id_fkey` FOREIGN KEY (route_id) REFERENCES core.transportation_routes(route_id); `redistribution_candidates_to_warehouse_id_fkey` FOREIGN KEY (to_warehouse_id) REFERENCES core.warehouses(warehouse_id); `redistribution_candidates_pkey` PRIMARY KEY (candidate_id)
+
+Indexes: `redistribution_candidates_pkey`
 
 ### `analytics.supplier_risk_scores` (table)
 

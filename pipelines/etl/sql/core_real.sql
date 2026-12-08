@@ -6,7 +6,7 @@ TRUNCATE core.departments, core.product_categories, core.products, core.customer
          core.supplier_products, core.warehouses, core.warehouse_regions, core.carriers, core.carrier_modes,
          core.transportation_routes, core.demand_history, core.inventory, core.purchase_orders,
          synthetic_truth.supplier_profiles, analytics.supplier_risk_scores, ml.risk_predictions,
-         ml.inventory_forecasts CASCADE;
+         ml.inventory_forecasts, analytics.inventory_policy, analytics.redistribution_candidates CASCADE;
 
 INSERT INTO core.departments (department_id, name, data_origin, source_dataset, load_id)
 SELECT department_id, min(department_name), 'real', :src, :load_id

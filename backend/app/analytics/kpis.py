@@ -196,10 +196,34 @@ def inventory_kpis(engine: Engine, f: KpiFilters = KpiFilters()) -> list[Kpi]:
         Kpi("historical_stockout_units_pct", "Units not served from stock",
             round(float(so), 2) if so is not None else None, "%",
             "Stockout units / demanded units over the simulated history", "synthetic"),
-        Kpi("stockout_risk", "Stockout risk (SKU-warehouse pairs)", None, "pairs",
-            "Pairs whose stockout probability over lead time exceeds the threshold", "derived",
-            available=False, note="Needs demand forecasts (Phase 7)"),
+        stockout_risk_kpi(engine, f),
     ]
+
+
+def stockout_risk_kpi(engine: Engine, f: KpiFilters = KpiFilters(), threshold: float = 0.20,
+                      method_version: str = "dfc-1.0") -> Kpi:
+    """Pairs whose stockout probability over the protection period exceeds the threshold, from the latest
+    Phase 7 inventory policy (threshold = configs/demand_forecast.yaml inventory.stockout_risk_threshold)."""
+    clauses, params = ["method_version = :v"], {"v": method_version, "t": threshold}
+    for name in ("warehouse_id", "product_id"):
+        v = getattr(f, name)
+        if v is not None:
+            clauses.append(f"{name} = :{name}"); params[name] = v
+    sql = f"""SELECT count(*) FILTER (WHERE stockout_probability > :t) AS at_risk,
+                     count(*) FILTER (WHERE action <> 'not_served') AS served, max(as_of_date) AS as_of
+              FROM analytics.inventory_policy
+              WHERE {' AND '.join(clauses)}
+                AND as_of_date = (SELECT max(as_of_date) FROM analytics.inventory_policy WHERE method_version = :v)"""
+    with engine.connect() as conn:
+        r = conn.execute(text(sql), params).mappings().one()
+    if r["as_of"] is None:
+        return Kpi("stockout_risk", "Stockout risk (SKU-warehouse pairs)", None, "pairs",
+                   "Pairs whose stockout probability over lead time exceeds the threshold", "derived",
+                   available=False, note="Run scripts/forecast_demand.py (Phase 7)")
+    return Kpi("stockout_risk", "Stockout risk (SKU-warehouse pairs)", int(r["at_risk"]), "pairs",
+               f"Served pairs whose stockout probability over the protection period exceeds {threshold:.0%} "
+               f"(as of {r['as_of']}; real demand forecast, synthetic inventory)", "derived",
+               note=f"out of {r['served']} served pairs")
 
 
 def pending_kpis() -> list[Kpi]:
@@ -210,9 +234,25 @@ def pending_kpis() -> list[Kpi]:
         Kpi("estimated_disruption_exposure", "Estimated disruption exposure", None, "USD",
             "Sum over at-risk shipments of delay probability x order value", "derived",
             available=False, note="Needs Phase 5 probabilities; see late_order_value for the realised figure"),
-        Kpi("forecast_accuracy", "Forecast accuracy (WAPE)", None, "%",
-            "WAPE over the backtest window", "derived", available=False, note="Needs forecasts (Phase 7)"),
     ]
+
+
+def forecast_accuracy_kpi(engine: Engine) -> Kpi:
+    """Backtest WAPE of the production demand forecast. The headline is the high-volume group; the
+    other groups are in the breakdown and are never averaged into it (data limitation L11)."""
+    with engine.connect() as conn:
+        m = conn.execute(text("""SELECT version, metrics FROM ml.model_registry
+                                 WHERE name = 'demand_forecast' AND stage = 'production'""")).mappings().first()
+    if m is None:
+        return Kpi("forecast_accuracy", "Forecast accuracy (WAPE)", None, "%", "WAPE over the backtest window",
+                   "derived", available=False, note="Run scripts/forecast_demand.py (Phase 7)")
+    chosen = m["metrics"]["chosen"]
+    breakdown = {s: round(100 * c["wape"], 2) for s, c in chosen.items() if c.get("wape") is not None}
+    hv = chosen.get("high_volume", {})
+    return Kpi("forecast_accuracy", "Forecast accuracy (WAPE, high-volume products)", breakdown.get("high_volume"), "%",
+               f"Rolling-origin backtest WAPE, weeks 1-13 ahead, of the chosen model ({hv.get('model')}); "
+               f"real demand, model {m['version']}", "real", breakdown=breakdown,
+               note="Long-tail and short-history groups are in the breakdown, not averaged in")
 
 
 def supplier_risk_kpis(engine: Engine, f: KpiFilters = KpiFilters(), method_version: str = "srs-1.0") -> list[Kpi]:
@@ -244,7 +284,7 @@ def supplier_risk_kpis(engine: Engine, f: KpiFilters = KpiFilters(), method_vers
 
 def all_kpis(engine: Engine, f: KpiFilters = KpiFilters()) -> list[Kpi]:
     return (shipment_kpis(engine, f) + procurement_kpis(engine, f) + inventory_kpis(engine, f)
-            + supplier_risk_kpis(engine, f) + pending_kpis())
+            + supplier_risk_kpis(engine, f) + [forecast_accuracy_kpi(engine)] + pending_kpis())
 
 
 def _money(v) -> float | None:

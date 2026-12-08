@@ -28,6 +28,7 @@ Each limitation lists what was measured, what it means for NEXUS, and how later 
 
 - **Measured.** In 26 of 37 months every order goes to a single market.
 - **Handling.** No causal reading of market effects. Time-based splits will also shift market mix; Phase 5 reports metrics by market to make this visible.
+- **Effect on warehouses (found in Phase 7).** Because each order region maps to one serving warehouse, a product's demand jumps between warehouses in blocks of months. In the backtest, 39% to 54% of 13-week demand arrived at warehouses that had no demand for that product in the 4 weeks before the forecast. Phase 7 therefore forecasts at product level (accurate) and allocates to warehouses by recent share (inaccurate: 50% to 125% WAPE). Safety stock and stockout probability use the empirical spread of these errors, and stock left at warehouses that no longer get demand is flagged `not_served` and offered for redistribution.
 
 ## L6. Customer geography is the store, not the destination
 

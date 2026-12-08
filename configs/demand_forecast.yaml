@@ -1,0 +1,70 @@
+# Phase 7: demand forecasting and inventory risk (Module E, FR-E-1 to FR-E-8).
+# Demand is real (DataCo order items, cancelled orders excluded); warehouses, lead times and
+# inventory are synthetic (Phase 3). Every figure in the report is computed from these settings.
+
+method_version: dfc-1.0
+seed: 42
+
+# Weeks start on Monday. The regime break (data limitation L4) splits the history in two.
+window:
+  start: "2015-01-05"            # first full week
+  break: "2017-10-02"            # first week of the post-break regime
+  last_full_week: "2018-01-22"   # data ends Wed 2018-01-31, so the week of Jan 29 is partial and dropped
+
+# Forecasts are weekly, 13 weeks ahead. The 30/60/90-day views are weeks 1-4, 1-9 and 1-13 (28, 63, 91 days).
+horizon_weeks: 13
+horizon_buckets:                 # weekly accuracy is also reported per bucket of horizons
+  "30d": [1, 4]
+  "60d": [5, 9]
+  "90d": [10, 13]
+
+# Rolling-origin backtest (FR-E-4), entirely inside the pre-break window: the last origin's
+# 13-week horizon ends the week before the break.
+backtest:
+  last_origin: "2017-07-03"
+  n_origins: 6
+  step_weeks: 6
+
+# Series groups (FR-E-5, data limitation L11). Decided at each origin from data before it.
+segments:
+  active_weeks: 8                # a series is forecast only if it sold in the last 8 weeks
+  high_volume:
+    min_history_weeks: 104       # two seasonal cycles, needed for seasonal models and STL
+    min_mean_weekly_units: 20    # mean over the last 26 weeks
+  long_tail:
+    min_history_weeks: 13
+  # anything shorter is "insufficient_history" and gets the fallback model
+
+models:
+  candidates:
+    high_volume: [naive, seasonal_naive, moving_average, exp_smoothing, sarima, lightgbm]
+    long_tail: [naive, moving_average, exp_smoothing, lightgbm]
+    insufficient_history: [naive, moving_average]
+  fallback: moving_average
+  moving_average_weeks: 8
+  sarima:
+    order: [1, 0, 1]
+    seasonal_order: [0, 1, 0, 52]
+  lightgbm:
+    lags: [1, 2, 3, 4, 8, 13, 26, 52]
+    rolling: [4, 8, 13, 26]
+    n_estimators: 300
+    learning_rate: 0.05
+    num_leaves: 15
+    min_child_samples: 20
+
+interval_coverage: 0.80          # yhat_lower / yhat_upper from backtest error quantiles
+
+# Inventory policy (FR-E-6, FR-E-7). Warehouse demand = product forecast x the warehouse's share of
+# the product's demand in the last `allocation_weeks` weeks.
+inventory:
+  service_level: 0.95
+  review_period_weeks: 1
+  allocation_weeks: 4
+  stockout_risk_threshold: 0.20  # pairs above this count in the stockout_risk KPI
+  calibration_bins: [0.0, 0.05, 0.2, 0.5, 0.8, 1.0001]
+
+# Redistribution candidates (FR-E-8), handed to the optimiser in Phase 9.
+redistribution:
+  min_units: 10
+  max_candidates_per_product: 5

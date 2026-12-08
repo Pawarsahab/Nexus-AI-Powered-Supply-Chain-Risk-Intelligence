@@ -82,6 +82,16 @@ python -m pytest
 
 Outputs: rows in `analytics.supplier_risk_scores` (method `srs-1.0`), `reports/phase6/supplier_risk_report.md`, `supplier_risk_results.json` and figures. Weights and thresholds: `configs/supplier_risk.yaml`. Running the ETL again clears the scores; rerun this script afterwards.
 
+## Phase 7: demand forecasting and inventory (Windows PowerShell)
+
+```powershell
+alembic -c backend/alembic.ini upgrade head   # adds analytics.inventory_policy and redistribution_candidates (0003)
+python scripts/forecast_demand.py             # about 75 s: backtest, model selection, live forecast, policies, report
+python -m pytest
+```
+
+Outputs: `ml.inventory_forecasts` (model `demand_forecast`, production version in `ml.model_registry` and MLflow), `analytics.inventory_policy`, `analytics.redistribution_candidates`, `reports/phase7/demand_forecast_report.md`, `demand_forecast_results.json` and figures. Settings: `configs/demand_forecast.yaml`. Running the ETL again clears these tables; rerun this script afterwards.
+
 ## Data
 
 Primary dataset: DataCo SMART SUPPLY CHAIN FOR BIG DATA ANALYSIS (Constante, Silva, Pereira, 2019), Mendeley Data V5, doi:10.17632/8gx2fvg2k6.5, licensed CC BY 4.0. NEXUS modifies it (renaming, cleaning, dropping personal fields) and adds clearly labelled synthetic supply-side data. Real, synthetic and derived data are always kept apart and labelled.

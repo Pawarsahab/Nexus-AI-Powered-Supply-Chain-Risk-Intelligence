@@ -27,7 +27,8 @@ def test_at_most_one_production_version_per_model():
 
 
 def test_registry_records_mlflow_run_metrics_and_artifact():
-    for name, run_id, m in q("SELECT name, mlflow_run_id, metrics FROM ml.model_registry"):
+    for name, run_id, m in q("""SELECT name, mlflow_run_id, metrics FROM ml.model_registry
+                                WHERE name IN ('shipment_delay', 'shipment_delay_demo')"""):
         assert run_id and m["artifact_path"] and m["test"]["roc_auc"] is not None
         assert m["baseline_mode_cutoff"]["roc_auc"] is not None
         assert m["target"] == ("real" if name == "shipment_delay" else "demo")
