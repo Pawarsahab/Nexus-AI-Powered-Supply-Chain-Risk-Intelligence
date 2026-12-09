@@ -102,6 +102,17 @@ python -m pytest
 
 Outputs: `analytics.network_node_metrics`, `reports/phase8/network_report.md`, `network_results.json`, `network.json` (node-link export) and `network.html` (open in a browser: filter node types and lanes, colour by criticality or risk, click a node to highlight its lanes). Settings: `configs/network.yaml`. Running the ETL again clears the metrics; rerun this script afterwards.
 
+## Phase 9: supply chain optimisation (Windows PowerShell)
+
+```powershell
+pip install -r requirements-data.txt          # adds ortools
+alembic -c backend/alembic.ini upgrade head   # adds analytics.optimization_runs and optimization_recommendations (0005)
+python scripts/optimize_supply_chain.py       # about 70 s: replan, routing, live proposals, scenarios, report
+python -m pytest
+```
+
+Outputs: `reports/phase9/optimization_report.md`, `optimization_results.json` and figures; runs in `analytics.optimization_runs`; live purchase-order and transfer proposals (status `proposed`) in `analytics.optimization_recommendations`; scenarios in `app.scenario_simulations`. Approve or reject proposals with `backend.app.optimization.store.decide()` as a user whose role is allowed in `configs/optimization.yaml`; each decision is written to `app.audit_logs`. Settings and cost assumptions: `configs/optimization.yaml`. Needs Phases 6 and 7 to have run first. Running the ETL again clears runs, proposals and scenarios.
+
 ## Data
 
 Primary dataset: DataCo SMART SUPPLY CHAIN FOR BIG DATA ANALYSIS (Constante, Silva, Pereira, 2019), Mendeley Data V5, doi:10.17632/8gx2fvg2k6.5, licensed CC BY 4.0. NEXUS modifies it (renaming, cleaning, dropping personal fields) and adds clearly labelled synthetic supply-side data. Real, synthetic and derived data are always kept apart and labelled.

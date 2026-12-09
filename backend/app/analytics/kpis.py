@@ -309,9 +309,33 @@ def network_kpis(engine: Engine, method_version: str = "net-1.0") -> list[Kpi]:
                 f"Share of window demand lost if the most critical node fails ({worst})", "synthetic")]
 
 
+def optimization_kpis(engine: Engine) -> list[Kpi]:
+    """Phase 9: saving of the latest verified procurement replan, and proposals waiting for approval."""
+    with engine.connect() as conn:
+        r = conn.execute(text("""SELECT window_start, window_end, (baseline->>'total_cost')::float AS b,
+                                        (optimized->>'total_cost')::float AS o
+                                 FROM analytics.optimization_runs
+                                 WHERE model = 'procurement' AND purpose = 'replan' AND verified
+                                 ORDER BY created_at DESC, run_id DESC LIMIT 1""")).mappings().first()
+        pend = conn.execute(text("""SELECT rec_type, count(*) AS n FROM analytics.optimization_recommendations
+                                    WHERE status = 'proposed' GROUP BY 1""")).mappings().all()
+    if r is None:
+        return [Kpi("optimization_saving", "Optimised procurement saving", None, "%",
+                    "Cost saving of the optimised replan vs the orders actually placed", "synthetic", available=False,
+                    note="Run scripts/optimize_supply_chain.py (Phase 9)")]
+    by = {x["rec_type"]: int(x["n"]) for x in pend}
+    return [Kpi("optimization_saving", "Optimised procurement saving", round(100 * (r["b"] - r["o"]) / r["b"], 3), "%",
+                f"Total cost saving of the verified replan vs the purchase orders placed {r['window_start']} to "
+                f"{r['window_end']}, same price list", "synthetic"),
+            Kpi("proposals_awaiting_approval", "Proposals awaiting approval", sum(by.values()), "recommendations",
+                "Optimiser recommendations in status 'proposed' (need an authorised approver)", "derived",
+                breakdown=by)]
+
+
 def all_kpis(engine: Engine, f: KpiFilters = KpiFilters()) -> list[Kpi]:
     return (shipment_kpis(engine, f) + procurement_kpis(engine, f) + inventory_kpis(engine, f)
-            + supplier_risk_kpis(engine, f) + [forecast_accuracy_kpi(engine)] + network_kpis(engine) + pending_kpis())
+            + supplier_risk_kpis(engine, f) + [forecast_accuracy_kpi(engine)] + network_kpis(engine)
+            + optimization_kpis(engine) + pending_kpis())
 
 
 def _money(v) -> float | None:

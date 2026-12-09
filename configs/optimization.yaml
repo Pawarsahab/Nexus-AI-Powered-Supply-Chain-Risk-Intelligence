@@ -1,0 +1,73 @@
+# Phase 9: supply chain optimisation (Module F, FR-F-1 to FR-F-7).
+# Suppliers, prices, MOQs, capacities, lanes and inventory are synthetic (Phase 3). Customer demand is
+# real (DataCo). Cost rates marked ASSUMPTION are modelling choices, not data; the report shows how the
+# answer moves when they change.
+
+method_version: opt-1.0
+
+solver:
+  milp: SCIP                 # bundled with OR-Tools
+  lp: GLOP
+  time_limit_s: 120
+  diagnosis_time_limit_s: 20 # elastic pass of an infeasible model; if it stops early the slack shown is
+                             # valid but may not be the smallest (the conflicting groups are exact either way)
+  relative_gap: 0.0001       # MILP stops within 0.01% of the best bound; the status says OPTIMAL or FEASIBLE
+  tolerance: 0.001           # constraint tolerance used by the independent checker (units or currency)
+
+# Historical replan (FR-F-5 baseline vs optimised on the same requirements). One quarter before the
+# October 2017 break (data limitation L4), planned in calendar-month buckets because supplier capacity
+# is defined per month.
+replan:
+  start: "2017-07-01"
+  end: "2017-10-01"
+  history_start: "2015-01-01"   # supplier lateness is estimated from purchase orders before `start` only
+
+procurement:
+  # Requirement = units the existing replenishment policy ordered per product, warehouse and month
+  # (synthetic purchase orders, driven by real demand). The baseline is those orders as placed.
+  lead_time_slack_days: 14      # a supplier may be used if its lead time (production + inbound transit)
+                                # is at most the primary supplier's plus this many days. 14 is the smallest
+                                # whole week for which every order actually placed in the quarter complies
+                                # (one order breaks the 7-day rule, which is run as a scenario)
+  delay_cost_rate_per_day: 0.01 # ASSUMPTION: cost of one day of lateness = 1% of the unit cost
+  budget: baseline              # "baseline" = no more than the baseline spends; a number = a fixed budget
+  max_high_risk_share: null     # optional cap on the share of units from suppliers rated high or critical
+  weeks_per_month: 4.345
+
+live:
+  as_of: "2018-01-29"           # Phase 7 live origin
+  order_cycle_weeks: 4          # order up to reorder point + 4 weeks of forecast demand
+  budget: null                  # no budget on the live proposal (the baseline rule breaks capacity, so its
+                                # spend is not a usable budget)
+
+transfers:
+  stockout_penalty_factor: 1.0  # ASSUMPTION: an unmet unit costs its real list price (lost sale)
+  require_faster_than_supplier: true   # a transfer is only worth it if it beats the supplier's lead time
+  planning_weeks: 4             # lane capacity available over the transfer window
+  min_units: 10
+
+routing:
+  # Multi-commodity flow over the Phase 8 graph for the replan quarter: every product's real demand per
+  # region and shipping mode, from its suppliers through warehouses. The customer's shipping mode is kept.
+  objective: cost               # cost | time
+  weeks: 13
+  unmet_penalty_factor: 1.0     # ASSUMPTION: unmet unit costs its list price
+  include_procurement_cost: true
+
+# FR-F-7: who may approve which recommendation (app.users.role).
+approval_roles:
+  purchase_order: [procurement_manager, admin]
+  transfer: [inventory_planner, logistics_manager, admin]
+  route: [logistics_manager, admin]
+
+scenarios:
+  - {name: "lead-time rule 7 days", model: procurement, lead_time_slack_days: 7}
+  - {name: "budget 10% below the optimised plan", model: procurement, budget_factor_of_optimised: 0.90}
+  - {name: "lose the largest supplier in the optimised plan", model: procurement, drop_suppliers: [top_volume]}
+  - {name: "cap high/critical-risk suppliers at 10% of units", model: procurement, max_high_risk_share: 0.10}
+  - {name: "risk frontier", model: risk_frontier, caps: [0.6, 0.55, 0.5, 0.45, 0.4, 0.35, 0.3, 0.25, 0.2]}
+  - {name: "no delay cost", model: procurement, delay_cost_rate_per_day: 0.0}
+  - {name: "delay cost 5% per day", model: procurement, delay_cost_rate_per_day: 0.05}
+  - {name: "lose carrier CR-OCEAN (capacity-aware)", model: routing, drop_carriers: ["CR-OCEAN"]}
+  - {name: "demand +20%", model: routing, demand_factor: 1.2}
+  - {name: "fastest routes", model: routing, objective: time}

@@ -64,6 +64,8 @@ erDiagram
 | `core.warehouses` | table | 15 | synthetic 15 |  |
 | `analytics.inventory_policy` | table | 89 |  |  |
 | `analytics.network_node_metrics` | table | 82 |  |  |
+| `analytics.optimization_recommendations` | table | 60 |  |  |
+| `analytics.optimization_runs` | table | 42 |  |  |
 | `analytics.redistribution_candidates` | table | 7 |  |  |
 | `analytics.supplier_risk_scores` | table | 958 |  |  |
 | `analytics.v_inventory_latest` | view | 1,083 | synthetic 1,083 | Latest synthetic inventory snapshot per warehouse and product with days of supply. |
@@ -76,7 +78,7 @@ erDiagram
 | `ml.risk_predictions` | table | 6,105 |  |  |
 | `app.alerts` | table | 0 |  |  |
 | `app.audit_logs` | table | 0 |  |  |
-| `app.scenario_simulations` | table | 0 |  |  |
+| `app.scenario_simulations` | table | 10 |  |  |
 | `app.users` | table | 0 |  |  |
 | `etl.data_quality_results` | table | 252 |  | Result of every validation check per run; severity=error failures stop the pipeline. |
 | `etl.load_runs` | table | 34 |  | One row per ETL step execution; every core row points to the run that wrote it. |
@@ -668,6 +670,60 @@ Indexes: `inventory_policy_pkey`, `inventory_policy_product_id_warehouse_id_as_o
 Constraints: `network_node_metrics_criticality_check` CHECK ((criticality = ANY (ARRAY['none'::text, 'low'::text, 'medium'::text, 'high'::text, 'critical'::text]))); `network_node_metrics_node_type_check` CHECK ((node_type = ANY (ARRAY['supplier'::text, 'warehouse'::text, 'dc'::text, 'region'::text, 'carrier'::text]))); `network_node_metrics_pkey` PRIMARY KEY (metric_id); `network_node_metrics_node_key_as_of_date_method_version_key` UNIQUE (node_key, as_of_date, method_version)
 
 Indexes: `network_node_metrics_node_key_as_of_date_method_version_key`, `network_node_metrics_pkey`
+
+### `analytics.optimization_recommendations` (table)
+
+| column | type | null | comment |
+| --- | --- | --- | --- |
+| `rec_id` | bigint | no |  |
+| `run_id` | bigint | no |  |
+| `rec_type` | text | no |  |
+| `product_id` | integer | no |  |
+| `supplier_id` | integer | yes |  |
+| `from_warehouse_id` | integer | yes |  |
+| `to_warehouse_id` | integer | yes |  |
+| `route_id` | integer | yes |  |
+| `units` | integer | no |  |
+| `est_cost` | numeric(14,2) | yes |  |
+| `detail` | jsonb | no |  |
+| `status` | text | no |  |
+| `decided_by` | bigint | yes |  |
+| `decided_at` | timestamp with time zone | yes |  |
+| `decision_note` | text | yes |  |
+| `created_at` | timestamp with time zone | no |  |
+
+Constraints: `optimization_recommendations_check` CHECK (((status = ANY (ARRAY['proposed'::text, 'superseded'::text])) = (decided_by IS NULL))); `optimization_recommendations_rec_type_check` CHECK ((rec_type = ANY (ARRAY['purchase_order'::text, 'transfer'::text, 'route'::text]))); `optimization_recommendations_status_check` CHECK ((status = ANY (ARRAY['proposed'::text, 'approved'::text, 'rejected'::text, 'superseded'::text]))); `optimization_recommendations_units_check` CHECK ((units > 0)); `optimization_recommendations_decided_by_fkey` FOREIGN KEY (decided_by) REFERENCES app.users(user_id); `optimization_recommendations_from_warehouse_id_fkey` FOREIGN KEY (from_warehouse_id) REFERENCES core.warehouses(warehouse_id); `optimization_recommendations_product_id_fkey` FOREIGN KEY (product_id) REFERENCES core.products(product_id); `optimization_recommendations_route_id_fkey` FOREIGN KEY (route_id) REFERENCES core.transportation_routes(route_id); `optimization_recommendations_run_id_fkey` FOREIGN KEY (run_id) REFERENCES analytics.optimization_runs(run_id) ON DELETE CASCADE; `optimization_recommendations_supplier_id_fkey` FOREIGN KEY (supplier_id) REFERENCES core.suppliers(supplier_id); `optimization_recommendations_to_warehouse_id_fkey` FOREIGN KEY (to_warehouse_id) REFERENCES core.warehouses(warehouse_id); `optimization_recommendations_pkey` PRIMARY KEY (rec_id)
+
+Indexes: `ix_optimization_recs_status`, `optimization_recommendations_pkey`
+
+### `analytics.optimization_runs` (table)
+
+| column | type | null | comment |
+| --- | --- | --- | --- |
+| `run_id` | bigint | no |  |
+| `model` | text | no |  |
+| `scenario` | text | no |  |
+| `purpose` | text | no |  |
+| `as_of_date` | date | no |  |
+| `window_start` | date | yes |  |
+| `window_end` | date | yes |  |
+| `solver` | text | no |  |
+| `status` | text | no |  |
+| `objective` | numeric(16,4) | yes |  |
+| `mip_gap` | numeric(10,6) | yes |  |
+| `solve_seconds` | numeric(10,3) | yes |  |
+| `verified` | boolean | no |  |
+| `violations` | jsonb | no |  |
+| `baseline` | jsonb | yes |  |
+| `optimized` | jsonb | yes |  |
+| `diagnosis` | jsonb | yes |  |
+| `parameters` | jsonb | no |  |
+| `method_version` | text | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+Constraints: `optimization_runs_model_check` CHECK ((model = ANY (ARRAY['procurement'::text, 'transfers'::text, 'routing'::text]))); `optimization_runs_purpose_check` CHECK ((purpose = ANY (ARRAY['replan'::text, 'live'::text, 'scenario'::text]))); `optimization_runs_pkey` PRIMARY KEY (run_id)
+
+Indexes: `ix_optimization_runs_model`, `optimization_runs_pkey`
 
 ### `analytics.redistribution_candidates` (table)
 

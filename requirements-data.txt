@@ -25,3 +25,6 @@ joblib>=1.4
 
 # Phase 8 (graph analytics)
 networkx>=3.4
+
+# Phase 9 (optimisation)
+ortools>=9.12
