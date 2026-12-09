@@ -12,8 +12,8 @@ Updated at the end of every phase. Progress is counted by phases whose deliverab
 | 6 | Supplier risk intelligence | Done (approved) | `backend/app/analytics/supplier_risk.py`, `ml/supplier_risk/`, `python scripts/score_suppliers.py` (monthly as-of scores in `analytics.supplier_risk_scores`, backtest, deterioration check), `reports/phase6/supplier_risk_report.md`, supplier risk index KPI, ADR 0004 |
 | 7 | Demand forecasting and inventory | Done (approved) | `ml/demand_forecasting/`, `python scripts/forecast_demand.py` (rolling-origin backtest, model per series group, live forecasts in `ml.inventory_forecasts`, policies in `analytics.inventory_policy`, transfer candidates in `analytics.redistribution_candidates`), migration 0003, `reports/phase7/demand_forecast_report.md`, forecast accuracy and stockout risk KPIs, ADR 0005 |
 | 8 | Graph analytics and logistics network | Done (approved) | `backend/app/graph/` (NetworkX graph, paths, centrality, single points of failure, disruption impact, concentration), `python scripts/analyse_network.py`, `analytics.network_node_metrics` (migration 0004), `reports/phase8/network_report.md`, `network.html` (filterable view), `network.json`, network KPIs, ADR 0006 |
-| 9 | Supply chain optimization | **Done, awaiting review** | `backend/app/optimization/` (OR-Tools purchase-order MILP, transfer MILP, capacity-aware routing LP, infeasibility diagnosis, independent constraint checker, approval workflow), `python scripts/optimize_supply_chain.py`, `analytics.optimization_runs` and `analytics.optimization_recommendations` (migration 0005), scenarios in `app.scenario_simulations`, `reports/phase9/optimization_report.md`, optimisation KPIs, ADR 0007 |
-| 10 | Enterprise knowledge and RAG | Not started | |
+| 9 | Supply chain optimization | Done (approved) | `backend/app/optimization/` (OR-Tools purchase-order MILP, transfer MILP, capacity-aware routing LP, infeasibility diagnosis, independent constraint checker, approval workflow), `python scripts/optimize_supply_chain.py`, `analytics.optimization_runs` and `analytics.optimization_recommendations` (migration 0005), scenarios in `app.scenario_simulations`, `reports/phase9/optimization_report.md`, optimisation KPIs, ADR 0007 |
+| 10 | Enterprise knowledge and RAG | **Done, awaiting review** | `backend/app/rag/` (synthetic document library generated from the data and configs, section chunking, BM25 over Postgres-stemmed lexemes + local LSA vectors in pgvector, role-filtered retrieval, Groq answers with citation and number checks, extractive fallback, injection filter), `python scripts/build_knowledge_base.py`, `scripts/ask.py`, `scripts/evaluate_rag.py`, `rag.documents` / `rag.chunks` / `rag.queries` (migration 0006), `documents/`, `reports/phase10/rag_report.md`, ADR 0008 |
 | 11 | LangGraph multi-agent system | Not started | |
 | 12 | Alerting and scenario simulation | Not started | |
 | 13 | FastAPI backend integration | Not started | |
@@ -21,10 +21,10 @@ Updated at the end of every phase. Progress is counted by phases whose deliverab
 | 15 | Testing, evaluation and monitoring | Not started | |
 | 16 | Deployment and documentation | Not started | |
 
-Progress: 9 of 16 phases (56%).
+Progress: 10 of 16 phases (63%).
 
 ## Open decisions
 
 - Cloud target for Phase 16 (open).
-- LLM provider and budget for Phases 10 to 11 (open).
+- LLM provider and budget for Phases 10 to 11: decided 2026-12-09, Groq free tier (budget zero); key in `.env` as `GROQ_API_KEY`.
 - Phase 5 framing: decided in ADR 0003 (real label measured against the rule baselines, plus a separate, switchable synthetic demo label).

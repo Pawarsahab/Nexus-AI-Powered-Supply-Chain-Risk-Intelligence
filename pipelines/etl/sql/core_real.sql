@@ -7,7 +7,7 @@ TRUNCATE core.departments, core.product_categories, core.products, core.customer
          core.transportation_routes, core.demand_history, core.inventory, core.purchase_orders,
          synthetic_truth.supplier_profiles, analytics.supplier_risk_scores, ml.risk_predictions,
          ml.inventory_forecasts, analytics.inventory_policy, analytics.redistribution_candidates,
-         analytics.network_node_metrics, analytics.optimization_recommendations, analytics.optimization_runs,
+         analytics.network_node_metrics, analytics.optimization_recommendations, analytics.optimization_runs, rag.chunks, rag.documents,
          app.scenario_simulations CASCADE;
 
 INSERT INTO core.departments (department_id, name, data_origin, source_dataset, load_id)

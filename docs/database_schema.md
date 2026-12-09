@@ -64,8 +64,8 @@ erDiagram
 | `core.warehouses` | table | 15 | synthetic 15 |  |
 | `analytics.inventory_policy` | table | 89 |  |  |
 | `analytics.network_node_metrics` | table | 82 |  |  |
-| `analytics.optimization_recommendations` | table | 60 |  |  |
-| `analytics.optimization_runs` | table | 42 |  |  |
+| `analytics.optimization_recommendations` | table | 80 |  |  |
+| `analytics.optimization_runs` | table | 56 |  |  |
 | `analytics.redistribution_candidates` | table | 7 |  |  |
 | `analytics.supplier_risk_scores` | table | 958 |  |  |
 | `analytics.v_inventory_latest` | view | 1,083 | synthetic 1,083 | Latest synthetic inventory snapshot per warehouse and product with days of supply. |
@@ -83,6 +83,9 @@ erDiagram
 | `etl.data_quality_results` | table | 252 |  | Result of every validation check per run; severity=error failures stop the pipeline. |
 | `etl.load_runs` | table | 34 |  | One row per ETL step execution; every core row points to the run that wrote it. |
 | `synthetic_truth.supplier_profiles` | table | 37 |  | Hidden generator parameters. Used only to evaluate Module C backtests; scoring code must never read this table. |
+| `rag.chunks` | table | 451 |  |  |
+| `rag.documents` | table | 50 | synthetic 50 |  |
+| `rag.queries` | table | 6 |  |  |
 
 ## Table details
 
@@ -1054,3 +1057,64 @@ Hidden generator parameters. Used only to evaluate Module C backtests; scoring c
 Constraints: `supplier_profiles_load_id_fkey` FOREIGN KEY (load_id) REFERENCES etl.load_runs(load_id); `supplier_profiles_supplier_id_fkey` FOREIGN KEY (supplier_id) REFERENCES core.suppliers(supplier_id); `supplier_profiles_pkey` PRIMARY KEY (supplier_id)
 
 Indexes: `supplier_profiles_pkey`
+
+### `rag.chunks` (table)
+
+| column | type | null | comment |
+| --- | --- | --- | --- |
+| `chunk_id` | bigint | no |  |
+| `doc_id` | text | no |  |
+| `ordinal` | integer | no |  |
+| `doc_title` | text | no |  |
+| `section` | text | no |  |
+| `content` | text | no |  |
+| `n_words` | integer | no |  |
+| `tsv` | tsvector | yes |  |
+| `embedding` | vector(256) | yes |  |
+| `embedder` | text | yes |  |
+
+Constraints: `chunks_doc_id_fkey` FOREIGN KEY (doc_id) REFERENCES rag.documents(doc_id) ON DELETE CASCADE; `chunks_pkey` PRIMARY KEY (chunk_id); `chunks_doc_id_ordinal_key` UNIQUE (doc_id, ordinal)
+
+Indexes: `chunks_doc_id_ordinal_key`, `chunks_pkey`, `ix_chunks_embedding`, `ix_chunks_tsv`
+
+### `rag.documents` (table)
+
+| column | type | null | comment |
+| --- | --- | --- | --- |
+| `doc_id` | text | no |  |
+| `title` | text | no |  |
+| `doc_type` | text | no |  |
+| `supplier_id` | integer | yes |  |
+| `carrier_id` | integer | yes |  |
+| `access_roles` | text[] | no |  |
+| `source_path` | text | no |  |
+| `sha256` | text | no |  |
+| `facts` | jsonb | no |  |
+| `method_version` | text | no |  |
+| `data_origin` | text | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+Constraints: `documents_access_roles_check` CHECK ((cardinality(access_roles) > 0)); `documents_data_origin_check` CHECK ((data_origin = 'synthetic'::text)); `documents_doc_type_check` CHECK ((doc_type = ANY (ARRAY['supplier_contract'::text, 'carrier_agreement'::text, 'policy'::text]))); `documents_carrier_id_fkey` FOREIGN KEY (carrier_id) REFERENCES core.carriers(carrier_id); `documents_supplier_id_fkey` FOREIGN KEY (supplier_id) REFERENCES core.suppliers(supplier_id); `documents_pkey` PRIMARY KEY (doc_id)
+
+Indexes: `documents_pkey`
+
+### `rag.queries` (table)
+
+| column | type | null | comment |
+| --- | --- | --- | --- |
+| `query_id` | bigint | no |  |
+| `asked_at` | timestamp with time zone | no |  |
+| `user_role` | text | no |  |
+| `question` | text | no |  |
+| `mode` | text | no |  |
+| `chunk_ids` | bigint[] | no |  |
+| `model` | text | yes |  |
+| `status` | text | no |  |
+| `answer` | text | yes |  |
+| `citations` | jsonb | no |  |
+| `flags` | jsonb | no |  |
+| `latency_ms` | integer | yes |  |
+
+Constraints: `queries_status_check` CHECK ((status = ANY (ARRAY['answered'::text, 'no_evidence'::text, 'refused_access'::text, 'citation_check_failed'::text, 'llm_unavailable'::text, 'extractive'::text]))); `queries_pkey` PRIMARY KEY (query_id)
+
+Indexes: `queries_pkey`

@@ -92,6 +92,7 @@ Measured in `reports/phase2/data_quality_report.md`:
 ### S10. Contracts and policy documents (Phase 10)
 
 - About 10 to 20 short supplier contracts and operational policies *(assumption)*, generated from templates with the same supplier ids, lead times, MOQs and penalty clauses as S2. Every document carries a "SYNTHETIC DOCUMENT" header.
+- **Phase 10 status:** implemented in `backend/app/rag/corpus.py` (`python scripts/build_knowledge_base.py`). It generates 50 documents instead of 10 to 20: one supply agreement for each of the 37 suppliers (so every `contract_ref` in `core.supplier_products` is in a document), one service agreement for each of the 7 carriers, and 6 policies whose thresholds are read from the project configs. Terms the tables do not hold (penalties, notice periods, payment terms) are seeded draws from the ranges in `configs/rag.yaml`.
 
 ## 4. Generator acceptance checks (Phase 3 tests)
 

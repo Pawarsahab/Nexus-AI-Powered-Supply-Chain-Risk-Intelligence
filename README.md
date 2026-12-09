@@ -113,6 +113,18 @@ python -m pytest
 
 Outputs: `reports/phase9/optimization_report.md`, `optimization_results.json` and figures; runs in `analytics.optimization_runs`; live purchase-order and transfer proposals (status `proposed`) in `analytics.optimization_recommendations`; scenarios in `app.scenario_simulations`. Approve or reject proposals with `backend.app.optimization.store.decide()` as a user whose role is allowed in `configs/optimization.yaml`; each decision is written to `app.audit_logs`. Settings and cost assumptions: `configs/optimization.yaml`. Needs Phases 6 and 7 to have run first. Running the ETL again clears runs, proposals and scenarios.
 
+## Phase 10: enterprise knowledge and RAG (Windows PowerShell)
+
+```powershell
+alembic -c backend/alembic.ini upgrade head   # adds the rag schema (0006)
+python scripts/build_knowledge_base.py        # about 5 s: writes documents/*.md and loads rag.documents / rag.chunks
+python scripts/ask.py --role procurement_manager "What is the MOQ for product 502 from supplier S-115?"
+python scripts/evaluate_rag.py                # retrieval evaluation (about 20 s); add --answers 40 to also test Groq answers
+python -m pytest
+```
+
+Answers use Groq (`GROQ_API_KEY` in `.env`, free tier). Without a key, `ask.py` quotes the best passages with citations. Every document is SYNTHETIC and generated from the database and configs, so rebuild the library after rerunning the ETL. Roles decide which documents can be read (`configs/rag.yaml`). Outputs: `reports/phase10/rag_report.md`, `rag_results.json`, figures; every question is logged in `rag.queries`.
+
 ## Data
 
 Primary dataset: DataCo SMART SUPPLY CHAIN FOR BIG DATA ANALYSIS (Constante, Silva, Pereira, 2019), Mendeley Data V5, doi:10.17632/8gx2fvg2k6.5, licensed CC BY 4.0. NEXUS modifies it (renaming, cleaning, dropping personal fields) and adds clearly labelled synthetic supply-side data. Real, synthetic and derived data are always kept apart and labelled.

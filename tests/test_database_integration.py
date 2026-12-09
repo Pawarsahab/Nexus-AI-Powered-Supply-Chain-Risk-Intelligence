@@ -24,7 +24,7 @@ def scalar(sql: str, **params):
 
 
 def test_migrations_at_head():
-    assert scalar("SELECT version_num FROM public.alembic_version") == "0005"
+    assert scalar("SELECT version_num FROM public.alembic_version") == "0006"
 
 
 def test_last_pipeline_run_succeeded_with_all_error_checks_passing():

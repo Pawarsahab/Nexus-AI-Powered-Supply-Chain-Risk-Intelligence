@@ -1,0 +1,70 @@
+# Phase 10: enterprise knowledge and RAG (Module G, FR-G-4, FR-G-7).
+# Every document in the corpus is SYNTHETIC: generated from the synthetic supply-side tables (Phase 3) and
+# from the project's own configs, so facts in a document match the data the other modules use.
+method_version: rag-1.0
+seed: 42
+
+corpus:
+  out_dir: documents                     # generated markdown, one file per document
+  buyer_name: "NEXUS Demo Retail (fictional buyer)"
+  # Contract terms that the synthetic tables do not hold are drawn per supplier/carrier with the seed above.
+  # They are assumptions for demonstration, listed here so the ranges are visible.
+  contract_terms:
+    term_months: [12, 24, 36]
+    payment_terms_days: [30, 45, 60]
+    late_penalty_pct_per_day: [0.5, 1.0, 1.5, 2.0]
+    penalty_cap_pct: [5, 10, 15]
+    delivery_tolerance_days: [0, 1, 2, 3]
+    defect_tolerance_pct: [0.5, 1.0, 2.0]
+    return_window_days: [14, 30, 45]
+    capacity_change_notice_days: [30, 60, 90]
+    force_majeure_notice_days: [2, 3, 5, 7]
+    termination_notice_days: [60, 90, 180]
+    effective_from: ["2015-01-01", "2016-01-01", "2017-01-01"]
+  carrier_terms:
+    liability_per_kg: [8.33, 10.0, 17.0]
+    claims_window_days: [7, 14, 21]
+    on_time_target_pct: [90, 92, 95, 97]
+    service_credit_pct: [2, 3, 5]
+
+# Who may read what (enforced at retrieval time, before any text reaches the model).
+access:
+  supplier_contract: [procurement_manager, executive, admin]
+  carrier_agreement: [logistics_manager, procurement_manager, executive, admin]
+  policy: [executive, logistics_manager, procurement_manager, inventory_planner, analyst, data_scientist, admin]
+
+chunking:
+  max_words: 180                         # sections longer than this are split on paragraph / row boundaries
+  overlap_rows: 0
+
+embedding:
+  method: lsa                            # local: TF-IDF (word 1-2 grams) + truncated SVD; no download, no API
+  dims: 256
+  min_df: 1
+  artifact: artifacts/rag/lsa.joblib
+
+retrieval:
+  k: 6                                   # chunks returned
+  candidates: 40                         # per retriever, before fusion
+  rrf_k: 60                              # reciprocal rank fusion constant
+  dedupe: true                           # drop chunks that repeat a better-ranked one apart from numbers (added
+                                         # after the first evaluation run; both runs are in the report)
+  mode: lexical                          # hybrid | lexical | dense. Chosen on the 'dev' half of the evaluation
+                                         # questions (best MRR and hit@6 there); the 'test' half is only reported
+  min_cosine: 0.0                        # dense-only hits below this similarity do not count as evidence
+
+llm:
+  provider: groq
+  base_url: https://api.groq.com/openai/v1
+  api_key_env: GROQ_API_KEY
+  model: openai/gpt-oss-20b              # Groq production model; developer plan lists 8K tokens/minute
+  fallback_model: openai/gpt-oss-120b
+  temperature: 0
+  max_tokens: 700
+  timeout_s: 60
+  max_context_words: 1800                # keeps one question well under the 8K tokens/minute limit
+  max_retries: 2                         # FR-G-5
+
+evaluation:
+  questions_per_type: 12                 # generated questions per template type
+  k_values: [1, 3, 6]

@@ -17,7 +17,7 @@ from sqlalchemy import text  # noqa: E402
 
 from backend.app.database.session import get_engine  # noqa: E402
 
-SCHEMAS = ["raw", "staging", "core", "analytics", "ml", "app", "etl", "synthetic_truth"]
+SCHEMAS = ["raw", "staging", "core", "analytics", "ml", "app", "etl", "synthetic_truth", "rag"]
 
 ERD = """```mermaid
 erDiagram

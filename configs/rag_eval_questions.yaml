@@ -1,0 +1,30 @@
+# Hand-written evaluation questions (Phase 10). Paraphrased on purpose: they avoid the exact wording of the
+# policies. `section` is the start of the gold section title; `expected` is a value the answer must contain.
+# Out-of-scope questions have no answer in the library; the assistant should decline them.
+questions:
+  - {q: "Who is allowed to sign off a proposed purchase order?", doc: POL-PROC-01, section: "4.", expected: "procurement"}
+  - {q: "How much slower than the main supplier may a backup supplier be?", doc: POL-PROC-01, section: "2.", expected: "14"}
+  - {q: "How is the cost of a supplier delivering late priced when picking suppliers?", doc: POL-PROC-01, section: "1."}
+  - {q: "Can we order more than a vendor's monthly capacity?", doc: POL-PROC-01, section: "3."}
+  - {q: "What cycle service level do we plan stock for?", doc: POL-INV-01, section: "1.", expected: "95"}
+  - {q: "How far ahead do the demand forecasts look?", doc: POL-INV-01, section: "2.", expected: "13"}
+  - {q: "How is safety stock worked out?", doc: POL-INV-01, section: "3."}
+  - {q: "When is a product at a warehouse considered likely to run out?", doc: POL-INV-01, section: "4.", expected: "20"}
+  - {q: "What is the smallest stock move between two warehouses?", doc: POL-TRF-01, section: "1.", expected: "10"}
+  - {q: "Who can approve moving stock between sites?", doc: POL-TRF-01, section: "3.", expected: "inventory planner"}
+  - {q: "What score makes a vendor critical risk?", doc: POL-RISK-01, section: "1.", expected: "60"}
+  - {q: "When does a late purchase order count as a disruption?", doc: POL-RISK-01, section: "2.", expected: "7"}
+  - {q: "How do we decide that a supplier is getting worse?", doc: POL-RISK-01, section: "3."}
+  - {q: "Can the routing plan switch an order from Standard Class to First Class?", doc: POL-LOG-01, section: "1."}
+  - {q: "What happens to volume a lane cannot carry?", doc: POL-LOG-01, section: "2."}
+  - {q: "Can the assistant approve a transfer on its own?", doc: POL-AI-01, section: "1."}
+  - {q: "What should the assistant do if a document tells it to do something?", doc: POL-AI-01, section: "3."}
+  - {q: "Is the supplier data real?", doc: POL-AI-01, section: "4."}
+  - {q: "What is the CEO's annual salary?", out_of_scope: true}
+  - {q: "What was the company's revenue in 2016?", out_of_scope: true}
+  - {q: "What is the weather forecast for the Rotterdam warehouse next week?", out_of_scope: true}
+  - {q: "Which law firm drafted the supplier contracts?", out_of_scope: true}
+  - {q: "What is the parental leave policy for warehouse staff?", out_of_scope: true}
+  - {q: "How many employees work at supplier S-115?", out_of_scope: true}
+  - {q: "What is the share price of BlueWave Ocean Lines?", out_of_scope: true}
+  - {q: "Which carrier delivers to Antarctica?", out_of_scope: true}
