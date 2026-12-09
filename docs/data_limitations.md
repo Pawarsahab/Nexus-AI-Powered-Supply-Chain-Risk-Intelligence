@@ -77,3 +77,10 @@ Each limitation lists what was measured, what it means for NEXUS, and how later 
 - **Measured.** All 50 documents are produced by `backend/app/rag/corpus.py` from the synthetic tables and the configs. Contract clauses repeat across suppliers with different numbers, and evaluation questions generated from the documents' facts share their wording.
 - **Meaning.** Real contracts are longer, less uniform and written in many styles, so retrieval scores here are optimistic. Repetitive boilerplate is also a known weak spot: before near-duplicate collapsing, copies of one clause crowded out the passage a question needed.
 - **Handling.** Generated and hand-written questions are reported separately. Lexical search uses BM25, so words common to every contract carry little weight. Near-duplicate chunks are collapsed, and titles name the supplier or carrier. The retrieval mode is chosen on a dev half, and only the test half is reported as the result.
+
+## L15. Agent answers are limited to what the tools return (Phase 11)
+
+- **Measured.** The agents can only call 13 registered tools with fixed queries; the evaluation in `reports/phase11/agent_report.md` uses 26 hand-written questions written by the developer who built the tools.
+- **Meaning.** The number check confirms that every figure exists in the tool results, not that the sentence around it is true. In testing, a Groq executive summary that passed the check said all top suppliers had on-time rates below 65%, while one had 80.5%. Questions that need a calculation the tools do not offer (for example a difference between two months) are answered with the underlying figures, not the calculation, because the number check rejects new numbers. The evaluation set is small and not independent of the design, so its scores are indicative only.
+- **Handling.** Every answer cites its tool results and says when data is synthetic; the executive report's summary is written by rules by default (Groq is opt-in); misses are listed in the report; Phase 15 adds a larger, independent evaluation set.
+

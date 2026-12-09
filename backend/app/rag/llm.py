@@ -46,7 +46,9 @@ class GroqClient:
         with urllib.request.urlopen(req, timeout=self.cfg["timeout_s"]) as r:
             return json.loads(r.read().decode("utf-8"))
 
-    def chat(self, messages: list[dict], model: str | None = None) -> Completion:
+    def chat(self, messages: list[dict], model: str | None = None, max_tokens: int | None = None,
+             **extra) -> Completion:
+        """`extra` goes into the request body as is (e.g. response_format, reasoning_effort)."""
         if not self.available:
             raise LLMUnavailable(f"{self.cfg['api_key_env']} is not set")
         models = [model or self.cfg["model"], self.cfg.get("fallback_model")]
@@ -55,7 +57,7 @@ class GroqClient:
             for attempt in range(self.cfg["max_retries"] + 1):
                 try:
                     d = self._post({"model": m, "messages": messages, "temperature": self.cfg["temperature"],
-                                    "max_tokens": self.cfg["max_tokens"]})
+                                    "max_tokens": max_tokens or self.cfg["max_tokens"], **extra})
                     u = d.get("usage", {})
                     return Completion(d["choices"][0]["message"]["content"] or "", d.get("model", m),
                                       u.get("prompt_tokens"), u.get("completion_tokens"))
@@ -66,6 +68,9 @@ class GroqClient:
                     if e.code not in (429, 500, 502, 503, 504):
                         raise LLMUnavailable(last) from e
                     wait = float(e.headers.get("retry-after") or 2 ** attempt)
+                    if e.code == 429 and wait > 60:      # daily quota used up: waiting won't help, try the fallback
+                        last = f"HTTP 429 from {m} (quota, retry after {wait:.0f} s)"
+                        break
                     time.sleep(min(wait, 20))
                 except (urllib.error.URLError, TimeoutError) as e:
                     last = f"{type(e).__name__} calling {m}"

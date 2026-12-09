@@ -1,0 +1,211 @@
+"""Orchestrator logic: classify a question into a task type (FR-G-1) and plan registered tool calls (FR-G-2).
+
+The LLM proposes {task_type, steps, needs_action} as JSON. Its plan is checked against the registry and the
+tools' argument models; anything unusable is repaired or dropped, and if nothing usable is left the rule-based
+classifier and plan are used instead. The rules also run when Groq is unavailable, so the agents work offline.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+
+from pydantic import ValidationError
+
+from backend.app.agents.tools import REGISTRY
+
+TASK_TYPES = ["lookup", "diagnosis", "prediction", "forecast", "graph", "optimization", "simulation", "policy",
+              "report"]
+
+_RULES: list[tuple[str, re.Pattern]] = [
+    ("report", re.compile(r"\b(report|briefing|overview|executive summary|state of the supply chain)\b", re.I)),
+    ("simulation", re.compile(r"\b(what[- ]if|scenario|if we (lose|lost|cut)|lose (supplier|carrier|cr-)|"
+                              r"budget (cut|is cut)|demand (rises|increases|grows|\+|spike|shock))", re.I)),
+    ("policy", re.compile(r"\b(contract|agreement|policy|policies|clause|penalt|notice period|payment terms|"
+                          r"escalat\w*|who (must )?approves?|sla|claims?|terms? (of|for|with)|minimum order quantity)",
+                          re.I)),
+    ("optimization", re.compile(r"\b(optimi[sz]\w*|purchase plan|proposals?|cheapest|cost saving|allocate|"
+                                r"transfer plan|replan|sourcing plan)", re.I)),
+    ("forecast", re.compile(r"\b(forecast\w*|next (week|month|quarter|\d+ (days|weeks))|expected demand|"
+                            r"demand for)\b", re.I)),
+    ("graph", re.compile(r"\b(network|single point|critical nodes?|bottleneck|depend\w*|articulation|"
+                         r"if .{1,30} fails?|most critical)\b", re.I)),
+    ("prediction", re.compile(r"\b(predict\w*|likely to (be late|arrive late|stock ?out)|delay risk|at risk|"
+                              r"probability|stockout risk|will .{1,30} be late)\b", re.I)),
+    ("diagnosis", re.compile(r"\b(why|cause\w*|driv\w*|declin\w*|drop\w*|worse\w*|trend\w*|explain\w*)\b", re.I)),
+]
+_ACTION = re.compile(r"\b(should (we|i)|what (should|do) we do|recommend\w*|action\w*|next steps?|approv\w*|"
+                     r"escalat\w*|reorder|fix|mitigat\w*)\b", re.I)
+_SUPPLIER = re.compile(r"\bS-?(1\d\d)\b", re.I)
+_SITE = re.compile(r"\b((?:WH|DC)-[A-Z]{3})\b", re.I)
+_CARRIER = re.compile(r"\b(CR-[A-Z]{3,6})\b", re.I)
+_PRODUCT = re.compile(r"\bproduct\s+(\d{2,5})\b", re.I)
+
+
+def classify_rules(q: str) -> str:
+    for t, rx in _RULES:
+        if rx.search(q):
+            return t
+    return "lookup"
+
+
+def needs_action_rules(q: str) -> bool:
+    return bool(_ACTION.search(q))
+
+
+def _entities(q: str, product_names: list[str]) -> dict:
+    e: dict = {}
+    if m := _SUPPLIER.search(q):
+        e["supplier_code"] = f"S-{m.group(1)}"
+    if m := _SITE.search(q):
+        e["warehouse_code"] = m.group(1).upper()
+    if m := _CARRIER.search(q):
+        e["carrier"] = m.group(1).upper()
+    if m := _PRODUCT.search(q):
+        e["product_id"] = int(m.group(1))
+    else:
+        for n in sorted(product_names, key=len, reverse=True):
+            if re.search(r"\b" + re.escape(n) + r"s?\b", q, re.I):
+                e["product_name"] = n
+                break
+    return e
+
+
+def plan_rules(q: str, task: str, product_names: list[str], cfg: dict) -> list[dict]:
+    e, ql = _entities(q, product_names), q.lower()
+    steps: list[dict] = []
+    if task == "policy":
+        steps = [{"tool": "search_documents", "args": {"question": q[:400]}}]
+    elif task == "simulation":
+        key = e.get("carrier") or next((k for k in ("budget", "demand", "risk", "fastest", "delay cost", "lead-time",
+                                                    "largest supplier") if k in ql), None)
+        steps = [{"tool": "scenario_results", "args": {"name_contains": key} if key else {}}]
+    elif task == "optimization":
+        rt = "transfer" if "transfer" in ql else ("purchase_order" if re.search(r"purchase|order", ql) else None)
+        steps = [{"tool": "optimization_summary", "args": {}},
+                 {"tool": "pending_proposals", "args": {"rec_type": rt} if rt else {}}]
+    elif task == "forecast":
+        a = {k: e[k] for k in ("product_id", "product_name", "warehouse_code") if k in e}
+        if m := re.search(r"next (\d{1,2}) weeks?", ql):
+            a["horizon_days"] = min(91, max(7, 7 * int(m.group(1))))
+        steps = ([{"tool": "demand_forecast", "args": a}] if ("product_id" in a or "product_name" in a)
+                 else [{"tool": "inventory_risk", "args": {k: v for k, v in a.items() if k == "warehouse_code"}}])
+    elif task == "graph":
+        nt = next((t for t in ("supplier", "carrier", "warehouse", "region") if t in ql), None)
+        nt = "dc" if re.search(r"\bdcs?\b|distribution cent", ql) else nt
+        steps = [{"tool": "network_critical_nodes", "args": {"node_type": nt} if nt else {}}]
+    elif task == "prediction":
+        if re.search(r"stock", ql):
+            steps = [{"tool": "inventory_risk", "args": {k: e[k] for k in ("warehouse_code",) if k in e}}]
+        else:
+            gb = next((g for k, g in (("mode", "shipping_mode"), ("market", "market"), ("warehouse", "warehouse"))
+                       if k in ql), "risk_band")
+            steps = [{"tool": "shipment_delay_risk", "args": {"group_by": gb}}]
+    elif task == "diagnosis":
+        if "supplier_code" in e:
+            steps = [{"tool": "supplier_performance", "args": {"supplier_code": e["supplier_code"]}},
+                     {"tool": "supplier_risk", "args": {"supplier_code": e["supplier_code"]}}]
+        else:
+            steps = [{"tool": "kpi_trend", "args": {"metric": "otd_pct", "months": 12}},
+                     {"tool": "shipment_delay_risk", "args": {"group_by": "shipping_mode"}}]
+    elif task == "report":
+        steps = [{"tool": t, "args": {}} for t in cfg["task_types"]["report"]]
+    else:                                                    # lookup
+        if "supplier_code" in e:
+            steps = [{"tool": "supplier_risk", "args": {"supplier_code": e["supplier_code"]}}]
+        elif re.search(r"supplier", ql):
+            steps = [{"tool": "supplier_risk", "args": {"top_n": 5}}]
+        elif re.search(r"inventory|stock|reorder", ql):
+            steps = [{"tool": "inventory_risk", "args": {k: e[k] for k in ("warehouse_code",) if k in e}}]
+        elif re.search(r"late|on[- ]time|deliver|shipment", ql):
+            steps = [{"tool": "kpi_summary", "args": {"group": "delivery"}}]
+        else:
+            steps = [{"tool": "kpi_summary", "args": {}}]
+    return steps[: cfg["limits"]["max_plan_steps"]]
+
+
+def _fit_args(tool: str, args: dict) -> dict | None:
+    """Arguments that pass the tool's model: drop fields that fail; None if still invalid."""
+    model = REGISTRY[tool].args
+    args = {k: v for k, v in (args or {}).items() if v is not None and k in model.model_fields}
+    for _ in range(len(args) + 1):
+        try:
+            model(**args)
+            return args
+        except ValidationError as e:
+            bad = {str(x["loc"][0]) for x in e.errors() if x["loc"]}
+            if not bad & set(args):
+                return None
+            args = {k: v for k, v in args.items() if k not in bad}
+    return None
+
+
+def check_plan(raw: list, cfg: dict) -> tuple[list[dict], list[str]]:
+    steps, notes = [], []
+    for s in raw if isinstance(raw, list) else []:
+        if not isinstance(s, dict):
+            continue
+        tool = s.get("tool")
+        if tool not in REGISTRY or REGISTRY[tool].writes:
+            notes.append(f"planner asked for unknown or write tool {tool!r}; dropped")
+            continue
+        a = _fit_args(tool, s.get("args") if isinstance(s.get("args"), dict) else {})
+        if a is None:
+            notes.append(f"planner arguments for {tool} unusable; dropped")
+            continue
+        if a != (s.get("args") or {}):
+            notes.append(f"planner arguments for {tool} repaired")
+        if {"tool": tool, "args": a} not in steps:
+            steps.append({"tool": tool, "args": a})
+    return steps[: cfg["limits"]["max_plan_steps"]], notes
+
+
+ROUTER_SYSTEM = """You are the orchestrator of NEXUS, a supply chain risk assistant. Classify the user's question
+and plan which registered tools to call. You cannot write SQL or call anything that is not in the tool list.
+
+Task types: lookup, diagnosis, prediction, forecast, graph, optimization, simulation, policy, report.
+- policy: contracts, carrier agreements, internal policies (use search_documents)
+- graph: network criticality, dependencies, what fails if a node fails
+- simulation: stored what-if scenarios
+- optimization: purchase/transfer plans, proposals, cost of plans
+
+Reply with JSON only, no prose:
+{"task_type": "<one type>", "needs_action": <true if the user asks what to do, for a recommendation,
+ approval or escalation>, "steps": [{"tool": "<name>", "args": {...}}]}
+Use at most 4 steps, only the tools listed, only the arguments each tool defines. Supplier codes look like S-115,
+sites like WH-MEX or DC-SIN, carriers like CR-OCEAN."""
+
+
+def _signature(tool) -> str:
+    """Compact one-line signature, e.g. supplier_risk(supplier_code?: str, top_n?: int 1-37) - description."""
+    parts = []
+    for name, f in tool.args.model_fields.items():
+        ann = str(f.annotation)
+        if "Literal" in ann:
+            typ = "|".join(re.findall(r"'([^']+)'", ann))
+        elif "int" in ann:
+            lo = next((m.ge for m in f.metadata if getattr(m, "ge", None) is not None), None)
+            hi = next((m.le for m in f.metadata if getattr(m, "le", None) is not None), None)
+            typ = f"int {lo}-{hi}" if lo is not None and hi is not None else "int"
+        else:
+            typ = "str"
+        parts.append(f"{name}{'' if f.is_required() else '?'}: {typ}")
+    return f"{tool.name}({', '.join(parts)}) - {tool.description}"
+
+
+def router_messages(question: str, role: str) -> list[dict]:
+    tools = "\n".join(_signature(t) for t in REGISTRY.values() if not t.writes)
+    return [{"role": "system", "content": ROUTER_SYSTEM + "\n\nTools (? = optional argument):\n" + tools},
+            {"role": "user", "content": f"User role: {role}\nQuestion: {question}"}]
+
+
+def parse_json(s: str) -> dict | None:
+    s = s.strip()
+    m = re.search(r"\{.*\}", s, re.S)
+    if not m:
+        return None
+    try:
+        d = json.loads(m.group(0))
+        return d if isinstance(d, dict) else None
+    except json.JSONDecodeError:
+        return None

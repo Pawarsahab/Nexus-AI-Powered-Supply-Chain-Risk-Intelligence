@@ -125,6 +125,20 @@ python -m pytest
 
 Answers use Groq (`GROQ_API_KEY` in `.env`, free tier). Without a key, `ask.py` quotes the best passages with citations. Every document is SYNTHETIC and generated from the database and configs, so rebuild the library after rerunning the ETL. Roles decide which documents can be read (`configs/rag.yaml`). Outputs: `reports/phase10/rag_report.md`, `rag_results.json`, figures; every question is logged in `rag.queries`.
 
+## Phase 11: LangGraph multi-agent system (Windows PowerShell)
+
+```powershell
+pip install -r requirements-data.txt          # adds langgraph and fpdf2
+alembic -c backend/alembic.ini upgrade head   # adds app.agent_traces and app.approval_requests (0007)
+python scripts/agent.py --role procurement_manager "Which suppliers are critical risk and what should we do?"
+python scripts/agent.py --no-llm --trace "Forecast demand for Lawn mower at WH-SYD"
+python scripts/executive_report.py            # reports/phase11/executive_risk_report.md and .pdf
+python scripts/evaluate_agents.py             # rules-only run plus a Groq run (about 20 min, paced); --rules-only takes seconds
+python -m pytest
+```
+
+Agents only call the 13 registered, typed, read-only tools in `backend/app/agents/tools.py`; the LLM never writes SQL. Every figure in an LLM answer must match a tool result and cite it as [T#], otherwise the answer is rewritten once and then replaced by a template answer built from the tool tables. Retries are bounded (2 per tool, 12 tool calls per question). When a question asks for action and the role allows it, the decision agent files pending rows in `app.approval_requests`; nothing else is written. Every run is stored in `app.agent_traces`. Without `GROQ_API_KEY` the agents use rules and template answers.
+
 ## Data
 
 Primary dataset: DataCo SMART SUPPLY CHAIN FOR BIG DATA ANALYSIS (Constante, Silva, Pereira, 2019), Mendeley Data V5, doi:10.17632/8gx2fvg2k6.5, licensed CC BY 4.0. NEXUS modifies it (renaming, cleaning, dropping personal fields) and adds clearly labelled synthetic supply-side data. Real, synthetic and derived data are always kept apart and labelled.

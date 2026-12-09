@@ -1,0 +1,14 @@
+{
+  "generated": "Generated 2026-12-09 12:11 UTC. The DataCo order history ends in January 2018, so 'latest' means early 2018. Supply-side data (suppliers, purchase orders, stock, carriers, contracts) is SYNTHETIC.",
+  "summary": [
+    "On-time delivery is 42.69% over the full order history (real data) [T1].",
+    "5 of the 5 riskiest suppliers are rated critical; the riskiest is S-115 with a heuristic score of 66.6 (synthetic purchase orders) [T3].",
+    "The most critical network node is CR-OCEAN (carrier): losing it cuts 60769 units of demand [T6].",
+    "12 product-warehouse pairs are flagged for reorder; the highest stockout probability is 0.636 for Fighting video games at WH-BOM [T5].",
+    "The live procurement plan is infeasible (demand, supplier_capacity conflict), so only minimum-shortfall proposals exist [T7].",
+    "20 optimisation proposals are waiting for human approval [T8]."
+  ],
+  "summary_source": "template",
+  "check_problems": [],
+  "trace_id": 65
+}

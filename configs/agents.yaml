@@ -1,0 +1,43 @@
+# Phase 11: LangGraph multi-agent system (Module G). The LLM settings are shared with configs/rag.yaml (Groq).
+method_version: agents-1.0
+
+limits:
+  max_retries_per_tool: 2        # FR-G-5: a failing step is tried at most 1 + 2 times
+  max_tool_calls: 12             # FR-G-5: tool calls per question, retries and review requests included
+  max_plan_steps: 4
+  max_review_requests: 3         # approval requests one question may create
+  writer_attempts: 2             # first draft + one rewrite after a failed number check
+
+# Which specialist agent owns which tool (tool routing).
+agents:
+  analytics_agent: [kpi_summary, kpi_trend]
+  risk_agent: [supplier_risk, supplier_performance, shipment_delay_risk]
+  forecast_agent: [demand_forecast, inventory_risk]
+  network_agent: [network_critical_nodes]
+  optimization_agent: [optimization_summary, pending_proposals, scenario_results]
+  knowledge_agent: [search_documents]
+
+# FR-G-1 task types and the plan used when the LLM is unavailable or its plan is unusable.
+task_types:
+  lookup:       [kpi_summary]
+  diagnosis:    [kpi_trend, shipment_delay_risk]
+  prediction:   [shipment_delay_risk]
+  forecast:     [demand_forecast]
+  graph:        [network_critical_nodes]
+  optimization: [optimization_summary, pending_proposals]
+  simulation:   [scenario_results]
+  policy:       [search_documents]
+  report:       [kpi_summary, supplier_risk, network_critical_nodes, inventory_risk]
+
+# Roles that may ask agents to file approval requests (FR-G-8). Approving stays with people (Phase 13 API).
+review_roles: [executive, logistics_manager, procurement_manager, inventory_planner, admin]
+
+report:
+  out_dir: reports/phase11
+  # rules: summary bullets written by code from the tables (default). llm: drafted by Groq and number-checked.
+  # The default is rules because a checked LLM summary still stated a false comparison in testing (L15).
+  summary: rules
+  policy_question: "When must a critical-risk supplier be escalated and who approves it?"
+
+evaluation:
+  pause_s: 20                     # Groq free tier: about 8K tokens a minute

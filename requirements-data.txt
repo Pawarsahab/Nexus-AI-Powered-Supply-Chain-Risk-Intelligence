@@ -28,3 +28,7 @@ networkx>=3.4
 
 # Phase 9 (optimisation)
 ortools>=9.12
+
+# Phase 11 (agents and executive report)
+langgraph>=1.0
+fpdf2>=2.8

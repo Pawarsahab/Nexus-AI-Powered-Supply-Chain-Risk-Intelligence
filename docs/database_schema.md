@@ -76,7 +76,9 @@ erDiagram
 | `ml.inventory_forecasts` | table | 741 |  |  |
 | `ml.model_registry` | table | 6 |  |  |
 | `ml.risk_predictions` | table | 6,105 |  |  |
+| `app.agent_traces` | table | 30 |  |  |
 | `app.alerts` | table | 0 |  |  |
+| `app.approval_requests` | table | 0 |  |  |
 | `app.audit_logs` | table | 0 |  |  |
 | `app.scenario_simulations` | table | 10 |  |  |
 | `app.users` | table | 0 |  |  |
@@ -85,7 +87,7 @@ erDiagram
 | `synthetic_truth.supplier_profiles` | table | 37 |  | Hidden generator parameters. Used only to evaluate Module C backtests; scoring code must never read this table. |
 | `rag.chunks` | table | 451 |  |  |
 | `rag.documents` | table | 50 | synthetic 50 |  |
-| `rag.queries` | table | 6 |  |  |
+| `rag.queries` | table | 12 |  |  |
 
 ## Table details
 
@@ -922,6 +924,30 @@ Constraints: `risk_predictions_predicted_class_check` CHECK ((predicted_class = 
 
 Indexes: `ix_predictions_shipment`, `risk_predictions_pkey`, `risk_predictions_shipment_id_model_id_batch_id_key`
 
+### `app.agent_traces` (table)
+
+| column | type | null | comment |
+| --- | --- | --- | --- |
+| `trace_id` | bigint | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `user_role` | text | no |  |
+| `question` | text | no |  |
+| `task_type` | text | yes |  |
+| `classified_by` | text | yes |  |
+| `plan` | jsonb | no |  |
+| `steps` | jsonb | no |  |
+| `status` | text | no |  |
+| `answer` | text | yes |  |
+| `evidence` | jsonb | no |  |
+| `llm_calls` | integer | no |  |
+| `tool_calls` | integer | no |  |
+| `latency_ms` | integer | yes |  |
+| `model` | text | yes |  |
+
+Constraints: `agent_traces_status_check` CHECK ((status = ANY (ARRAY['answered'::text, 'answered_template'::text, 'partial'::text, 'failed'::text, 'refused'::text]))); `agent_traces_pkey` PRIMARY KEY (trace_id)
+
+Indexes: `agent_traces_pkey`, `ix_agent_traces_created`
+
 ### `app.alerts` (table)
 
 | column | type | null | comment |
@@ -944,6 +970,27 @@ Indexes: `ix_predictions_shipment`, `risk_predictions_pkey`, `risk_predictions_s
 Constraints: `alerts_severity_check` CHECK ((severity = ANY (ARRAY['low'::text, 'medium'::text, 'high'::text, 'critical'::text]))); `alerts_status_check` CHECK ((status = ANY (ARRAY['open'::text, 'acknowledged'::text, 'resolved'::text]))); `alerts_acknowledged_by_fkey` FOREIGN KEY (acknowledged_by) REFERENCES app.users(user_id); `alerts_pkey` PRIMARY KEY (alert_id)
 
 Indexes: `alerts_pkey`, `ix_alerts_status`, `ux_alerts_open_fingerprint`
+
+### `app.approval_requests` (table)
+
+| column | type | null | comment |
+| --- | --- | --- | --- |
+| `request_id` | bigint | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `trace_id` | bigint | yes |  |
+| `requested_by_role` | text | no |  |
+| `action_type` | text | no |  |
+| `entity_type` | text | yes |  |
+| `entity_id` | text | yes |  |
+| `summary` | text | no |  |
+| `evidence` | jsonb | no |  |
+| `status` | text | no |  |
+| `decided_by` | bigint | yes |  |
+| `decided_at` | timestamp with time zone | yes |  |
+
+Constraints: `approval_requests_action_type_check` CHECK ((action_type = ANY (ARRAY['review_purchase_proposals'::text, 'review_transfer_proposals'::text, 'review_supplier'::text, 'review_inventory'::text, 'review_route'::text, 'other'::text]))); `approval_requests_status_check` CHECK ((status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text, 'withdrawn'::text]))); `ck_approval_decision` CHECK (((status = 'pending'::text) = (decided_by IS NULL))); `approval_requests_decided_by_fkey` FOREIGN KEY (decided_by) REFERENCES app.users(user_id); `approval_requests_trace_id_fkey` FOREIGN KEY (trace_id) REFERENCES app.agent_traces(trace_id) ON DELETE SET NULL; `approval_requests_pkey` PRIMARY KEY (request_id)
+
+Indexes: `approval_requests_pkey`
 
 ### `app.audit_logs` (table)
 

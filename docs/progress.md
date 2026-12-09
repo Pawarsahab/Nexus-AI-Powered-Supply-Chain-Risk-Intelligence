@@ -13,15 +13,15 @@ Updated at the end of every phase. Progress is counted by phases whose deliverab
 | 7 | Demand forecasting and inventory | Done (approved) | `ml/demand_forecasting/`, `python scripts/forecast_demand.py` (rolling-origin backtest, model per series group, live forecasts in `ml.inventory_forecasts`, policies in `analytics.inventory_policy`, transfer candidates in `analytics.redistribution_candidates`), migration 0003, `reports/phase7/demand_forecast_report.md`, forecast accuracy and stockout risk KPIs, ADR 0005 |
 | 8 | Graph analytics and logistics network | Done (approved) | `backend/app/graph/` (NetworkX graph, paths, centrality, single points of failure, disruption impact, concentration), `python scripts/analyse_network.py`, `analytics.network_node_metrics` (migration 0004), `reports/phase8/network_report.md`, `network.html` (filterable view), `network.json`, network KPIs, ADR 0006 |
 | 9 | Supply chain optimization | Done (approved) | `backend/app/optimization/` (OR-Tools purchase-order MILP, transfer MILP, capacity-aware routing LP, infeasibility diagnosis, independent constraint checker, approval workflow), `python scripts/optimize_supply_chain.py`, `analytics.optimization_runs` and `analytics.optimization_recommendations` (migration 0005), scenarios in `app.scenario_simulations`, `reports/phase9/optimization_report.md`, optimisation KPIs, ADR 0007 |
-| 10 | Enterprise knowledge and RAG | **Done, awaiting review** | `backend/app/rag/` (synthetic document library generated from the data and configs, section chunking, BM25 over Postgres-stemmed lexemes + local LSA vectors in pgvector, role-filtered retrieval, Groq answers with citation and number checks, extractive fallback, injection filter), `python scripts/build_knowledge_base.py`, `scripts/ask.py`, `scripts/evaluate_rag.py`, `rag.documents` / `rag.chunks` / `rag.queries` (migration 0006), `documents/`, `reports/phase10/rag_report.md`, ADR 0008 |
-| 11 | LangGraph multi-agent system | Not started | |
+| 10 | Enterprise knowledge and RAG | Done (approved) | `backend/app/rag/` (synthetic document library generated from the data and configs, section chunking, BM25 over Postgres-stemmed lexemes + local LSA vectors in pgvector, role-filtered retrieval, Groq answers with citation and number checks, extractive fallback, injection filter), `python scripts/build_knowledge_base.py`, `scripts/ask.py`, `scripts/evaluate_rag.py`, `rag.documents` / `rag.chunks` / `rag.queries` (migration 0006), `documents/`, `reports/phase10/rag_report.md`, ADR 0008 |
+| 11 | LangGraph multi-agent system | **Done, awaiting review** | `backend/app/agents/` (13 typed read-only tools, LangGraph orchestrator + 6 specialist agents + validation, decision and writer agents, number-and-citation check, bounded retries, approval requests, traces, executive report), `python scripts/agent.py`, `scripts/executive_report.py` (markdown + PDF), `scripts/evaluate_agents.py`, `app.agent_traces` and `app.approval_requests` (migration 0007), `reports/phase11/agent_report.md`, ADR 0009, limitation L15 |
 | 12 | Alerting and scenario simulation | Not started | |
 | 13 | FastAPI backend integration | Not started | |
 | 14 | Next.js frontend | Not started | |
 | 15 | Testing, evaluation and monitoring | Not started | |
 | 16 | Deployment and documentation | Not started | |
 
-Progress: 10 of 16 phases (63%).
+Progress: 11 of 16 phases (69%).
 
 ## Open decisions
 
