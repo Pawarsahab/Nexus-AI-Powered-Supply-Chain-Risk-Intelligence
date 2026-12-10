@@ -1,0 +1,138 @@
+{
+  "generated_at": "2026-12-10 16:10",
+  "repeats": 20,
+  "warmup_s": 8.7,
+  "kpi_cache": {
+    "uncached_s": 0.971,
+    "cached_s": 0.0216
+  },
+  "results": [
+    {
+      "nfr": "NFR-PERF-1",
+      "endpoint": "KPIs, all",
+      "method": "GET",
+      "n": 20,
+      "status_codes": [
+        200
+      ],
+      "p50_s": 0.962,
+      "p95_s": 1.031,
+      "max_s": 1.036,
+      "target_p95_s": 1.5,
+      "meets_target": true
+    },
+    {
+      "nfr": "NFR-PERF-1",
+      "endpoint": "KPIs, filtered (Europe, 2017)",
+      "method": "GET",
+      "n": 20,
+      "status_codes": [
+        200
+      ],
+      "p50_s": 0.446,
+      "p95_s": 0.473,
+      "max_s": 0.55,
+      "target_p95_s": 1.5,
+      "meets_target": true
+    },
+    {
+      "nfr": "NFR-PERF-1",
+      "endpoint": "Shipments page, filtered and sorted",
+      "method": "GET",
+      "n": 20,
+      "status_codes": [
+        200
+      ],
+      "p50_s": 0.323,
+      "p95_s": 0.348,
+      "max_s": 0.375,
+      "target_p95_s": 1.5,
+      "meets_target": true
+    },
+    {
+      "nfr": "NFR-PERF-1",
+      "endpoint": "Suppliers page",
+      "method": "GET",
+      "n": 20,
+      "status_codes": [
+        200
+      ],
+      "p50_s": 0.04,
+      "p95_s": 0.054,
+      "max_s": 0.057,
+      "target_p95_s": 1.5,
+      "meets_target": true
+    },
+    {
+      "nfr": "NFR-PERF-1",
+      "endpoint": "Inventory policy page",
+      "method": "GET",
+      "n": 20,
+      "status_codes": [
+        200
+      ],
+      "p50_s": 0.04,
+      "p95_s": 0.047,
+      "max_s": 0.049,
+      "target_p95_s": 1.5,
+      "meets_target": true
+    },
+    {
+      "nfr": "NFR-PERF-1",
+      "endpoint": "Alerts page",
+      "method": "GET",
+      "n": 20,
+      "status_codes": [
+        200
+      ],
+      "p50_s": 0.04,
+      "p95_s": 0.049,
+      "max_s": 0.05,
+      "target_p95_s": 1.5,
+      "meets_target": true
+    },
+    {
+      "nfr": "NFR-PERF-1",
+      "endpoint": "Network graph",
+      "method": "GET",
+      "n": 20,
+      "status_codes": [
+        200
+      ],
+      "p50_s": 0.044,
+      "p95_s": 0.054,
+      "max_s": 0.055,
+      "target_p95_s": 1.5,
+      "meets_target": true
+    },
+    {
+      "nfr": "NFR-PERF-2",
+      "endpoint": "Single shipment live score",
+      "method": "GET",
+      "n": 20,
+      "status_codes": [
+        200
+      ],
+      "p50_s": 0.098,
+      "p95_s": 0.121,
+      "max_s": 0.213,
+      "target_p95_s": 0.3,
+      "meets_target": true
+    },
+    {
+      "nfr": "NFR-PERF-4",
+      "endpoint": "Agent question, rules only (no LLM)",
+      "method": "POST",
+      "n": 5,
+      "status_codes": [
+        200
+      ],
+      "p50_s": 0.123,
+      "p95_s": 0.158,
+      "max_s": 0.158,
+      "target_p95_s": 20.0,
+      "meets_target": true
+    }
+  ],
+  "method": "in-process TestClient, response cache cleared before each call, local Postgres in Docker"
+}

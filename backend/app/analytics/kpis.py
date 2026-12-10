@@ -1,6 +1,6 @@
 """Business KPI engine (Phase 1 section 1.4), computed in SQL from the database.
 
-Used by the Phase 4 EDA report now and by the dashboard API (Module A) in Phase 13.
+Used by the Phase 4 EDA report and by the Phase 13 API (Module A).
 Every KPI returns its value together with its definition and the origin of the data
 behind it, so a figure is never shown without saying whether it rests on real or
 synthetic data. KPIs that need a later phase (predictions, risk scores, forecasts)
@@ -226,15 +226,49 @@ def stockout_risk_kpi(engine: Engine, f: KpiFilters = KpiFilters(), threshold: f
                note=f"out of {r['served']} served pairs")
 
 
-def pending_kpis() -> list[Kpi]:
-    return [
-        Kpi("high_risk_shipments", "High-risk shipments", None, "shipments",
-            "Open shipments with predicted delay probability >= high-risk threshold", "derived",
-            available=False, note="Needs the delay model (Phase 5); DataCo has no open shipments"),
-        Kpi("estimated_disruption_exposure", "Estimated disruption exposure", None, "USD",
-            "Sum over at-risk shipments of delay probability x order value", "derived",
-            available=False, note="Needs Phase 5 probabilities; see late_order_value for the realised figure"),
-    ]
+def delay_risk_kpis(engine: Engine, f: KpiFilters = KpiFilters(), as_of: date = date(2018, 1, 29),
+                    high_threshold: float = 0.60) -> list[Kpi]:
+    """Phase 5 predictions on the shipments in flight at `as_of` (created before it, not yet delivered
+    or cancelled), scored by the production delay model. High risk = probability at or above the 'high'
+    band in configs/delay_model.yaml. Exposure = sum of probability x order value over those shipments."""
+    clauses, params = ["ev.created_ts < :t", "(ev.closed_ts IS NULL OR ev.closed_ts >= :t)"], {"t": as_of, "h": high_threshold}
+    for name, col in _SHIPMENT_FILTERS.items():
+        v = getattr(f, name)
+        if v is not None:
+            clauses.append(f"s.{col} = :{name}"); params[name] = v
+    sql = f"""
+        WITH ev AS (
+            SELECT shipment_id,
+                   min(event_ts) FILTER (WHERE event_type = 'created') AS created_ts,
+                   min(event_ts) FILTER (WHERE event_type IN ('delivered', 'cancelled')) AS closed_ts
+            FROM core.shipment_events GROUP BY shipment_id),
+        pred AS (
+            SELECT DISTINCT ON (p.shipment_id) p.shipment_id, p.probability::float AS probability, m.version
+            FROM ml.risk_predictions p JOIN ml.model_registry m USING (model_id)
+            WHERE m.name = 'shipment_delay' AND m.stage = 'production'
+            ORDER BY p.shipment_id, p.predicted_at DESC)
+        SELECT count(*) AS in_flight, count(*) FILTER (WHERE pred.probability >= :h) AS high,
+               sum(pred.probability * s.order_value) FILTER (WHERE pred.probability >= :h) AS exposure,
+               min(pred.version) AS version
+        FROM ev JOIN pred USING (shipment_id) JOIN analytics.v_shipments s USING (shipment_id)
+        WHERE {' AND '.join(clauses)}"""
+    with engine.connect() as conn:
+        r = conn.execute(text(sql), params).mappings().one()
+    if not r["in_flight"]:
+        note = "No scored in-flight shipments; run scripts/train_delay_model.py (Phase 5 replay scoring)"
+        return [Kpi("high_risk_shipments", "High-risk shipments", None, "shipments",
+                    "In-flight shipments with predicted delay probability at or above the high band", "derived",
+                    available=False, note=note),
+                Kpi("estimated_disruption_exposure", "Estimated disruption exposure", None, "USD",
+                    "Sum over high-risk in-flight shipments of delay probability x order value", "derived",
+                    available=False, note=note)]
+    return [Kpi("high_risk_shipments", "High-risk shipments", int(r["high"]), "shipments",
+                f"Shipments in flight on {as_of} whose predicted delay probability is at least {high_threshold:.2f} "
+                f"(production model shipment_delay {r['version']}; real orders)", "derived",
+                note=f"out of {r['in_flight']} scored in-flight shipments; the model mostly reflects shipping mode (L1)"),
+            Kpi("estimated_disruption_exposure", "Estimated disruption exposure", _money(r["exposure"] or 0), "USD",
+                f"Sum over those high-risk shipments of delay probability x order value, as of {as_of}", "derived",
+                note="Expected value at risk, not a realised loss; see late_order_value for the realised figure")]
 
 
 def forecast_accuracy_kpi(engine: Engine) -> Kpi:
@@ -335,7 +369,7 @@ def optimization_kpis(engine: Engine) -> list[Kpi]:
 def all_kpis(engine: Engine, f: KpiFilters = KpiFilters()) -> list[Kpi]:
     return (shipment_kpis(engine, f) + procurement_kpis(engine, f) + inventory_kpis(engine, f)
             + supplier_risk_kpis(engine, f) + [forecast_accuracy_kpi(engine)] + network_kpis(engine)
-            + optimization_kpis(engine) + pending_kpis())
+            + optimization_kpis(engine) + delay_risk_kpis(engine, f))
 
 
 def _money(v) -> float | None:

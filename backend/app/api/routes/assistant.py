@@ -1,0 +1,100 @@
+"""AI supply chain analyst (Module G): document questions, agent questions, traces and the executive
+report. Answers come from the Phase 10 and 11 code: tools are read-only and typed, documents are
+data, numbers and citations are checked (NFR-SEC-7). Without GROQ_API_KEY every endpoint still answers
+(extractive passages or rule-based plans and templates, NFR-REL-2)."""
+
+from fastapi import APIRouter, Depends, Query
+
+from backend.app.agents.graph import run_agent
+from backend.app.agents.report import build as build_report
+from backend.app.api.deps import ALL, Principal, authorize, rate_limit, read_db, write_db
+from backend.app.api.query import Page, Where, envelope, fetch, order_by, page_params, paged
+from backend.app.core.errors import forbidden, not_found
+from backend.app.rag.answer import ask
+from backend.app.rag.llm import GroqClient
+from backend.app.schemas.api import AgentQuestionIn, QuestionIn, ReportIn
+from backend.app.services import runtime
+
+router = APIRouter(tags=["ai analyst"])
+_SEE_ALL_TRACES = ("admin", "analyst", "data_scientist")
+
+
+def _client(use_llm: bool = True):
+    if not use_llm:
+        return None
+    c = GroqClient(runtime.config("rag.yaml"))
+    return c if c.available else None
+
+
+@router.post("/knowledge/ask", dependencies=[Depends(rate_limit("ai"))],
+             summary="Ask the document library; answers cite their sources (role-filtered)")
+def knowledge(body: QuestionIn, p: Principal = Depends(authorize(*ALL))) -> dict:
+    a = ask(write_db(), body.question, p.role, runtime.config("rag.yaml"), runtime.embedder(),
+            client=_client() or _NoKey())
+    return envelope({"status": a.status, "answer": a.answer, "citations": a.citations, "flags": a.flags,
+                     "model": a.model, "latency_ms": a.latency_ms},
+                    origin="synthetic documents generated from the database and configs (Phase 10)")
+
+
+class _NoKey:
+    """Stands in for the Groq client when no key is set, so answers fall back to quoted passages."""
+    available = False
+
+    def chat(self, *a, **k):
+        from backend.app.rag.llm import LLMUnavailable
+        raise LLMUnavailable("GROQ_API_KEY is not set")
+
+
+@router.post("/agents/ask", dependencies=[Depends(rate_limit("ai"))],
+             summary="Ask the multi-agent analyst; it plans tool calls, checks numbers and cites tables")
+def agents(body: AgentQuestionIn, p: Principal = Depends(authorize(*ALL))) -> dict:
+    s = run_agent(write_db(), body.question, p.role, runtime.config("agents.yaml"), _client(body.use_llm))
+    keep = ("question", "status", "answer", "task_type", "classified_by", "notes", "llm_calls", "tool_calls",
+            "latency_ms", "trace_id", "model", "review_requests")
+    steps = [{k: st.get(k) for k in ("agent", "tool", "args", "status", "error")} for st in s.get("steps", [])]
+    evidence = [{"tag": f"T{i}", **{k: r.get(k) for k in ("tool", "agent", "args", "data_origin", "as_of", "rows",
+                                                          "rows_total", "notes")}}
+                for i, r in enumerate(s.get("results") or [], 1)]
+    return envelope({**{k: s.get(k) for k in keep}, "steps": steps, "evidence": evidence},
+                    origin="per table in evidence (data_origin)")
+
+
+@router.get("/agents/traces", summary="Agent traces (your role's, or all for admin, analyst, data scientist)")
+def traces(page: Page = Depends(page_params), p: Principal = Depends(authorize(*ALL))):
+    w = Where()
+    if p.role not in _SEE_ALL_TRACES:
+        w.add("user_role = :r", r=p.role); w.applied["user_role"] = p.role
+    if page.q:
+        w.add("question ILIKE :q", q=f"%{page.q}%")
+    sql = """SELECT trace_id, created_at, user_role, question, task_type, classified_by, status, llm_calls, tool_calls,
+                    latency_ms, model FROM app.agent_traces"""
+    order, label = order_by(page.sort, {k: k for k in ("created_at", "latency_ms", "trace_id")}, "created_at DESC")
+    return paged(read_db(), sql, w, page, order, sort_label=label, origin="derived", filename="agent_traces")
+
+
+@router.get("/agents/traces/{trace_id}", summary="One agent trace: plan, every tool call, evidence and answer")
+def trace(trace_id: int, p: Principal = Depends(authorize(*ALL))) -> dict:
+    rows = fetch(read_db(), "SELECT * FROM app.agent_traces WHERE trace_id = :t", {"t": trace_id})
+    if not rows:
+        raise not_found(f"trace {trace_id}")
+    if p.role not in _SEE_ALL_TRACES and rows[0]["user_role"] != p.role:
+        raise forbidden("this trace belongs to another role")
+    return envelope(rows[0], origin="derived")
+
+
+@router.post("/reports/executive", dependencies=[Depends(rate_limit("ai"))],
+             summary="Build the executive risk report (markdown and its tables)")
+def executive_report(body: ReportIn, p: Principal = Depends(authorize("executive", "analyst", "admin"))) -> dict:
+    rep = build_report(read_db(), runtime.config("agents.yaml"), _client(body.use_llm))
+    sections = [{"title": t, "tool": r["tool"], "data_origin": r["data_origin"], "as_of": r.get("as_of"),
+                 "cols": r.get("cols"), "rows": r.get("rows"), "notes": r.get("notes")} for t, r in rep["sections"]]
+    return envelope({"markdown": rep["markdown"], "summary": rep["summary"], "summary_source": rep["summary_source"],
+                     "sections": sections, "notes": rep["notes"], "latency_ms": rep["latency_ms"]},
+                    origin="per section (data_origin)")
+
+
+@router.get("/knowledge/queries", summary="Recent document questions and how they were answered")
+def queries(page: Page = Depends(page_params), p: Principal = Depends(authorize("admin", "analyst", "data_scientist"))):
+    sql = """SELECT query_id, asked_at, user_role, question, mode, model, status, latency_ms, flags FROM rag.queries"""
+    order, label = order_by(page.sort, {k: k for k in ("asked_at", "latency_ms")}, "asked_at DESC")
+    return paged(read_db(), sql, Where(), page, order, sort_label=label, origin="derived", filename="rag_queries")

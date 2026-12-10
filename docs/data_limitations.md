@@ -90,3 +90,12 @@ Each limitation lists what was measured, what it means for NEXUS, and how later 
 - **Measured.** At 2018-01-29 the engine holds 28 unresolved alerts (26 seen in the last run, 2 kept open after one missed run). Only the shipment-delay alerts can be checked against outcomes: about 96% of alerted shipments were late, against 69% of all in-flight shipments, which is mostly the shipping-mode pattern of L1. Route-disruption and most demand-spike checks raised nothing, because lane assignment is synthetic and post-break demand is thin (L4).
 - **Meaning.** Stockout, capacity, deterioration and concentration alerts at the last date cannot be verified, since the data ends on 2018-01-31. Scenario costs depend on two assumptions (lost sales at list price, delay at 1% of unit cost a day) and on a synthetic supplier, lane and capacity network; the inventory view covers only the 39 product-warehouse pairs with a live forecast and uses a normal approximation.
 - **Handling.** Every alert stores its thresholds and data origin; thresholds are configurable and audited; every scenario shows the plan-unchanged and re-optimised columns side by side with the verifier's status; the report lists which alerts were checked against outcomes and which were not.
+
+## L17. The API serves the 2018 data as if it were today (Phase 13)
+
+- **Measured.** The API's "as of" date is 2018-01-29 (configs/api.yaml), the last full week of the data. The
+  high-risk shipment KPI scores the 238 shipments still in flight at that date with the production delay model
+  (82 of them above 0.60).
+- **Meaning.** "Current" in every API response means 2018-01-29, not the real date. Filters that a table does
+  not carry (for example risk category on order KPIs) are not applied and are listed under `ignored_filters`.
+- **Handling.** Every response carries `as_of` and `data_origin`; tests check both.

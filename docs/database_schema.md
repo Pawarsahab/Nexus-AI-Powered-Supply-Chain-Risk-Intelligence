@@ -76,21 +76,22 @@ erDiagram
 | `ml.inventory_forecasts` | table | 741 |  |  |
 | `ml.model_registry` | table | 6 |  |  |
 | `ml.risk_predictions` | table | 6,105 |  |  |
-| `app.agent_traces` | table | 55 |  |  |
+| `app.agent_traces` | table | 58 |  |  |
 | `app.alert_events` | table | 91 |  |  |
 | `app.alert_runs` | table | 4 |  |  |
 | `app.alert_settings` | table | 0 |  |  |
 | `app.alerts` | table | 32 |  |  |
 | `app.approval_requests` | table | 0 |  |  |
-| `app.audit_logs` | table | 0 |  |  |
-| `app.scenario_simulations` | table | 10 |  |  |
+| `app.audit_logs` | table | 34 |  |  |
+| `app.refresh_tokens` | table | 0 |  |  |
+| `app.scenario_simulations` | table | 17 |  |  |
 | `app.users` | table | 0 |  |  |
 | `etl.data_quality_results` | table | 252 |  | Result of every validation check per run; severity=error failures stop the pipeline. |
 | `etl.load_runs` | table | 34 |  | One row per ETL step execution; every core row points to the run that wrote it. |
 | `synthetic_truth.supplier_profiles` | table | 37 |  | Hidden generator parameters. Used only to evaluate Module C backtests; scoring code must never read this table. |
 | `rag.chunks` | table | 451 |  |  |
 | `rag.documents` | table | 50 | synthetic 50 |  |
-| `rag.queries` | table | 34 |  |  |
+| `rag.queries` | table | 76 |  |  |
 
 ## Table details
 
@@ -1066,7 +1067,27 @@ Indexes: `approval_requests_pkey`
 
 Constraints: `audit_logs_user_id_fkey` FOREIGN KEY (user_id) REFERENCES app.users(user_id); `audit_logs_pkey` PRIMARY KEY (audit_id)
 
-Indexes: `audit_logs_pkey`, `ix_audit_created`
+Indexes: `audit_logs_pkey`, `ix_audit_action`, `ix_audit_created`, `ix_audit_user`
+
+### `app.refresh_tokens` (table)
+
+| column | type | null | comment |
+| --- | --- | --- | --- |
+| `token_id` | bigint | no |  |
+| `user_id` | bigint | no |  |
+| `family_id` | uuid | no |  |
+| `token_hash` | text | no |  |
+| `issued_at` | timestamp with time zone | no |  |
+| `expires_at` | timestamp with time zone | no |  |
+| `used_at` | timestamp with time zone | yes |  |
+| `revoked_at` | timestamp with time zone | yes |  |
+| `revoke_reason` | text | yes |  |
+| `client_ip` | text | yes |  |
+| `user_agent` | text | yes |  |
+
+Constraints: `refresh_tokens_check` CHECK ((expires_at > issued_at)); `refresh_tokens_user_id_fkey` FOREIGN KEY (user_id) REFERENCES app.users(user_id) ON DELETE CASCADE; `refresh_tokens_pkey` PRIMARY KEY (token_id); `refresh_tokens_token_hash_key` UNIQUE (token_hash)
+
+Indexes: `ix_refresh_family`, `ix_refresh_user`, `refresh_tokens_pkey`, `refresh_tokens_token_hash_key`
 
 ### `app.scenario_simulations` (table)
 
@@ -1098,8 +1119,13 @@ Indexes: `ix_scenarios_hash`, `scenario_simulations_pkey`
 | `role` | text | no |  |
 | `is_active` | boolean | no |  |
 | `created_at` | timestamp with time zone | no |  |
+| `full_name` | text | yes |  |
+| `last_login_at` | timestamp with time zone | yes |  |
+| `failed_logins` | integer | no |  |
+| `locked_until` | timestamp with time zone | yes |  |
+| `password_changed_at` | timestamp with time zone | no |  |
 
-Constraints: `users_role_check` CHECK ((role = ANY (ARRAY['executive'::text, 'logistics_manager'::text, 'procurement_manager'::text, 'inventory_planner'::text, 'analyst'::text, 'data_scientist'::text, 'admin'::text]))); `users_pkey` PRIMARY KEY (user_id); `users_email_key` UNIQUE (email)
+Constraints: `ck_users_email` CHECK (((email = lower(email)) AND (POSITION(('@'::text) IN (email)) > 1))); `users_role_check` CHECK ((role = ANY (ARRAY['executive'::text, 'logistics_manager'::text, 'procurement_manager'::text, 'inventory_planner'::text, 'analyst'::text, 'data_scientist'::text, 'admin'::text]))); `users_pkey` PRIMARY KEY (user_id); `users_email_key` UNIQUE (email)
 
 Indexes: `users_email_key`, `users_pkey`
 

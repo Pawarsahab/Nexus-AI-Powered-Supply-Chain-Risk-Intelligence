@@ -1,0 +1,10 @@
+# API runtime added in Phase 13 (versions as installed and tested, 2026-12-10).
+# The analytics, ML, optimisation and agent dependencies are pinned in requirements-data.txt.
+fastapi==0.165.2
+starlette==1.10.0
+uvicorn==0.56.0
+argon2-cffi==25.1.0
+PyJWT==2.15.1
+email-validator==2.4.0
+python-multipart==0.0.34
+httpx==0.29.0

@@ -59,7 +59,7 @@ python scripts/run_eda.py              # about 15 s, needs the loaded database
 python -m pytest
 ```
 
-Outputs: `reports/phase4/eda_report.md` (findings, KPI table, statistics), `reports/phase4/eda_results.json`, `reports/phase4/figures/*.png`. KPI definitions live in `backend/app/analytics/kpis.py` and are reused by the dashboard API in Phase 13.
+Outputs: `reports/phase4/eda_report.md` (findings, KPI table, statistics), `reports/phase4/eda_results.json`, `reports/phase4/figures/*.png`. KPI definitions live in `backend/app/analytics/kpis.py` and are reused by the API in Phase 13.
 
 ## Phase 5: shipment delay prediction (Windows PowerShell)
 
@@ -153,6 +153,21 @@ python -m pytest
 ```
 
 Seven alert rules (`backend/app/alerts/rules.py`) read only data before the as-of date and store their evidence with the thresholds used. One unresolved alert per fingerprint (type + entity + condition): a repeat updates it, an escalation reopens an acknowledged alert, and an alert closes itself after two runs without its condition. Thresholds come from `configs/alerts.yaml` and admin overrides in `app.alert_settings`; acknowledging, resolving and threshold changes check roles and are audited. Scenarios (`backend/app/simulation/`) re-use the Phase 9 solvers and report baseline, plan unchanged and re-optimised for cost, delivery time, service, inventory, supplier dependency and risk. A verified plan or an alert can be sent to `app.approval_requests`; `backend/app/approvals.py` decides requests by role and refuses self-approval.
+
+## Phase 13: FastAPI backend (Windows PowerShell)
+
+```powershell
+pip install -r backend/requirements.txt
+alembic -c backend/alembic.ini upgrade head          # login columns and refresh tokens (0009)
+# put NEXUS_JWT_SECRET in .env first (see .env.example for how to generate one)
+python scripts/create_user.py --email you@example.com --role admin --name "Your Name"   # asks for the password
+uvicorn backend.app.main:app --port 8000             # Swagger UI at http://127.0.0.1:8000/docs
+python scripts/export_openapi.py                      # docs/api/openapi.json and docs/api/endpoints.md
+python scripts/api_benchmark.py --repeats 20          # reports/phase13/api_benchmark.md
+python -m pytest
+```
+
+58 endpoints under `/api/v1` (`docs/api/endpoints.md`) wrap the Phase 4-12 services: KPIs, shipments and live delay scores, suppliers, forecasts and inventory, the network graph, optimisation runs and decisions, document questions, the multi-agent analyst and its traces, the executive report, alerts, scenarios, approvals, models, users and the audit log. Login gives a 15-minute access token and a rotating refresh token; every route declares its roles and the app will not start if one does not. Lists share one envelope with pagination, whitelisted sorting, search, CSV export, the filters applied and ignored, the data origin and the as-of date. Decisions in ADR 0011.
 
 ## Data
 
