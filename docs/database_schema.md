@@ -76,8 +76,11 @@ erDiagram
 | `ml.inventory_forecasts` | table | 741 |  |  |
 | `ml.model_registry` | table | 6 |  |  |
 | `ml.risk_predictions` | table | 6,105 |  |  |
-| `app.agent_traces` | table | 30 |  |  |
-| `app.alerts` | table | 0 |  |  |
+| `app.agent_traces` | table | 55 |  |  |
+| `app.alert_events` | table | 91 |  |  |
+| `app.alert_runs` | table | 4 |  |  |
+| `app.alert_settings` | table | 0 |  |  |
+| `app.alerts` | table | 32 |  |  |
 | `app.approval_requests` | table | 0 |  |  |
 | `app.audit_logs` | table | 0 |  |  |
 | `app.scenario_simulations` | table | 10 |  |  |
@@ -87,7 +90,7 @@ erDiagram
 | `synthetic_truth.supplier_profiles` | table | 37 |  | Hidden generator parameters. Used only to evaluate Module C backtests; scoring code must never read this table. |
 | `rag.chunks` | table | 451 |  |  |
 | `rag.documents` | table | 50 | synthetic 50 |  |
-| `rag.queries` | table | 12 |  |  |
+| `rag.queries` | table | 34 |  |  |
 
 ## Table details
 
@@ -948,6 +951,52 @@ Constraints: `agent_traces_status_check` CHECK ((status = ANY (ARRAY['answered':
 
 Indexes: `agent_traces_pkey`, `ix_agent_traces_created`
 
+### `app.alert_events` (table)
+
+| column | type | null | comment |
+| --- | --- | --- | --- |
+| `event_id` | bigint | no |  |
+| `alert_id` | bigint | no |  |
+| `event` | text | no |  |
+| `user_id` | bigint | yes |  |
+| `details` | jsonb | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+Constraints: `alert_events_event_check` CHECK ((event = ANY (ARRAY['created'::text, 'updated'::text, 'escalated'::text, 'deescalated'::text, 'acknowledged'::text, 'resolved'::text, 'auto_resolved'::text, 'reopened'::text]))); `alert_events_alert_id_fkey` FOREIGN KEY (alert_id) REFERENCES app.alerts(alert_id) ON DELETE CASCADE; `alert_events_user_id_fkey` FOREIGN KEY (user_id) REFERENCES app.users(user_id); `alert_events_pkey` PRIMARY KEY (event_id)
+
+Indexes: `alert_events_pkey`, `ix_alert_events_alert`
+
+### `app.alert_runs` (table)
+
+| column | type | null | comment |
+| --- | --- | --- | --- |
+| `run_id` | bigint | no |  |
+| `as_of_date` | date | no |  |
+| `rules` | text[] | no |  |
+| `thresholds` | jsonb | no |  |
+| `counts` | jsonb | no |  |
+| `errors` | jsonb | no |  |
+| `method_version` | text | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+Constraints: `alert_runs_pkey` PRIMARY KEY (run_id)
+
+Indexes: `alert_runs_pkey`, `ix_alert_runs_asof`
+
+### `app.alert_settings` (table)
+
+| column | type | null | comment |
+| --- | --- | --- | --- |
+| `rule` | text | no |  |
+| `key` | text | no |  |
+| `value` | numeric | no |  |
+| `updated_by` | bigint | no |  |
+| `updated_at` | timestamp with time zone | no |  |
+
+Constraints: `alert_settings_updated_by_fkey` FOREIGN KEY (updated_by) REFERENCES app.users(user_id); `alert_settings_pkey` PRIMARY KEY (rule, key)
+
+Indexes: `alert_settings_pkey`
+
 ### `app.alerts` (table)
 
 | column | type | null | comment |
@@ -966,10 +1015,19 @@ Indexes: `agent_traces_pkey`, `ix_agent_traces_created`
 | `acknowledged_by` | bigint | yes |  |
 | `acknowledged_at` | timestamp with time zone | yes |  |
 | `resolved_at` | timestamp with time zone | yes |  |
+| `title` | text | yes |  |
+| `as_of_date` | date | yes |  |
+| `priority` | numeric(5,2) | yes |  |
+| `occurrences` | integer | no |  |
+| `missed_runs` | integer | no |  |
+| `last_seen_at` | timestamp with time zone | no |  |
+| `resolved_by` | bigint | yes |  |
+| `resolution_note` | text | yes |  |
+| `rule_version` | text | yes |  |
 
-Constraints: `alerts_severity_check` CHECK ((severity = ANY (ARRAY['low'::text, 'medium'::text, 'high'::text, 'critical'::text]))); `alerts_status_check` CHECK ((status = ANY (ARRAY['open'::text, 'acknowledged'::text, 'resolved'::text]))); `alerts_acknowledged_by_fkey` FOREIGN KEY (acknowledged_by) REFERENCES app.users(user_id); `alerts_pkey` PRIMARY KEY (alert_id)
+Constraints: `alerts_severity_check` CHECK ((severity = ANY (ARRAY['low'::text, 'medium'::text, 'high'::text, 'critical'::text]))); `alerts_status_check` CHECK ((status = ANY (ARRAY['open'::text, 'acknowledged'::text, 'resolved'::text]))); `ck_alerts_ack` CHECK (((acknowledged_by IS NULL) = (acknowledged_at IS NULL))); `ck_alerts_resolved` CHECK (((status = 'resolved'::text) = (resolved_at IS NOT NULL))); `ck_alerts_type` CHECK ((alert_type = ANY (ARRAY['shipment_delay'::text, 'supplier_deterioration'::text, 'demand_spike'::text, 'stockout_risk'::text, 'warehouse_capacity'::text, 'route_disruption'::text, 'supplier_concentration'::text]))); `alerts_acknowledged_by_fkey` FOREIGN KEY (acknowledged_by) REFERENCES app.users(user_id); `alerts_resolved_by_fkey` FOREIGN KEY (resolved_by) REFERENCES app.users(user_id); `alerts_pkey` PRIMARY KEY (alert_id)
 
-Indexes: `alerts_pkey`, `ix_alerts_status`, `ux_alerts_open_fingerprint`
+Indexes: `alerts_pkey`, `ix_alerts_priority`, `ix_alerts_status`, `ux_alerts_open_fingerprint`
 
 ### `app.approval_requests` (table)
 
@@ -987,8 +1045,10 @@ Indexes: `alerts_pkey`, `ix_alerts_status`, `ux_alerts_open_fingerprint`
 | `status` | text | no |  |
 | `decided_by` | bigint | yes |  |
 | `decided_at` | timestamp with time zone | yes |  |
+| `decision_note` | text | yes |  |
+| `requested_by` | bigint | yes |  |
 
-Constraints: `approval_requests_action_type_check` CHECK ((action_type = ANY (ARRAY['review_purchase_proposals'::text, 'review_transfer_proposals'::text, 'review_supplier'::text, 'review_inventory'::text, 'review_route'::text, 'other'::text]))); `approval_requests_status_check` CHECK ((status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text, 'withdrawn'::text]))); `ck_approval_decision` CHECK (((status = 'pending'::text) = (decided_by IS NULL))); `approval_requests_decided_by_fkey` FOREIGN KEY (decided_by) REFERENCES app.users(user_id); `approval_requests_trace_id_fkey` FOREIGN KEY (trace_id) REFERENCES app.agent_traces(trace_id) ON DELETE SET NULL; `approval_requests_pkey` PRIMARY KEY (request_id)
+Constraints: `approval_requests_action_type_check` CHECK ((action_type = ANY (ARRAY['review_purchase_proposals'::text, 'review_transfer_proposals'::text, 'review_supplier'::text, 'review_inventory'::text, 'review_route'::text, 'review_scenario_plan'::text, 'review_alert'::text, 'other'::text]))); `approval_requests_status_check` CHECK ((status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text, 'withdrawn'::text]))); `ck_approval_decision` CHECK (((status = 'pending'::text) = (decided_by IS NULL))); `approval_requests_decided_by_fkey` FOREIGN KEY (decided_by) REFERENCES app.users(user_id); `approval_requests_requested_by_fkey` FOREIGN KEY (requested_by) REFERENCES app.users(user_id); `approval_requests_trace_id_fkey` FOREIGN KEY (trace_id) REFERENCES app.agent_traces(trace_id) ON DELETE SET NULL; `approval_requests_pkey` PRIMARY KEY (request_id)
 
 Indexes: `approval_requests_pkey`
 
@@ -1019,10 +1079,14 @@ Indexes: `audit_logs_pkey`, `ix_audit_created`
 | `results` | jsonb | yes |  |
 | `created_by` | bigint | yes |  |
 | `created_at` | timestamp with time zone | no |  |
+| `params_hash` | text | yes |  |
+| `method_version` | text | yes |  |
+| `status` | text | yes |  |
+| `runtime_s` | numeric(8,2) | yes |  |
 
 Constraints: `scenario_simulations_created_by_fkey` FOREIGN KEY (created_by) REFERENCES app.users(user_id); `scenario_simulations_pkey` PRIMARY KEY (scenario_id)
 
-Indexes: `scenario_simulations_pkey`
+Indexes: `ix_scenarios_hash`, `scenario_simulations_pkey`
 
 ### `app.users` (table)
 

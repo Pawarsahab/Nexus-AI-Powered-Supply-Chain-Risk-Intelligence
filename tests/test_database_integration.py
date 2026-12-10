@@ -24,7 +24,7 @@ def scalar(sql: str, **params):
 
 
 def test_migrations_at_head():
-    assert scalar("SELECT version_num FROM public.alembic_version") == "0007"
+    assert scalar("SELECT version_num FROM public.alembic_version") == "0008"
 
 
 def test_last_pipeline_run_succeeded_with_all_error_checks_passing():
@@ -59,10 +59,10 @@ def test_duplicate_open_alert_is_rejected():
         tx = conn.begin()
         try:
             conn.execute(text("""INSERT INTO app.alerts (alert_type, severity, fingerprint, entity_type, entity_id)
-                                 VALUES ('test', 'low', 'fp-test', 'shipment', '1')"""))
+                                 VALUES ('route_disruption', 'low', 'fp-test', 'shipment', '1')"""))
             with pytest.raises(Exception, match="ux_alerts_open_fingerprint"):
                 conn.execute(text("""INSERT INTO app.alerts (alert_type, severity, fingerprint, entity_type, entity_id)
-                                     VALUES ('test', 'low', 'fp-test', 'shipment', '1')"""))
+                                     VALUES ('route_disruption', 'low', 'fp-test', 'shipment', '1')"""))
         finally:
             tx.rollback()
 

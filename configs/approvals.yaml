@@ -1,0 +1,11 @@
+# Phase 12: who may decide each kind of request in app.approval_requests (app.users.role).
+# A request created by a person cannot be decided by that same person (four-eyes).
+decide_roles:
+  review_purchase_proposals: [procurement_manager, admin]
+  review_transfer_proposals: [inventory_planner, logistics_manager, admin]
+  review_supplier: [procurement_manager, admin]
+  review_inventory: [inventory_planner, admin]
+  review_route: [logistics_manager, admin]
+  review_scenario_plan: [procurement_manager, logistics_manager, admin]
+  review_alert: [procurement_manager, logistics_manager, inventory_planner, admin]
+  other: [admin]

@@ -54,7 +54,8 @@ def _cleanup(s):
 
 def test_every_read_tool_returns_validated_rows():
     args = {"supplier_performance": {"supplier_code": "S-115"}, "demand_forecast": {"product_name": "Toys"},
-            "search_documents": {"question": "Who approves purchase-order proposals?"}}
+            "search_documents": {"question": "Who approves purchase-order proposals?"},
+            "simulate_scenario": {"shock": "demand_change", "pct": 20}}
     for name, t in REGISTRY.items():
         if t.writes:
             continue

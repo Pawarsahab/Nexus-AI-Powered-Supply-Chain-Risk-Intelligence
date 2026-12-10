@@ -1,0 +1,66 @@
+# Phase 12: risk alert engine (Module H, FR-H-1 to FR-H-5).
+# Every rule reads only data dated on or before `as_of` (no look-ahead). Numeric values under `rules`
+# are thresholds; an admin may override any of them (app.alert_settings, FR-H-4), and the engine
+# records which values it used in each alert's evidence. Values marked ASSUMPTION are policy choices,
+# not fitted to data.
+
+method_version: alerts-1.0
+as_of: "2018-01-29"            # the Phase 7 live origin; the data ends 2018-01-31
+replay_dates: ["2018-01-08", "2018-01-15", "2018-01-22", "2018-01-29"]   # weekly runs for the dedup check
+
+# priority = 10 x severity rank (low 1 ... critical 4) + log10(1 + money at risk), the second term
+# capped at 9.99: severity always dominates, and within one severity bigger exposure ranks first.
+severity_rank: {low: 1, medium: 2, high: 3, critical: 4}
+
+# An unresolved alert whose condition is no longer met is closed automatically only after this many
+# consecutive runs without it, so a value hovering at a threshold does not open and close every week.
+auto_resolve_after_missed_runs: 2
+
+rules:
+  shipment_delay:              # in-flight shipments scored by the Phase 5 model, grouped by warehouse and mode
+    min_probability: 0.80      # ASSUMPTION: the Phase 5 'high' band starts at 0.6; alerts take the upper part
+    min_shipments: 5           # fewer at-risk shipments in a group raise no alert
+    high_shipments: 20
+    critical_shipments: 50
+  supplier_deterioration:      # Phase 6 monthly scores
+    min_risk_increase: 10.0    # risk score points over the lookback, or the Phase 6 trend flag
+    lookback_months: 3         # severity follows the Phase 6 risk category (low and medium give medium)
+  demand_spike:                # last full week vs the trailing post-break weeks (data limitation L4)
+    baseline_weeks: 12
+    min_ratio: 1.5
+    min_z: 3.0
+    min_units: 20
+    high_ratio: 2.0
+    critical_ratio: 3.0
+  stockout_risk:               # Phase 7 inventory policy rows (stockout probability over the protection period)
+    medium_probability: 0.20
+    high_probability: 0.35
+    critical_probability: 0.50
+  warehouse_capacity:          # (on hand + on order) / capacity at the latest weekly snapshot
+    medium_utilisation: 0.80
+    high_utilisation: 0.90
+    critical_utilisation: 0.97
+  route_disruption:            # late rate of a lane's recent deliveries vs its own history
+    recent_days: 28
+    baseline_days: 182
+    min_recent_shipments: 30
+    min_increase: 0.10         # absolute increase in the late rate
+    max_q_value: 0.05          # one-sided two-proportion z test, Benjamini-Hochberg across the lanes tested
+    high_increase: 0.20
+    critical_increase: 0.30
+  supplier_concentration:      # products that only one supplier can make, weighted by their demand value
+    window_days: 365
+    min_exposure_value: 10000  # yearly revenue of the sole-sourced products
+    high_exposure_value: 100000
+    critical_exposure_value: 500000
+
+# FR-H-5: who may acknowledge or resolve each alert type (app.users.role). Admin may do all.
+roles:
+  shipment_delay: [logistics_manager]
+  route_disruption: [logistics_manager]
+  warehouse_capacity: [logistics_manager, inventory_planner]
+  stockout_risk: [inventory_planner, procurement_manager]
+  demand_spike: [inventory_planner]
+  supplier_deterioration: [procurement_manager]
+  supplier_concentration: [procurement_manager, executive]
+admin_roles: [admin]

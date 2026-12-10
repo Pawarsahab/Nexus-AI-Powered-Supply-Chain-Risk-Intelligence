@@ -20,7 +20,9 @@ TASK_TYPES = ["lookup", "diagnosis", "prediction", "forecast", "graph", "optimiz
 _RULES: list[tuple[str, re.Pattern]] = [
     ("report", re.compile(r"\b(report|briefing|overview|executive summary|state of the supply chain)\b", re.I)),
     ("simulation", re.compile(r"\b(what[- ]if|scenario|if we (lose|lost|cut)|lose (supplier|carrier|cr-)|"
-                              r"budget (cut|is cut)|demand (rises|increases|grows|\+|spike|shock))", re.I)),
+                              r"budget (cut|is cut)|demand (rises|increases|grows|\+|spike|shock)|"
+                              r"(becomes?|goes|went|is) (unavailable|down|offline)|lead times? (increases?|rises?|grows?|goes up)|"
+                              r"(transport|freight|shipping) costs? (increases?|rises?|goes up|falls?|drops?))", re.I)),
     ("policy", re.compile(r"\b(contract|agreement|policy|policies|clause|penalt|notice period|payment terms|"
                           r"escalat\w*|who (must )?approves?|sla|claims?|terms? (of|for|with)|minimum order quantity)",
                           re.I)),
@@ -40,6 +42,42 @@ _SUPPLIER = re.compile(r"\bS-?(1\d\d)\b", re.I)
 _SITE = re.compile(r"\b((?:WH|DC)-[A-Z]{3})\b", re.I)
 _CARRIER = re.compile(r"\b(CR-[A-Z]{3,6})\b", re.I)
 _PRODUCT = re.compile(r"\bproduct\s+(\d{2,5})\b", re.I)
+_PCT = re.compile(r"(-|\+)?\s*(\d+(?:\.\d+)?)\s*(?:%|percent\b)", re.I)
+_DAYS = re.compile(r"(\d{1,3})\s*(?:more\s+)?days?\b", re.I)
+_ROUTE = re.compile(r"\broute\s+(\d{1,5})\b", re.I)
+_DOWN = re.compile(r"\b(drops?|falls?|decreases?|declines?|cuts?|lower|reduc\w*|shrinks?)\b", re.I)
+
+
+_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
+          "ten": 10, "fourteen": 14, "fifteen": 15, "twenty": 20, "thirty": 30}
+
+
+def shock_rules(q: str, e: dict) -> dict | None:
+    """One what-if shock read from the question, as simulate_scenario arguments; None if none is clear."""
+    q = re.sub(r"\b(one|two|three|four|five|six|seven|eight|nine|ten|fourteen|fifteen|twenty|thirty)\b",
+               lambda m: str(_WORDS[m.group(1).lower()]), q, flags=re.I)
+    ql = q.lower()
+    pm = _PCT.search(q)
+    pct = None
+    if pm:
+        pct = float(pm.group(2)) * (-1 if pm.group(1) == "-" or _DOWN.search(q) else 1)
+    if re.search(r"lead[- ]times?", ql) and (dm := _DAYS.search(q)):
+        days = int(dm.group(1)) * (-1 if _DOWN.search(q) else 1)
+        return {"shock": "lead_time_change", "days": days, **({"supplier_code": e["supplier_code"]} if "supplier_code" in e else {})}
+    if re.search(r"transport|freight|shipping cost", ql) and pct is not None:
+        return {"shock": "transport_cost_change", "pct": pct}
+    if "demand" in ql and pct is not None:
+        return {"shock": "demand_change", "pct": pct}
+    if "carrier" in e:
+        return {"shock": "route_unavailable", "carrier": e["carrier"]}
+    if m := _ROUTE.search(q):
+        return {"shock": "route_unavailable", "route_id": int(m.group(1))}
+    if re.search(r"unavailable|lose|lost|fails?|goes down|shut|out of business|bankrupt", ql):
+        if "supplier_code" in e:
+            return {"shock": "supplier_unavailable", "supplier_code": e["supplier_code"]}
+        if re.search(r"(primary|main|largest|biggest|top) supplier", ql):
+            return {"shock": "supplier_unavailable", "supplier_code": "top_volume"}
+    return None
 
 
 def classify_rules(q: str) -> str:
@@ -74,8 +112,18 @@ def _entities(q: str, product_names: list[str]) -> dict:
 def plan_rules(q: str, task: str, product_names: list[str], cfg: dict) -> list[dict]:
     e, ql = _entities(q, product_names), q.lower()
     steps: list[dict] = []
-    if task == "policy":
+    if re.search(r"\balerts?\b", ql) and task in ("lookup", "diagnosis", "prediction"):
+        sev = next((s for s in ("critical", "high", "medium", "low") if s in ql), None)
+        typ = next((t for k, t in (("stockout", "stockout_risk"), ("stock out", "stockout_risk"), ("capacity", "warehouse_capacity"),
+                                   ("deteriorat", "supplier_deterioration"), ("spike", "demand_spike"),
+                                   ("concentration", "supplier_concentration"), ("sole", "supplier_concentration"),
+                                   ("route", "route_disruption"), ("lane", "route_disruption"),
+                                   ("shipment", "shipment_delay"), ("late", "shipment_delay")) if k in ql), None)
+        steps = [{"tool": "active_alerts", "args": {k: v for k, v in (("severity", sev), ("alert_type", typ)) if v}}]
+    elif task == "policy":
         steps = [{"tool": "search_documents", "args": {"question": q[:400]}}]
+    elif task == "simulation" and (sk := shock_rules(q, e)) is not None:
+        steps = [{"tool": "simulate_scenario", "args": sk}]
     elif task == "simulation":
         key = e.get("carrier") or next((k for k in ("budget", "demand", "risk", "fastest", "delay cost", "lead-time",
                                                     "largest supplier") if k in ql), None)
@@ -166,7 +214,8 @@ and plan which registered tools to call. You cannot write SQL or call anything t
 Task types: lookup, diagnosis, prediction, forecast, graph, optimization, simulation, policy, report.
 - policy: contracts, carrier agreements, internal policies (use search_documents)
 - graph: network criticality, dependencies, what fails if a node fails
-- simulation: stored what-if scenarios
+- simulation: what-if questions; run simulate_scenario with one shock (scenario_results lists stored ones)
+- open risk alerts: active_alerts
 - optimization: purchase/transfer plans, proposals, cost of plans
 
 Reply with JSON only, no prose:
@@ -183,6 +232,8 @@ def _signature(tool) -> str:
         ann = str(f.annotation)
         if "Literal" in ann:
             typ = "|".join(re.findall(r"'([^']+)'", ann))
+        elif "float" in ann:
+            typ = "number"
         elif "int" in ann:
             lo = next((m.ge for m in f.metadata if getattr(m, "ge", None) is not None), None)
             hi = next((m.le for m in f.metadata if getattr(m, "le", None) is not None), None)

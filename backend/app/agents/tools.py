@@ -5,6 +5,8 @@ model), runs fixed parameterised SQL or a function from an earlier phase, and re
 are checked before any agent sees them: not empty (unless empty is a valid answer), and numeric fields inside
 their documented ranges. The LLM never writes SQL. The only tool that writes, `request_review`, adds a row to
 app.approval_requests (a request for a person to look at something); no tool changes an operational table.
+`simulate_scenario` (Phase 12) stores its result in app.scenario_simulations, an analysis record that is reused
+when the same scenario is asked again.
 """
 
 from __future__ import annotations
@@ -17,7 +19,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Callable, Literal
 
-from pydantic import BaseModel, Field, ValidationError, field_validator
+from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
 from sqlalchemy import Engine, text
 
 ORIGIN_NOTE = {
@@ -182,6 +184,37 @@ class ScenarioArgs(BaseModel):
     name_contains: str | None = Field(None, description="part of a scenario name, e.g. 'CR-OCEAN' or 'budget'")
 
 
+class AlertArgs(BaseModel):
+    model_config = {"extra": "forbid"}
+    alert_type: Literal["shipment_delay", "supplier_deterioration", "demand_spike", "stockout_risk",
+                        "warehouse_capacity", "route_disruption", "supplier_concentration"] | None = None
+    severity: Literal["low", "medium", "high", "critical"] | None = None
+    top_n: int = Field(10, ge=1, le=50)
+
+
+class SimulateArgs(BaseModel):
+    model_config = {"extra": "forbid"}
+    shock: Literal["supplier_unavailable", "demand_change", "transport_cost_change", "route_unavailable",
+                   "lead_time_change"]
+    supplier_code: str | None = Field(None, pattern=r"^(S-\d{3}|top_volume)$",
+                                      description="S-115, or top_volume for the largest supplier")
+    pct: float | None = Field(None, ge=-90, le=300, description="percent change for demand or transport cost")
+    days: int | None = Field(None, ge=-30, le=120, description="lead-time change in days")
+    carrier: str | None = Field(None, pattern=r"^CR-[A-Z]+$")
+    route_id: int | None = Field(None, ge=1)
+
+    @model_validator(mode="after")
+    def needs(self):
+        need = {"supplier_unavailable": ("supplier_code",), "demand_change": ("pct",), "transport_cost_change": ("pct",),
+                "lead_time_change": ("days",)}.get(self.shock, ())
+        for k in need:
+            if getattr(self, k) is None:
+                raise ValueError(f"{self.shock} needs {k}")
+        if self.shock == "route_unavailable" and (self.carrier is None) == (self.route_id is None):
+            raise ValueError("route_unavailable needs exactly one of carrier or route_id")
+        return self
+
+
 class DocArgs(BaseModel):
     model_config = {"extra": "forbid"}
     question: str = Field(..., min_length=5, max_length=400)
@@ -190,7 +223,7 @@ class DocArgs(BaseModel):
 class ReviewArgs(BaseModel):
     model_config = {"extra": "forbid"}
     action_type: Literal["review_purchase_proposals", "review_transfer_proposals", "review_supplier",
-                         "review_inventory", "review_route", "other"]
+                         "review_inventory", "review_route", "review_alert", "other"]
     entity_id: str | None = Field(None, max_length=40)
     summary: str = Field(..., min_length=10, max_length=400)
 
@@ -359,15 +392,61 @@ def pending_proposals(engine: Engine, a: ProposalArgs, ctx: dict) -> ToolResult:
 
 def scenario_results(engine: Engine, a: ScenarioArgs, ctx: dict) -> ToolResult:
     rows = _rows(engine, """SELECT name, scenario_type, results->>'status' AS status,
-                                   round((results->'optimized'->>'total_cost')::numeric, 2) AS total_cost,
+                                   round(coalesce(results->'optimized'->>'total_cost',
+                                                  results->'procurement'->'reoptimised'->>'total_cost')::numeric, 2) AS total_cost,
                                    round(coalesce((results->'optimized'->>'service_level')::numeric,
-                                                  (results->'optimized'->>'fill_rate')::numeric), 4) AS service_or_fill,
+                                                  (results->'optimized'->>'fill_rate')::numeric,
+                                                  (results->'routing'->'reoptimised'->>'service_level')::numeric), 4) AS service_or_fill,
                                    results->'conflicting_groups' AS conflicting_groups
                             FROM app.scenario_simulations
                             WHERE CAST(:q AS text) IS NULL OR name ILIKE '%' || :q || '%'
                             ORDER BY scenario_id""", q=a.name_contains)
     return ToolResult("scenario_results", rows, "mixed",
-                      ["stored Phase 9 optimisation scenarios; interactive what-if simulation arrives in Phase 12"])
+                      ["stored scenarios: Phase 9 optimisation runs and Phase 12 what-if runs (for a new what-if use "
+                       "simulate_scenario)"])
+
+
+def active_alerts(engine: Engine, a: AlertArgs, ctx: dict) -> ToolResult:
+    rows = _rows(engine, """
+        SELECT alert_id, alert_type, severity, round(priority, 2) AS priority, status, title, entity_id,
+               recommended_action, as_of_date, occurrences, count(*) OVER () AS total_matching
+        FROM app.alerts
+        WHERE status <> 'resolved' AND (CAST(:t AS text) IS NULL OR alert_type = :t)
+          AND (CAST(:s AS text) IS NULL OR severity = :s)
+        ORDER BY priority DESC, alert_id LIMIT :n""", t=a.alert_type, s=a.severity, n=a.top_n)
+    return ToolResult("active_alerts", rows, "mixed",
+                      ["open and acknowledged alerts from the Phase 12 engine, highest priority first; supply-side "
+                       "entities are SYNTHETIC"], as_of=str(rows[0]["as_of_date"]) if rows else None)
+
+
+_SHOCK_NAME = {"supplier_unavailable": "{supplier_code} unavailable", "demand_change": "Demand {pct:+g}%",
+               "transport_cost_change": "Transport cost {pct:+g}%", "lead_time_change": "Lead time {days:+d} days",
+               "route_unavailable": "{target} unavailable"}
+
+
+def simulate_scenario(engine: Engine, a: SimulateArgs, ctx: dict) -> ToolResult:
+    from backend.app.simulation.run import ScenarioError, simulate
+    shock = {"type": a.shock}
+    if a.shock == "supplier_unavailable":
+        shock["supplier"] = a.supplier_code
+    elif a.shock in ("demand_change", "transport_cost_change"):
+        shock["pct"] = a.pct
+    elif a.shock == "lead_time_change":
+        shock.update(days=a.days, supplier=a.supplier_code if a.supplier_code and a.supplier_code != "top_volume" else "all")
+    else:
+        shock.update({"carrier": a.carrier} if a.carrier else {"route": a.route_id})
+    name = _SHOCK_NAME[a.shock].format(supplier_code=a.supplier_code, pct=a.pct or 0, days=a.days or 0,
+                                       target=a.carrier or f"route {a.route_id}")
+    try:
+        r = simulate(engine, {"name": name, "shocks": [shock]}, reuse=True)
+    except ScenarioError as e:
+        raise ToolError(str(e)) from e
+    rows = [{"kpi": x["kpi"], "baseline": x["baseline"], "scenario_plan_unchanged": x["scenario"],
+             "reoptimised": x["reoptimised"], "better": x["better"]} for x in r["impact"]]
+    return ToolResult("simulate_scenario", rows, "mixed",
+                      [f"scenario: {r['resolved']}", f"status {r['status']} (re-optimised plans verified independently)",
+                       "procurement and routing over Jul-Sep 2017, inventory at 2018-01-29; supply side SYNTHETIC",
+                       "scenario_plan_unchanged = the current plan with the shock; reoptimised = solver re-run"])
 
 
 def search_documents(engine: Engine, a: DocArgs, ctx: dict) -> ToolResult:
@@ -423,6 +502,12 @@ REGISTRY: dict[str, Tool] = {t.name: t for t in [
          pending_proposals, {"units": (0, 1e9), "est_cost": (0, 1e12)}, allow_empty=True),
     Tool("scenario_results", "Stored what-if scenarios from the optimiser (budget cut, losing a supplier or "
          "carrier, demand +20%, fastest routes...).", ScenarioArgs, scenario_results),
+    Tool("active_alerts", "Open risk alerts (late shipments, supplier deterioration, demand spikes, stockout risk, "
+         "warehouse capacity, lane disruption, sole-source suppliers), highest priority first.", AlertArgs, active_alerts,
+         {"priority": (0, 50), "occurrences": (1, 1e6)}, allow_empty=True),
+    Tool("simulate_scenario", "Run a what-if: a supplier unavailable, demand or transport cost change by pct, a "
+         "carrier or route unavailable, or lead time change by days. Returns cost, delivery time, service, inventory, "
+         "dependency and risk: baseline vs plan unchanged vs re-optimised.", SimulateArgs, simulate_scenario),
     Tool("search_documents", "Answer a question about supplier contracts, carrier agreements or policies from "
          "the document library, with citations.", DocArgs, search_documents),
     Tool("request_review", "Ask a person to review something (e.g. pending purchase proposals or a risky "

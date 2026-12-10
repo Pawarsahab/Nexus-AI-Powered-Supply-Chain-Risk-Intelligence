@@ -14,14 +14,14 @@ Updated at the end of every phase. Progress is counted by phases whose deliverab
 | 8 | Graph analytics and logistics network | Done (approved) | `backend/app/graph/` (NetworkX graph, paths, centrality, single points of failure, disruption impact, concentration), `python scripts/analyse_network.py`, `analytics.network_node_metrics` (migration 0004), `reports/phase8/network_report.md`, `network.html` (filterable view), `network.json`, network KPIs, ADR 0006 |
 | 9 | Supply chain optimization | Done (approved) | `backend/app/optimization/` (OR-Tools purchase-order MILP, transfer MILP, capacity-aware routing LP, infeasibility diagnosis, independent constraint checker, approval workflow), `python scripts/optimize_supply_chain.py`, `analytics.optimization_runs` and `analytics.optimization_recommendations` (migration 0005), scenarios in `app.scenario_simulations`, `reports/phase9/optimization_report.md`, optimisation KPIs, ADR 0007 |
 | 10 | Enterprise knowledge and RAG | Done (approved) | `backend/app/rag/` (synthetic document library generated from the data and configs, section chunking, BM25 over Postgres-stemmed lexemes + local LSA vectors in pgvector, role-filtered retrieval, Groq answers with citation and number checks, extractive fallback, injection filter), `python scripts/build_knowledge_base.py`, `scripts/ask.py`, `scripts/evaluate_rag.py`, `rag.documents` / `rag.chunks` / `rag.queries` (migration 0006), `documents/`, `reports/phase10/rag_report.md`, ADR 0008 |
-| 11 | LangGraph multi-agent system | **Done, awaiting review** | `backend/app/agents/` (13 typed read-only tools, LangGraph orchestrator + 6 specialist agents + validation, decision and writer agents, number-and-citation check, bounded retries, approval requests, traces, executive report), `python scripts/agent.py`, `scripts/executive_report.py` (markdown + PDF), `scripts/evaluate_agents.py`, `app.agent_traces` and `app.approval_requests` (migration 0007), `reports/phase11/agent_report.md`, ADR 0009, limitation L15 |
-| 12 | Alerting and scenario simulation | Not started | |
+| 11 | LangGraph multi-agent system | Done (approved) | `backend/app/agents/` (13 typed read-only tools, LangGraph orchestrator + 6 specialist agents + validation, decision and writer agents, number-and-citation check, bounded retries, approval requests, traces, executive report), `python scripts/agent.py`, `scripts/executive_report.py` (markdown + PDF), `scripts/evaluate_agents.py`, `app.agent_traces` and `app.approval_requests` (migration 0007), `reports/phase11/agent_report.md`, ADR 0009, limitation L15 |
+| 12 | Alerting and scenario simulation | **Done, awaiting review** | `backend/app/alerts/` (7 rules, fingerprint deduplication, escalation and auto-resolve, priority, admin thresholds, acknowledge/resolve/escalate with audit), `backend/app/simulation/` (validated what-if specs, baseline vs plan unchanged vs re-optimised on the Phase 9 solvers, inventory impact), `backend/app/approvals.py` (role-based decisions, no self-approval), agent tools `active_alerts` and `simulate_scenario`, `scripts/run_alerts.py`, `scripts/run_scenarios.py`, `scripts/phase12_report.py`, migration 0008, `reports/phase12/phase12_report.md`, ADR 0010, limitation L16 |
 | 13 | FastAPI backend integration | Not started | |
 | 14 | Next.js frontend | Not started | |
 | 15 | Testing, evaluation and monitoring | Not started | |
 | 16 | Deployment and documentation | Not started | |
 
-Progress: 11 of 16 phases (69%).
+Progress: 12 of 16 phases (75%).
 
 ## Open decisions
 

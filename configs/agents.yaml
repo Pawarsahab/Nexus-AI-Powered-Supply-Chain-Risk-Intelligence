@@ -11,10 +11,10 @@ limits:
 # Which specialist agent owns which tool (tool routing).
 agents:
   analytics_agent: [kpi_summary, kpi_trend]
-  risk_agent: [supplier_risk, supplier_performance, shipment_delay_risk]
+  risk_agent: [supplier_risk, supplier_performance, shipment_delay_risk, active_alerts]
   forecast_agent: [demand_forecast, inventory_risk]
   network_agent: [network_critical_nodes]
-  optimization_agent: [optimization_summary, pending_proposals, scenario_results]
+  optimization_agent: [optimization_summary, pending_proposals, scenario_results, simulate_scenario]
   knowledge_agent: [search_documents]
 
 # FR-G-1 task types and the plan used when the LLM is unavailable or its plan is unusable.

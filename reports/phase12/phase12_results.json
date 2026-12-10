@@ -1,0 +1,3728 @@
+{
+ "as_of": "2018-01-29",
+ "alerts": [
+  {
+   "alert_id": 110,
+   "alert_type": "supplier_concentration",
+   "severity": "critical",
+   "priority": 46.0,
+   "status": "open",
+   "title": "S-128 is the only source of 2 products worth 999,373 in yearly sales",
+   "entity_type": "supplier",
+   "entity_id": "S-128",
+   "recommended_action": "Qualify a second supplier for S-128's sole-sourced products, starting with Diamondback Women's Serene Classic Comfort Bi.",
+   "evidence": {
+    "thresholds": {
+     "window_days": 365,
+     "min_exposure_value": 10000,
+     "high_exposure_value": 100000,
+     "critical_exposure_value": 500000
+    },
+    "data_origin": "real demand value; synthetic supplier catalogue (Phase 3)",
+    "exposure_value": 999373.0,
+    "sole_source_value": 999373.0,
+    "share_of_all_sales": 0.0937,
+    "sole_source_products": [
+     {
+      "name": "Diamondback Women's Serene Classic Comfort Bi",
+      "units_12m": 3312.0,
+      "value_12m": 993533.76,
+      "product_id": 957
+     },
+     {
+      "name": "Toys",
+      "units_12m": 506.0,
+      "value_12m": 5839.24,
+      "product_id": 1361
+     }
+    ],
+    "supplier_risk_category": "critical"
+   },
+   "as_of_date": "2018-01-29",
+   "occurrences": 4,
+   "missed_runs": 0,
+   "created_at": "2026-12-10 09:57:36.995987+00:00",
+   "updated_at": "2026-12-10 09:57:39.001449+00:00",
+   "acknowledged_by": null,
+   "resolved_by": null,
+   "resolution_note": null
+  },
+  {
+   "alert_id": 134,
+   "alert_type": "demand_spike",
+   "severity": "critical",
+   "priority": 44.04,
+   "status": "open",
+   "title": "Demand for Fighting video games jumped to 294 units in the week of 2018-01-15 (16.2x normal)",
+   "entity_type": "product",
+   "entity_id": "1362",
+   "recommended_action": "Check stock cover for Fighting video games at the warehouses that serve it and confirm the spike with sales before reordering.",
+   "evidence": {
+    "week": "2018-01-15",
+    "ratio": 16.18,
+    "units": 294.0,
+    "z_score": 5.79,
+    "thresholds": {
+     "min_z": 3.0,
+     "min_ratio": 1.5,
+     "min_units": 20,
+     "high_ratio": 2.0,
+     "baseline_weeks": 12,
+     "critical_ratio": 3.0
+    },
+    "data_origin": "real customer demand (DataCo), post-break weeks only (L4)",
+    "baseline_std": 47.68,
+    "excess_value": 10964.38,
+    "product_name": "Fighting video games",
+    "baseline_mean": 18.17,
+    "baseline_weeks": 12,
+    "exposure_value": 10964.38
+   },
+   "as_of_date": "2018-01-22",
+   "occurrences": 1,
+   "missed_runs": 1,
+   "created_at": "2026-12-10 09:57:38.305006+00:00",
+   "updated_at": "2026-12-10 09:57:38.305006+00:00",
+   "acknowledged_by": null,
+   "resolved_by": null,
+   "resolution_note": null
+  },
+  {
+   "alert_id": 136,
+   "alert_type": "stockout_risk",
+   "severity": "critical",
+   "priority": 43.57,
+   "status": "open",
+   "title": "Fighting video games at WH-BOM has a 64% chance of running out before new stock arrives",
+   "entity_type": "product_warehouse",
+   "entity_id": "1362@WH-BOM",
+   "recommended_action": "Reorder Fighting video games for WH-BOM now (inventory position 0 vs reorder point 520).",
+   "evidence": {
+    "on_hand": 0,
+    "on_order": 0,
+    "warehouse": "WH-BOM",
+    "thresholds": {
+     "high_probability": 0.35,
+     "medium_probability": 0.2,
+     "critical_probability": 0.5
+    },
+    "data_origin": "derived: real demand forecast, synthetic inventory and lead times (Phase 7)",
+    "policy_as_of": "2018-01-29",
+    "product_name": "Fighting video games",
+    "reorder_point": 519.5,
+    "days_of_supply": 0.0,
+    "exposure_value": 3695.4,
+    "protection_weeks": 6,
+    "transfer_options": [],
+    "expected_units_short": 146.2,
+    "stockout_probability": 0.6359,
+    "expected_demand_over_protection": 146.2
+   },
+   "as_of_date": "2018-01-29",
+   "occurrences": 1,
+   "missed_runs": 0,
+   "created_at": "2026-12-10 09:57:39.001449+00:00",
+   "updated_at": "2026-12-10 09:57:39.001449+00:00",
+   "acknowledged_by": null,
+   "resolved_by": null,
+   "resolution_note": null
+  },
+  {
+   "alert_id": 111,
+   "alert_type": "supplier_concentration",
+   "severity": "high",
+   "priority": 35.47,
+   "status": "open",
+   "title": "S-115 is the only source of 1 product worth 296,926 in yearly sales",
+   "entity_type": "supplier",
+   "entity_id": "S-115",
+   "recommended_action": "Qualify a second supplier for S-115's sole-sourced products, starting with Under Armour Girls' Toddler Spine Surge Runni.",
+   "evidence": {
+    "thresholds": {
+     "window_days": 365,
+     "min_exposure_value": 10000,
+     "high_exposure_value": 100000,
+     "critical_exposure_value": 500000
+    },
+    "data_origin": "real demand value; synthetic supplier catalogue (Phase 3)",
+    "exposure_value": 296925.75,
+    "sole_source_value": 296925.75,
+    "share_of_all_sales": 0.0278,
+    "sole_source_products": [
+     {
+      "name": "Under Armour Girls' Toddler Spine Surge Runni",
+      "units_12m": 7425.0,
+      "value_12m": 296925.75,
+      "product_id": 627
+     }
+    ],
+    "supplier_risk_category": "critical"
+   },
+   "as_of_date": "2018-01-29",
+   "occurrences": 4,
+   "missed_runs": 0,
+   "created_at": "2026-12-10 09:57:36.995987+00:00",
+   "updated_at": "2026-12-10 09:57:39.001449+00:00",
+   "acknowledged_by": null,
+   "resolved_by": null,
+   "resolution_note": null
+  },
+  {
+   "alert_id": 114,
+   "alert_type": "supplier_deterioration",
+   "severity": "high",
+   "priority": 35.16,
+   "status": "open",
+   "title": "Supplier S-102 is deteriorating (risk score up 20.8 points in 3 months)",
+   "entity_type": "supplier",
+   "entity_id": "S-102",
+   "recommended_action": "Review S-102's open orders and qualify or shift volume to an alternative supplier.",
+   "evidence": {
+    "scored_at": "2018-01-01",
+    "risk_score": 45.31,
+    "thresholds": {
+     "lookback_months": 3,
+     "min_risk_increase": 10.0
+    },
+    "trend_flag": false,
+    "data_origin": "synthetic suppliers and purchase orders; score is heuristic (Phase 6)",
+    "on_time_rate": 0.8435,
+    "compared_with": "2017-10-01",
+    "risk_category": "high",
+    "risk_increase": 20.84,
+    "severity_rule": "the Phase 6 risk category (low and medium give medium)",
+    "trend_p_value": null,
+    "exposure_value": 144655.42,
+    "risk_score_before": 24.47,
+    "recent_on_time_rate": null,
+    "spend_last_12_months": 144655.42
+   },
+   "as_of_date": "2018-01-29",
+   "occurrences": 4,
+   "missed_runs": 0,
+   "created_at": "2026-12-10 09:57:36.995987+00:00",
+   "updated_at": "2026-12-10 09:57:39.001449+00:00",
+   "acknowledged_by": null,
+   "resolved_by": null,
+   "resolution_note": null
+  },
+  {
+   "alert_id": 112,
+   "alert_type": "supplier_concentration",
+   "severity": "high",
+   "priority": 35.01,
+   "status": "open",
+   "title": "S-135 is the only source of 1 product worth 103,428 in yearly sales",
+   "entity_type": "supplier",
+   "entity_id": "S-135",
+   "recommended_action": "Qualify a second supplier for S-135's sole-sourced products, starting with Industrial consumer electronics.",
+   "evidence": {
+    "thresholds": {
+     "window_days": 365,
+     "min_exposure_value": 10000,
+     "high_exposure_value": 100000,
+     "critical_exposure_value": 500000
+    },
+    "data_origin": "real demand value; synthetic supplier catalogue (Phase 3)",
+    "exposure_value": 103427.92,
+    "sole_source_value": 103427.92,
+    "share_of_all_sales": 0.0097,
+    "sole_source_products": [
+     {
+      "name": "Industrial consumer electronics",
+      "units_12m": 409.0,
+      "value_12m": 103427.92,
+      "product_id": 1352
+     }
+    ],
+    "supplier_risk_category": "critical"
+   },
+   "as_of_date": "2018-01-29",
+   "occurrences": 4,
+   "missed_runs": 0,
+   "created_at": "2026-12-10 09:57:36.995987+00:00",
+   "updated_at": "2026-12-10 09:57:39.001449+00:00",
+   "acknowledged_by": null,
+   "resolved_by": null,
+   "resolution_note": null
+  },
+  {
+   "alert_id": 113,
+   "alert_type": "supplier_concentration",
+   "severity": "high",
+   "priority": 35.01,
+   "status": "open",
+   "title": "S-137 is the only source of 1 product worth 101,392 in yearly sales",
+   "entity_type": "supplier",
+   "entity_id": "S-137",
+   "recommended_action": "Qualify a second supplier for S-137's sole-sourced products, starting with First aid kit.",
+   "evidence": {
+    "thresholds": {
+     "window_days": 365,
+     "min_exposure_value": 10000,
+     "high_exposure_value": 100000,
+     "critical_exposure_value": 500000
+    },
+    "data_origin": "real demand value; synthetic supplier catalogue (Phase 3)",
+    "exposure_value": 101391.84,
+    "sole_source_value": 101391.84,
+    "share_of_all_sales": 0.0095,
+    "sole_source_products": [
+     {
+      "name": "First aid kit",
+      "units_12m": 346.0,
+      "value_12m": 101391.84,
+      "product_id": 1356
+     }
+    ],
+    "supplier_risk_category": "critical"
+   },
+   "as_of_date": "2018-01-29",
+   "occurrences": 4,
+   "missed_runs": 0,
+   "created_at": "2026-12-10 09:57:36.995987+00:00",
+   "updated_at": "2026-12-10 09:57:39.001449+00:00",
+   "acknowledged_by": null,
+   "resolved_by": null,
+   "resolution_note": null
+  },
+  {
+   "alert_id": 137,
+   "alert_type": "stockout_risk",
+   "severity": "high",
+   "priority": 33.34,
+   "status": "open",
+   "title": "DVDs at WH-SYD has a 41% chance of running out before new stock arrives",
+   "entity_type": "product_warehouse",
+   "entity_id": "1354@WH-SYD",
+   "recommended_action": "Reorder DVDs for WH-SYD now (inventory position 18 vs reorder point 104). A transfer of 87 units from DC-SIN (21 days) is faster than the supplier.",
+   "evidence": {
+    "on_hand": 18,
+    "on_order": 0,
+    "warehouse": "WH-SYD",
+    "thresholds": {
+     "high_probability": 0.35,
+     "medium_probability": 0.2,
+     "critical_probability": 0.5
+    },
+    "data_origin": "derived: real demand forecast, synthetic inventory and lead times (Phase 7)",
+    "policy_as_of": "2018-01-29",
+    "product_name": "DVDs",
+    "reorder_point": 104.5,
+    "days_of_supply": 31.8,
+    "exposure_value": 2162.15,
+    "protection_weeks": 8,
+    "transfer_options": [
+     {
+      "from": "DC-SIN",
+      "units": 87,
+      "transit_days": 21
+     }
+    ],
+    "expected_units_short": 13.7,
+    "stockout_probability": 0.4148,
+    "expected_demand_over_protection": 31.7
+   },
+   "as_of_date": "2018-01-29",
+   "occurrences": 1,
+   "missed_runs": 0,
+   "created_at": "2026-12-10 09:57:39.001449+00:00",
+   "updated_at": "2026-12-10 09:57:39.001449+00:00",
+   "acknowledged_by": null,
+   "resolved_by": null,
+   "resolution_note": null
+  },
+  {
+   "alert_id": 129,
+   "alert_type": "warehouse_capacity",
+   "severity": "medium",
+   "priority": 26.22,
+   "status": "open",
+   "title": "WH-SHA will be 81% full once open orders arrive",
+   "entity_type": "warehouse",
+   "entity_id": "WH-SHA",
+   "recommended_action": "Delay or redirect inbound orders for WH-SHA, or move slow stock to a warehouse with room.",
+   "evidence": {
+    "on_hand": 8374,
+    "on_order": 2078,
+    "thresholds": {
+     "high_utilisation": 0.9,
+     "medium_utilisation": 0.8,
+     "critical_utilisation": 0.97
+    },
+    "data_origin": "synthetic inventory and capacities (Phase 3)",
+    "stock_value": 1678398.56,
+    "utilisation": 0.8136,
+    "snapshot_date": "2018-01-28",
+    "capacity_units": 12847,
+    "exposure_value": 1678398.56
+   },
+   "as_of_date": "2018-01-29",
+   "occurrences": 2,
+   "missed_runs": 0,
+   "created_at": "2026-12-10 09:57:37.661282+00:00",
+   "updated_at": "2026-12-10 09:57:39.001449+00:00",
+   "acknowledged_by": null,
+   "resolved_by": null,
+   "resolution_note": null
+  },
+  {
+   "alert_id": 115,
+   "alert_type": "supplier_deterioration",
+   "severity": "medium",
+   "priority": 25.78,
+   "status": "open",
+   "title": "Supplier S-112 is deteriorating (risk score up 14.2 points in 3 months)",
+   "entity_type": "supplier",
+   "entity_id": "S-112",
+   "recommended_action": "Review S-112's open orders and qualify or shift volume to an alternative supplier.",
+   "evidence": {
+    "scored_at": "2018-01-01",
+    "risk_score": 40.67,
+    "thresholds": {
+     "lookback_months": 3,
+     "min_risk_increase": 10.0
+    },
+    "trend_flag": false,
+    "data_origin": "synthetic suppliers and purchase orders; score is heuristic (Phase 6)",
+    "on_time_rate": 0.7415,
+    "compared_with": "2017-10-01",
+    "risk_category": "medium",
+    "risk_increase": 14.25,
+    "severity_rule": "the Phase 6 risk category (low and medium give medium)",
+    "trend_p_value": null,
+    "exposure_value": 606831.12,
+    "risk_score_before": 26.42,
+    "recent_on_time_rate": null,
+    "spend_last_12_months": 606831.12
+   },
+   "as_of_date": "2018-01-29",
+   "occurrences": 4,
+   "missed_runs": 0,
+   "created_at": "2026-12-10 09:57:36.995987+00:00",
+   "updated_at": "2026-12-10 09:57:39.001449+00:00",
+   "acknowledged_by": null,
+   "resolved_by": null,
+   "resolution_note": null
+  },
+  {
+   "alert_id": 116,
+   "alert_type": "supplier_concentration",
+   "severity": "medium",
+   "priority": 24.89,
+   "status": "open",
+   "title": "S-132 is the only source of 2 products worth 78,420 in yearly sales",
+   "entity_type": "supplier",
+   "entity_id": "S-132",
+   "recommended_action": "Qualify a second supplier for S-132's sole-sourced products, starting with DVDs.",
+   "evidence": {
+    "thresholds": {
+     "window_days": 365,
+     "min_exposure_value": 10000,
+     "high_exposure_value": 100000,
+     "critical_exposure_value": 500000
+    },
+    "data_origin": "real demand value; synthetic supplier catalogue (Phase 3)",
+    "exposure_value": 78419.69,
+    "sole_source_value": 78419.69,
+    "share_of_all_sales": 0.0074,
+    "sole_source_products": [
+     {
+      "name": "DVDs",
+      "units_12m": 459.0,
+      "value_12m": 75450.42,
+      "product_id": 1354
+     },
+     {
+      "name": "CDs of rock",
+      "units_12m": 263.0,
+      "value_12m": 2969.27,
+      "product_id": 1348
+     }
+    ],
+    "supplier_risk_category": "high"
+   },
+   "as_of_date": "2018-01-29",
+   "occurrences": 4,
+   "missed_runs": 0,
+   "created_at": "2026-12-10 09:57:36.995987+00:00",
+   "updated_at": "2026-12-10 09:57:39.001449+00:00",
+   "acknowledged_by": null,
+   "resolved_by": null,
+   "resolution_note": null
+  },
+  {
+   "alert_id": 119,
+   "alert_type": "supplier_concentration",
+   "severity": "medium",
+   "priority": 24.6,
+   "status": "open",
+   "title": "S-136 is the only source of 1 product worth 39,837 in yearly sales",
+   "entity_type": "supplier",
+   "entity_id": "S-136",
+   "recommended_action": "Qualify a second supplier for S-136's sole-sourced products, starting with Adult dog supplies.",
+   "evidence": {
+    "thresholds": {
+     "window_days": 365,
+     "min_exposure_value": 10000,
+     "high_exposure_value": 100000,
+     "critical_exposure_value": 500000
+    },
+    "data_origin": "real demand value; synthetic supplier catalogue (Phase 3)",
+    "exposure_value": 39836.8,
+    "sole_source_value": 39836.8,
+    "share_of_all_sales": 0.0037,
+    "sole_source_products": [
+     {
+      "name": "Adult dog supplies",
+      "units_12m": 472.0,
+      "value_12m": 39836.8,
+      "product_id": 1359
+     }
+    ],
+    "supplier_risk_category": "critical"
+   },
+   "as_of_date": "2018-01-29",
+   "occurrences": 4,
+   "missed_runs": 0,
+   "created_at": "2026-12-10 09:57:36.995987+00:00",
+   "updated_at": "2026-12-10 09:57:39.001449+00:00",
+   "acknowledged_by": null,
+   "resolved_by": null,
+   "resolution_note": null
+  },
+  {
+   "alert_id": 117,
+   "alert_type": "supplier_concentration",
+   "severity": "medium",
+   "priority": 24.5,
+   "status": "open",
+   "title": "S-106 is the only source of 2 products worth 31,703 in yearly sales",
+   "entity_type": "supplier",
+   "entity_id": "S-106",
+   "recommended_action": "Qualify a second supplier for S-106's sole-sourced products, starting with Nike Women's Free 5.0 TR FIT PRT 4 Training S.",
+   "evidence": {
+    "thresholds": {
+     "window_days": 365,
+     "min_exposure_value": 10000,
+     "high_exposure_value": 100000,
+     "critical_exposure_value": 500000
+    },
+    "data_origin": "real demand value; synthetic supplier catalogue (Phase 3)",
+    "exposure_value": 31702.69,
+    "sole_source_value": 31702.69,
+    "share_of_all_sales": 0.003,
+    "sole_source_products": [
+     {
+      "name": "Nike Women's Free 5.0 TR FIT PRT 4 Training S",
+      "units_12m": 199.0,
+      "value_12m": 18903.01,
+      "product_id": 258
+     },
+     {
+      "name": "GoPro HERO3+ Black Edition Camera",
+      "units_12m": 32.0,
+      "value_12m": 12799.68,
+      "product_id": 203
+     }
+    ],
+    "supplier_risk_category": "low"
+   },
+   "as_of_date": "2018-01-29",
+   "occurrences": 4,
+   "missed_runs": 0,
+   "created_at": "2026-12-10 09:57:36.995987+00:00",
+   "updated_at": "2026-12-10 09:57:39.001449+00:00",
+   "acknowledged_by": null,
+   "resolved_by": null,
+   "resolution_note": null
+  },
+  {
+   "alert_id": 118,
+   "alert_type": "supplier_concentration",
+   "severity": "medium",
+   "priority": 24.5,
+   "status": "open",
+   "title": "S-123 is the only source of 3 products worth 31,749 in yearly sales",
+   "entity_type": "supplier",
+   "entity_id": "S-123",
+   "recommended_action": "Qualify a second supplier for S-123's sole-sourced products, starting with Garmin Approach S3 Golf GPS Watch.",
+   "evidence": {
+    "thresholds": {
+     "window_days": 365,
+     "min_exposure_value": 10000,
+     "high_exposure_value": 100000,
+     "critical_exposure_value": 500000
+    },
+    "data_origin": "real demand value; synthetic supplier catalogue (Phase 3)",
+    "exposure_value": 31748.53,
+    "sole_source_value": 31748.53,
+    "share_of_all_sales": 0.003,
+    "sole_source_products": [
+     {
+      "name": "Garmin Approach S3 Golf GPS Watch",
+      "units_12m": 74.0,
+      "value_12m": 18499.26,
+      "product_id": 607
+     },
+     {
+      "name": "TaylorMade Women's RBZ SL Rescue",
+      "units_12m": 65.0,
+      "value_12m": 8449.35,
+      "product_id": 715
+     },
+     {
+      "name": "Bushnell Pro X7 Jolt Slope Rangefinder",
+      "units_12m": 8.0,
+      "value_12m": 4799.92,
+      "product_id": 860
+     }
+    ],
+    "supplier_risk_category": "medium"
+   },
+   "as_of_date": "2018-01-29",
+   "occurrences": 4,
+   "missed_runs": 0,
+   "created_at": "2026-12-10 09:57:36.995987+00:00",
+   "updated_at": "2026-12-10 09:57:39.001449+00:00",
+   "acknowledged_by": null,
+   "resolved_by": null,
+   "resolution_note": null
+  },
+  {
+   "alert_id": 135,
+   "alert_type": "supplier_concentration",
+   "severity": "medium",
+   "priority": 24.5,
+   "status": "open",
+   "title": "S-133 is the only source of 1 product worth 31,919 in yearly sales",
+   "entity_type": "supplier",
+   "entity_id": "S-133",
+   "recommended_action": "Qualify a second supplier for S-133's sole-sourced products, starting with Fighting video games.",
+   "evidence": {
+    "thresholds": {
+     "window_days": 365,
+     "min_exposure_value": 10000,
+     "high_exposure_value": 100000,
+     "critical_exposure_value": 500000
+    },
+    "data_origin": "real demand value; synthetic supplier catalogue (Phase 3)",
+    "exposure_value": 31919.25,
+    "sole_source_value": 31919.25,
+    "share_of_all_sales": 0.003,
+    "sole_source_products": [
+     {
+      "name": "Fighting video games",
+      "units_12m": 803.0,
+      "value_12m": 31919.25,
+      "product_id": 1362
+     }
+    ],
+    "supplier_risk_category": "high"
+   },
+   "as_of_date": "2018-01-29",
+   "occurrences": 2,
+   "missed_runs": 0,
+   "created_at": "2026-12-10 09:57:38.305006+00:00",
+   "updated_at": "2026-12-10 09:57:39.001449+00:00",
+   "acknowledged_by": null,
+   "resolved_by": null,
+   "resolution_note": null
+  },
+  {
+   "alert_id": 120,
+   "alert_type": "supplier_concentration",
+   "severity": "medium",
+   "priority": 24.18,
+   "status": "open",
+   "title": "S-122 is the only source of 2 products worth 15,194 in yearly sales",
+   "entity_type": "supplier",
+   "entity_id": "S-122",
+   "recommended_action": "Qualify a second supplier for S-122's sole-sourced products, starting with Cleveland Golf Collegiate My Custom Wedge 588.",
+   "evidence": {
+    "thresholds": {
+     "window_days": 365,
+     "min_exposure_value": 10000,
+     "high_exposure_value": 100000,
+     "critical_exposure_value": 500000
+    },
+    "data_origin": "real demand value; synthetic supplier catalogue (Phase 3)",
+    "exposure_value": 15193.51,
+    "sole_source_value": 15193.51,
+    "share_of_all_sales": 0.0014,
+    "sole_source_products": [
+     {
+      "name": "Cleveland Golf Collegiate My Custom Wedge 588",
+      "units_12m": 62.0,
+      "value_12m": 13019.38,
+      "product_id": 671
+     },
+     {
+      "name": "Bag Boy Beverage Holder",
+      "units_12m": 87.0,
+      "value_12m": 2174.13,
+      "product_id": 778
+     }
+    ],
+    "supplier_risk_category": "medium"
+   },
+   "as_of_date": "2018-01-29",
+   "occurrences": 4,
+   "missed_runs": 0,
+   "created_at": "2026-12-10 09:57:36.995987+00:00",
+   "updated_at": "2026-12-10 09:57:39.001449+00:00",
+   "acknowledged_by": null,
+   "resolved_by": null,
+   "resolution_note": null
+  },
+  {
+   "alert_id": 121,
+   "alert_type": "supplier_concentration",
+   "severity": "medium",
+   "priority": 24.15,
+   "status": "open",
+   "title": "S-124 is the only source of 2 products worth 14,229 in yearly sales",
+   "entity_type": "supplier",
+   "entity_id": "S-124",
+   "recommended_action": "Qualify a second supplier for S-124's sole-sourced products, starting with Titleist Small Wheeled Travel Cover.",
+   "evidence": {
+    "thresholds": {
+     "window_days": 365,
+     "min_exposure_value": 10000,
+     "high_exposure_value": 100000,
+     "critical_exposure_value": 500000
+    },
+    "data_origin": "real demand value; synthetic supplier catalogue (Phase 3)",
+    "exposure_value": 14228.75,
+    "sole_source_value": 14228.75,
+    "share_of_all_sales": 0.0013,
+    "sole_source_products": [
+     {
+      "name": "Titleist Small Wheeled Travel Cover",
+      "units_12m": 51.0,
+      "value_12m": 12749.49,
+      "product_id": 773
+     },
+     {
+      "name": "Glove It Women's Mod Oval Golf Glove",
+      "units_12m": 74.0,
+      "value_12m": 1479.26,
+      "product_id": 810
+     }
+    ],
+    "supplier_risk_category": "medium"
+   },
+   "as_of_date": "2018-01-29",
+   "occurrences": 4,
+   "missed_runs": 0,
+   "created_at": "2026-12-10 09:57:36.995987+00:00",
+   "updated_at": "2026-12-10 09:57:39.001449+00:00",
+   "acknowledged_by": null,
+   "resolved_by": null,
+   "resolution_note": null
+  },
+  {
+   "alert_id": 122,
+   "alert_type": "supplier_concentration",
+   "severity": "medium",
+   "priority": 24.14,
+   "status": "open",
+   "title": "S-121 is the only source of 2 products worth 13,719 in yearly sales",
+   "entity_type": "supplier",
+   "entity_id": "S-121",
+   "recommended_action": "Qualify a second supplier for S-121's sole-sourced products, starting with Garmin Approach S4 Golf GPS Watch.",
+   "evidence": {
+    "thresholds": {
+     "window_days": 365,
+     "min_exposure_value": 10000,
+     "high_exposure_value": 100000,
+     "critical_exposure_value": 500000
+    },
+    "data_origin": "real demand value; synthetic supplier catalogue (Phase 3)",
+    "exposure_value": 13718.84,
+    "sole_source_value": 13718.84,
+    "share_of_all_sales": 0.0013,
+    "sole_source_products": [
+     {
+      "name": "Garmin Approach S4 Golf GPS Watch",
+      "units_12m": 31.0,
+      "value_12m": 9299.69,
+      "product_id": 845
+     },
+     {
+      "name": "Titleist Pro V1 High Numbers Personalized Gol",
+      "units_12m": 85.0,
+      "value_12m": 4419.15,
+      "product_id": 821
+     }
+    ],
+    "supplier_risk_category": "medium"
+   },
+   "as_of_date": "2018-01-29",
+   "occurrences": 4,
+   "missed_runs": 0,
+   "created_at": "2026-12-10 09:57:36.995987+00:00",
+   "updated_at": "2026-12-10 09:57:39.001449+00:00",
+   "acknowledged_by": null,
+   "resolved_by": null,
+   "resolution_note": null
+  },
+  {
+   "alert_id": 123,
+   "alert_type": "supplier_concentration",
+   "severity": "medium",
+   "priority": 24.08,
+   "status": "open",
+   "title": "S-131 is the only source of 1 product worth 12,152 in yearly sales",
+   "entity_type": "supplier",
+   "entity_id": "S-131",
+   "recommended_action": "Qualify a second supplier for S-131's sole-sourced products, starting with Sports Books.",
+   "evidence": {
+    "thresholds": {
+     "window_days": 365,
+     "min_exposure_value": 10000,
+     "high_exposure_value": 100000,
+     "critical_exposure_value": 500000
+    },
+    "data_origin": "real demand value; synthetic supplier catalogue (Phase 3)",
+    "exposure_value": 12152.28,
+    "sole_source_value": 12152.28,
+    "share_of_all_sales": 0.0011,
+    "sole_source_products": [
+     {
+      "name": "Sports Books",
+      "units_12m": 391.0,
+      "value_12m": 12152.28,
+      "product_id": 1346
+     }
+    ],
+    "supplier_risk_category": "high"
+   },
+   "as_of_date": "2018-01-29",
+   "occurrences": 4,
+   "missed_runs": 0,
+   "created_at": "2026-12-10 09:57:36.995987+00:00",
+   "updated_at": "2026-12-10 09:57:39.001449+00:00",
+   "acknowledged_by": null,
+   "resolved_by": null,
+   "resolution_note": null
+  },
+  {
+   "alert_id": 124,
+   "alert_type": "supplier_concentration",
+   "severity": "medium",
+   "priority": 24.07,
+   "status": "open",
+   "title": "S-111 is the only source of 1 product worth 11,698 in yearly sales",
+   "entity_type": "supplier",
+   "entity_id": "S-111",
+   "recommended_action": "Qualify a second supplier for S-111's sole-sourced products, starting with Baby sweater.",
+   "evidence": {
+    "thresholds": {
+     "window_days": 365,
+     "min_exposure_value": 10000,
+     "high_exposure_value": 100000,
+     "critical_exposure_value": 500000
+    },
+    "data_origin": "real demand value; synthetic supplier catalogue (Phase 3)",
+    "exposure_value": 11697.84,
+    "sole_source_value": 11697.84,
+    "share_of_all_sales": 0.0011,
+    "sole_source_products": [
+     {
+      "name": "Baby sweater",
+      "units_12m": 198.0,
+      "value_12m": 11697.84,
+      "product_id": 1347
+     }
+    ],
+    "supplier_risk_category": "medium"
+   },
+   "as_of_date": "2018-01-29",
+   "occurrences": 4,
+   "missed_runs": 0,
+   "created_at": "2026-12-10 09:57:36.995987+00:00",
+   "updated_at": "2026-12-10 09:57:39.001449+00:00",
+   "acknowledged_by": null,
+   "resolved_by": null,
+   "resolution_note": null
+  },
+  {
+   "alert_id": 125,
+   "alert_type": "shipment_delay",
+   "severity": "medium",
+   "priority": 23.45,
+   "status": "open",
+   "title": "15 in-flight First Class shipments from DC-SIN are likely to be late",
+   "entity_type": "warehouse_mode",
+   "entity_id": "DC-SIN/First Class",
+   "recommended_action": "Review the 15 shipments: re-quote the promised dates with the customers or book a faster service. Model note: First Class promise is 1 day but this service has always taken 2: re-quote the promise to the customer or book an express upgrade.",
+   "evidence": {
+    "model": "shipment_delay (production, Phase 5)",
+    "thresholds": {
+     "min_shipments": 5,
+     "high_shipments": 20,
+     "min_probability": 0.8,
+     "critical_shipments": 50
+    },
+    "data_origin": "derived: real orders, model scores; warehouse link synthetic",
+    "exposure_value": 2836.96,
+    "max_probability": 0.9991,
+    "mean_probability": 0.999,
+    "top_shipment_ids": [
+     76895,
+     76987,
+     76896,
+     76931,
+     76932,
+     76898,
+     76900,
+     76902,
+     76988,
+     76901
+    ],
+    "shipments_at_risk": 15,
+    "common_intervention": "First Class promise is 1 day but this service has always taken 2: re-quote the promise to the customer or book an express upgrade.",
+    "order_value_at_risk": 2836.96,
+    "earliest_promised_date": "2018-01-28"
+   },
+   "as_of_date": "2018-01-29",
+   "occurrences": 4,
+   "missed_runs": 0,
+   "created_at": "2026-12-10 09:57:36.995987+00:00",
+   "updated_at": "2026-12-10 09:57:39.001449+00:00",
+   "acknowledged_by": null,
+   "resolved_by": null,
+   "resolution_note": null
+  },
+  {
+   "alert_id": 132,
+   "alert_type": "shipment_delay",
+   "severity": "medium",
+   "priority": 23.42,
+   "status": "open",
+   "title": "13 in-flight Second Class shipments from WH-SYD are likely to be late",
+   "entity_type": "warehouse_mode",
+   "entity_id": "WH-SYD/Second Class",
+   "recommended_action": "Review the 13 shipments: re-quote the promised dates with the customers or book a faster service. Model note: Second Class is late most of the time: offer an upgrade or extend the promised date by a day.",
+   "evidence": {
+    "model": "shipment_delay (production, Phase 5)",
+    "thresholds": {
+     "min_shipments": 5,
+     "high_shipments": 20,
+     "min_probability": 0.8,
+     "critical_shipments": 50
+    },
+    "data_origin": "derived: real orders, model scores; warehouse link synthetic",
+    "exposure_value": 2607.12,
+    "max_probability": 0.8117,
+    "mean_probability": 0.8067,
+    "top_shipment_ids": [
+     76915,
+     76916,
+     76917,
+     76921,
+     76961,
+     76924,
+     76962,
+     76926,
+     76963,
+     76923
+    ],
+    "shipments_at_risk": 13,
+    "common_intervention": "Second Class is late most of the time: offer an upgrade or extend the promised date by a day.",
+    "order_value_at_risk": 2607.12,
+    "earliest_promised_date": "2018-01-29"
+   },
+   "as_of_date": "2018-01-29",
+   "occurrences": 2,
+   "missed_runs": 0,
+   "created_at": "2026-12-10 09:57:37.661282+00:00",
+   "updated_at": "2026-12-10 09:57:39.001449+00:00",
+   "acknowledged_by": null,
+   "resolved_by": null,
+   "resolution_note": null
+  },
+  {
+   "alert_id": 138,
+   "alert_type": "stockout_risk",
+   "severity": "medium",
+   "priority": 23.42,
+   "status": "open",
+   "title": "First aid kit at WH-BOM has a 29% chance of running out before new stock arrives",
+   "entity_type": "product_warehouse",
+   "entity_id": "1356@WH-BOM",
+   "recommended_action": "Reorder First aid kit for WH-BOM now (inventory position 32 vs reorder point 97). A transfer of 65 units from DC-SIN (17 days) is faster than the supplier.",
+   "evidence": {
+    "on_hand": 32,
+    "on_order": 0,
+    "warehouse": "WH-BOM",
+    "thresholds": {
+     "high_probability": 0.35,
+     "medium_probability": 0.2,
+     "critical_probability": 0.5
+    },
+    "data_origin": "derived: real demand forecast, synthetic inventory and lead times (Phase 7)",
+    "policy_as_of": "2018-01-29",
+    "product_name": "First aid kit",
+    "reorder_point": 96.7,
+    "days_of_supply": 71.7,
+    "exposure_value": 2616.39,
+    "protection_weeks": 10,
+    "transfer_options": [
+     {
+      "from": "DC-SIN",
+      "units": 65,
+      "transit_days": 17
+     }
+    ],
+    "expected_units_short": 0.0,
+    "stockout_probability": 0.2857,
+    "expected_demand_over_protection": 31.2
+   },
+   "as_of_date": "2018-01-29",
+   "occurrences": 1,
+   "missed_runs": 0,
+   "created_at": "2026-12-10 09:57:39.001449+00:00",
+   "updated_at": "2026-12-10 09:57:39.001449+00:00",
+   "acknowledged_by": null,
+   "resolved_by": null,
+   "resolution_note": null
+  },
+  {
+   "alert_id": 131,
+   "alert_type": "shipment_delay",
+   "severity": "medium",
+   "priority": 23.34,
+   "status": "open",
+   "title": "11 in-flight Second Class shipments from DC-SIN are likely to be late",
+   "entity_type": "warehouse_mode",
+   "entity_id": "DC-SIN/Second Class",
+   "recommended_action": "Review the 11 shipments: re-quote the promised dates with the customers or book a faster service. Model note: Second Class is late most of the time: offer an upgrade or extend the promised date by a day.",
+   "evidence": {
+    "model": "shipment_delay (production, Phase 5)",
+    "thresholds": {
+     "min_shipments": 5,
+     "high_shipments": 20,
+     "min_probability": 0.8,
+     "critical_shipments": 50
+    },
+    "data_origin": "derived: real orders, model scores; warehouse link synthetic",
+    "exposure_value": 2162.52,
+    "max_probability": 0.8147,
+    "mean_probability": 0.8082,
+    "top_shipment_ids": [
+     76930,
+     76986,
+     76967,
+     76863,
+     76904,
+     76928,
+     76982,
+     76929,
+     76834,
+     76925
+    ],
+    "shipments_at_risk": 11,
+    "common_intervention": "Second Class is late most of the time: offer an upgrade or extend the promised date by a day.",
+    "order_value_at_risk": 2162.52,
+    "earliest_promised_date": "2018-01-28"
+   },
+   "as_of_date": "2018-01-29",
+   "occurrences": 2,
+   "missed_runs": 0,
+   "created_at": "2026-12-10 09:57:37.661282+00:00",
+   "updated_at": "2026-12-10 09:57:39.001449+00:00",
+   "acknowledged_by": null,
+   "resolved_by": null,
+   "resolution_note": null
+  },
+  {
+   "alert_id": 139,
+   "alert_type": "shipment_delay",
+   "severity": "medium",
+   "priority": 23.13,
+   "status": "open",
+   "title": "7 in-flight Second Class shipments from WH-BOM are likely to be late",
+   "entity_type": "warehouse_mode",
+   "entity_id": "WH-BOM/Second Class",
+   "recommended_action": "Review the 7 shipments: re-quote the promised dates with the customers or book a faster service. Model note: Second Class is late most of the time: offer an upgrade or extend the promised date by a day.",
+   "evidence": {
+    "model": "shipment_delay (production, Phase 5)",
+    "thresholds": {
+     "min_shipments": 5,
+     "high_shipments": 20,
+     "min_probability": 0.8,
+     "critical_shipments": 50
+    },
+    "data_origin": "derived: real orders, model scores; warehouse link synthetic",
+    "exposure_value": 1337.0,
+    "max_probability": 0.8063,
+    "mean_probability": 0.8033,
+    "top_shipment_ids": [
+     76990,
+     76989,
+     76843,
+     76914,
+     76995,
+     76996,
+     76832
+    ],
+    "shipments_at_risk": 7,
+    "common_intervention": "Second Class is late most of the time: offer an upgrade or extend the promised date by a day.",
+    "order_value_at_risk": 1337.0,
+    "earliest_promised_date": "2018-01-28"
+   },
+   "as_of_date": "2018-01-29",
+   "occurrences": 1,
+   "missed_runs": 0,
+   "created_at": "2026-12-10 09:57:39.001449+00:00",
+   "updated_at": "2026-12-10 09:57:39.001449+00:00",
+   "acknowledged_by": null,
+   "resolved_by": null,
+   "resolution_note": null
+  },
+  {
+   "alert_id": 140,
+   "alert_type": "stockout_risk",
+   "severity": "medium",
+   "priority": 22.97,
+   "status": "open",
+   "title": "Adult dog supplies at WH-BOM has a 31% chance of running out before new stock arrives",
+   "entity_type": "product_warehouse",
+   "entity_id": "1359@WH-BOM",
+   "recommended_action": "Reorder Adult dog supplies for WH-BOM now (inventory position 37 vs reorder point 125). A transfer of 89 units from DC-SIN (17 days) is faster than the supplier.",
+   "evidence": {
+    "on_hand": 37,
+    "on_order": 0,
+    "warehouse": "WH-BOM",
+    "thresholds": {
+     "high_probability": 0.35,
+     "medium_probability": 0.2,
+     "critical_probability": 0.5
+    },
+    "data_origin": "derived: real demand forecast, synthetic inventory and lead times (Phase 7)",
+    "policy_as_of": "2018-01-29",
+    "product_name": "Adult dog supplies",
+    "reorder_point": 125.3,
+    "days_of_supply": 44.1,
+    "exposure_value": 932.28,
+    "protection_weeks": 6,
+    "transfer_options": [
+     {
+      "from": "DC-SIN",
+      "units": 89,
+      "transit_days": 17
+     }
+    ],
+    "expected_units_short": 0.0,
+    "stockout_probability": 0.3134,
+    "expected_demand_over_protection": 35.2
+   },
+   "as_of_date": "2018-01-29",
+   "occurrences": 1,
+   "missed_runs": 0,
+   "created_at": "2026-12-10 09:57:39.001449+00:00",
+   "updated_at": "2026-12-10 09:57:39.001449+00:00",
+   "acknowledged_by": null,
+   "resolved_by": null,
+   "resolution_note": null
+  },
+  {
+   "alert_id": 127,
+   "alert_type": "shipment_delay",
+   "severity": "medium",
+   "priority": 22.6,
+   "status": "open",
+   "title": "11 in-flight First Class shipments from WH-BOM are likely to be late",
+   "entity_type": "warehouse_mode",
+   "entity_id": "WH-BOM/First Class",
+   "recommended_action": "Review the 11 shipments: re-quote the promised dates with the customers or book a faster service. Model note: First Class promise is 1 day but this service has always taken 2: re-quote the promise to the customer or book an express upgrade.",
+   "evidence": {
+    "model": "shipment_delay (production, Phase 5)",
+    "thresholds": {
+     "min_shipments": 5,
+     "high_shipments": 20,
+     "min_probability": 0.8,
+     "critical_shipments": 50
+    },
+    "data_origin": "derived: real orders, model scores; warehouse link synthetic",
+    "exposure_value": 392.73,
+    "max_probability": 0.9989,
+    "mean_probability": 0.9989,
+    "top_shipment_ids": [
+     76493,
+     76497,
+     76404,
+     76494,
+     76403,
+     76453,
+     76509,
+     76492,
+     76510,
+     76508
+    ],
+    "shipments_at_risk": 11,
+    "common_intervention": "First Class promise is 1 day but this service has always taken 2: re-quote the promise to the customer or book an express upgrade.",
+    "order_value_at_risk": 392.73,
+    "earliest_promised_date": "2018-01-21"
+   },
+   "as_of_date": "2018-01-22",
+   "occurrences": 3,
+   "missed_runs": 1,
+   "created_at": "2026-12-10 09:57:36.995987+00:00",
+   "updated_at": "2026-12-10 09:57:38.305006+00:00",
+   "acknowledged_by": null,
+   "resolved_by": null,
+   "resolution_note": null
+  },
+  {
+   "alert_id": 141,
+   "alert_type": "stockout_risk",
+   "severity": "medium",
+   "priority": 22.08,
+   "status": "open",
+   "title": "Toys at WH-BOM has a 23% chance of running out before new stock arrives",
+   "entity_type": "product_warehouse",
+   "entity_id": "1361@WH-BOM",
+   "recommended_action": "Reorder Toys for WH-BOM now (inventory position 82 vs reorder point 172). A transfer of 28 units from DC-SIN (17 days) is faster than the supplier.",
+   "evidence": {
+    "on_hand": 82,
+    "on_order": 0,
+    "warehouse": "WH-BOM",
+    "thresholds": {
+     "high_probability": 0.35,
+     "medium_probability": 0.2,
+     "critical_probability": 0.5
+    },
+    "data_origin": "derived: real demand forecast, synthetic inventory and lead times (Phase 7)",
+    "policy_as_of": "2018-01-29",
+    "product_name": "Toys",
+    "reorder_point": 172.4,
+    "days_of_supply": 63.0,
+    "exposure_value": 118.62,
+    "protection_weeks": 5,
+    "transfer_options": [
+     {
+      "from": "DC-SIN",
+      "units": 28,
+      "transit_days": 17
+     }
+    ],
+    "expected_units_short": 0.0,
+    "stockout_probability": 0.2258,
+    "expected_demand_over_protection": 45.5
+   },
+   "as_of_date": "2018-01-29",
+   "occurrences": 1,
+   "missed_runs": 0,
+   "created_at": "2026-12-10 09:57:39.001449+00:00",
+   "updated_at": "2026-12-10 09:57:39.001449+00:00",
+   "acknowledged_by": null,
+   "resolved_by": null,
+   "resolution_note": null
+  }
+ ],
+ "runs": [
+  {
+   "as_of_date": "2018-01-08",
+   "rules": [
+    "shipment_delay",
+    "supplier_deterioration",
+    "demand_spike",
+    "stockout_risk",
+    "warehouse_capacity",
+    "route_disruption",
+    "supplier_concentration"
+   ],
+   "errors": {},
+   "created": 18,
+   "updated": 0,
+   "unchanged": 0,
+   "escalated": 0,
+   "deescalated": 0,
+   "auto_resolved": 0,
+   "missed": 0,
+   "updated_all": 0,
+   "fired": 18
+  },
+  {
+   "as_of_date": "2018-01-15",
+   "rules": [
+    "shipment_delay",
+    "supplier_deterioration",
+    "demand_spike",
+    "stockout_risk",
+    "warehouse_capacity",
+    "route_disruption",
+    "supplier_concentration"
+   ],
+   "errors": {},
+   "created": 6,
+   "updated": 18,
+   "unchanged": 0,
+   "escalated": 0,
+   "deescalated": 0,
+   "auto_resolved": 0,
+   "missed": 0,
+   "updated_all": 18,
+   "fired": 24
+  },
+  {
+   "as_of_date": "2018-01-22",
+   "rules": [
+    "shipment_delay",
+    "supplier_deterioration",
+    "demand_spike",
+    "stockout_risk",
+    "warehouse_capacity",
+    "route_disruption",
+    "supplier_concentration"
+   ],
+   "errors": {},
+   "created": 2,
+   "updated": 17,
+   "unchanged": 0,
+   "escalated": 0,
+   "deescalated": 0,
+   "auto_resolved": 0,
+   "missed": 7,
+   "updated_all": 17,
+   "fired": 19
+  },
+  {
+   "as_of_date": "2018-01-29",
+   "rules": [
+    "shipment_delay",
+    "supplier_deterioration",
+    "demand_spike",
+    "stockout_risk",
+    "warehouse_capacity",
+    "route_disruption",
+    "supplier_concentration"
+   ],
+   "errors": {},
+   "created": 6,
+   "updated": 20,
+   "unchanged": 0,
+   "escalated": 0,
+   "deescalated": 0,
+   "auto_resolved": 4,
+   "missed": 2,
+   "updated_all": 20,
+   "fired": 26
+  }
+ ],
+ "shipment_delay_outcomes": {
+  "rows": [
+   {
+    "as_of": "2018-01-08",
+    "in_flight": 220,
+    "in_flight_late_rate": 0.6682,
+    "alerted_shipments": 27,
+    "alerted_late_rate": 1.0,
+    "not_alerted_late_rate": 0.6218
+   },
+   {
+    "as_of": "2018-01-15",
+    "in_flight": 222,
+    "in_flight_late_rate": 0.6937,
+    "alerted_shipments": 65,
+    "alerted_late_rate": 0.9846,
+    "not_alerted_late_rate": 0.5732
+   },
+   {
+    "as_of": "2018-01-22",
+    "in_flight": 245,
+    "in_flight_late_rate": 0.7061,
+    "alerted_shipments": 18,
+    "alerted_late_rate": 1.0,
+    "not_alerted_late_rate": 0.6828
+   },
+   {
+    "as_of": "2018-01-29",
+    "in_flight": 238,
+    "in_flight_late_rate": 0.6975,
+    "alerted_shipments": 46,
+    "alerted_late_rate": 0.8696,
+    "not_alerted_late_rate": 0.6562
+   }
+  ],
+  "pooled_alerted_late_rate": 0.9551,
+  "pooled_in_flight_late_rate": 0.6919
+ },
+ "scenarios": [
+  {
+   "name": "Largest supplier unavailable",
+   "impact": [
+    {
+     "key": "cost_incl_lost_sales",
+     "kpi": "Procurement cost incl. lost sales",
+     "group": "cost",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 2540974.92,
+     "scenario": 2759515.65,
+     "reoptimised": 2683232.88,
+     "scenario_change": 218540.73,
+     "reoptimised_change": 142257.96
+    },
+    {
+     "key": "cost_incl_lost_sales",
+     "kpi": "Routing cost incl. lost sales",
+     "group": "cost",
+     "better": "lower",
+     "section": "routing",
+     "baseline": 1987607.48,
+     "scenario": 2165642.17,
+     "reoptimised": 2094571.22,
+     "scenario_change": 178034.69,
+     "reoptimised_change": 106963.74
+    },
+    {
+     "key": "avg_lead_days",
+     "kpi": "Average supply lead time (days)",
+     "group": "delivery_time",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 33.15,
+     "scenario": 30.6,
+     "reoptimised": 30.94,
+     "scenario_change": -2.55,
+     "reoptimised_change": -2.21
+    },
+    {
+     "key": "avg_days_per_delivered_unit",
+     "kpi": "Average days per delivered unit",
+     "group": "delivery_time",
+     "better": "lower",
+     "section": "routing",
+     "baseline": 36.78,
+     "scenario": 34.18,
+     "reoptimised": 34.53,
+     "scenario_change": -2.6,
+     "reoptimised_change": -2.25
+    },
+    {
+     "key": "fill_rate",
+     "kpi": "Requirement fill rate",
+     "group": "service_level",
+     "better": "higher",
+     "section": "procurement",
+     "baseline": 1.0,
+     "scenario": 0.7589,
+     "reoptimised": 0.8515,
+     "scenario_change": -0.2411,
+     "reoptimised_change": -0.1485
+    },
+    {
+     "key": "service_level",
+     "kpi": "Customer demand delivered",
+     "group": "service_level",
+     "better": "higher",
+     "section": "routing",
+     "baseline": 1.0,
+     "scenario": 0.7334,
+     "reoptimised": 0.851,
+     "scenario_change": -0.2666,
+     "reoptimised_change": -0.149
+    },
+    {
+     "key": "mean_stockout_probability",
+     "kpi": "Mean stockout probability (live stock)",
+     "group": "inventory",
+     "better": "lower",
+     "section": "inventory",
+     "baseline": 0.0907,
+     "scenario": 0.0907,
+     "reoptimised": null,
+     "scenario_change": 0.0,
+     "reoptimised_change": null
+    },
+    {
+     "key": "expected_units_short",
+     "kpi": "Expected units short (live stock)",
+     "group": "inventory",
+     "better": "lower",
+     "section": "inventory",
+     "baseline": 350.6,
+     "scenario": 350.6,
+     "reoptimised": null,
+     "scenario_change": 0.0,
+     "reoptimised_change": null
+    },
+    {
+     "key": "pairs_without_source",
+     "kpi": "Live product-warehouse pairs with no supply path",
+     "group": "inventory",
+     "better": "lower",
+     "section": "inventory",
+     "baseline": 0,
+     "scenario": 0,
+     "reoptimised": null,
+     "scenario_change": 0,
+     "reoptimised_change": null
+    },
+    {
+     "key": "top_supplier_share",
+     "kpi": "Largest supplier's share of units",
+     "group": "supplier_dependency",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 0.2411,
+     "scenario": 0.2695,
+     "reoptimised": 0.2402,
+     "scenario_change": 0.0284,
+     "reoptimised_change": -0.0009
+    },
+    {
+     "key": "single_source_products",
+     "kpi": "Products bought from one supplier",
+     "group": "supplier_dependency",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 44,
+     "scenario": 41,
+     "reoptimised": 43,
+     "scenario_change": -3,
+     "reoptimised_change": -1
+    },
+    {
+     "key": "risk_score_weighted",
+     "kpi": "Unit-weighted supplier risk score",
+     "group": "operational_risk",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 55.12,
+     "scenario": 50.57,
+     "reoptimised": 49.56,
+     "scenario_change": -4.55,
+     "reoptimised_change": -5.56
+    },
+    {
+     "key": "high_risk_share",
+     "kpi": "Share of units from high/critical-risk suppliers",
+     "group": "operational_risk",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 0.6261,
+     "scenario": 0.5073,
+     "reoptimised": 0.4522,
+     "scenario_change": -0.1188,
+     "reoptimised_change": -0.1739
+    }
+   ],
+   "shocks": [
+    {
+     "type": "supplier_unavailable",
+     "supplier": "top_volume"
+    }
+   ],
+   "status": "ok",
+   "routing": {
+    "baseline": {
+     "status": "OPTIMAL",
+     "verified": true,
+     "lanes_used": 69,
+     "total_cost": 1987607.48,
+     "unmet_units": 0.0,
+     "unmet_value": 0.0,
+     "demand_units": 31112.0,
+     "service_level": 1.0,
+     "transport_cost": 66457.94,
+     "delivered_units": 31112.0,
+     "procurement_cost": 1921149.54,
+     "cost_incl_lost_sales": 1987607.48,
+     "avg_days_per_delivered_unit": 36.78
+    },
+    "scenario": {
+     "lanes_used": 67,
+     "total_cost": 1775370.46,
+     "unmet_units": 8295.0,
+     "unmet_value": 390271.71,
+     "demand_units": 31112.0,
+     "service_level": 0.7334,
+     "transport_cost": 48638.29,
+     "delivered_units": 22817.0,
+     "procurement_cost": 1726732.17,
+     "cost_incl_lost_sales": 2165642.17,
+     "avg_days_per_delivered_unit": 34.18
+    },
+    "model_size": {
+     "variables": 5168,
+     "constraints": 1924
+    },
+    "reoptimised": {
+     "status": "OPTIMAL",
+     "verified": true,
+     "lanes_used": 69,
+     "total_cost": 1890859.91,
+     "unmet_units": 4635.8,
+     "unmet_value": 203711.31,
+     "demand_units": 31112.0,
+     "service_level": 0.851,
+     "transport_cost": 56452.84,
+     "delivered_units": 26476.2,
+     "procurement_cost": 1834407.07,
+     "cost_incl_lost_sales": 2094571.22,
+     "avg_days_per_delivered_unit": 34.53
+    }
+   },
+   "windows": {
+    "inventory_as_of": "2018-01-29",
+    "procurement_and_routing": [
+     "2017-07-01",
+     "2017-10-01"
+    ]
+   },
+   "resolved": [
+    {
+     "type": "supplier_unavailable",
+     "supplier": "S-115",
+     "supplier_id": 15
+    }
+   ],
+   "inventory": {
+    "method": "normal approximation of protection-period demand around the Phase 7 forecast; the same method for both columns",
+    "baseline": {
+     "pairs": 39,
+     "lost_sales_value": 23814.05,
+     "expected_units_short": 350.6,
+     "pairs_without_source": 0,
+     "pairs_stockout_ge_50pct": 2,
+     "mean_stockout_probability": 0.0907,
+     "pairs_below_reorder_point": 12,
+     "phase7_empirical_mean_stockout_probability": 0.0759
+    },
+    "scenario": {
+     "pairs": 39,
+     "lost_sales_value": 23814.05,
+     "expected_units_short": 350.6,
+     "pairs_without_source": 0,
+     "pairs_stockout_ge_50pct": 2,
+     "mean_stockout_probability": 0.0907,
+     "pairs_below_reorder_point": 12,
+     "pairs_with_longer_protection": 0
+    }
+   },
+   "runtime_s": 14.07,
+   "data_origin": "synthetic suppliers, prices, capacities, lanes, purchase orders and inventory (Phase 3); real customer demand (DataCo); cost rates marked ASSUMPTION in configs",
+   "procurement": {
+    "baseline": {
+     "status": "OPTIMAL",
+     "verified": true,
+     "fill_rate": 1.0,
+     "total_cost": 2540974.92,
+     "unmet_units": 0,
+     "holding_cost": 415.53,
+     "supplier_hhi": 0.1583,
+     "units_bought": 39630,
+     "avg_lead_days": 33.15,
+     "suppliers_used": 25,
+     "transport_cost": 24756.42,
+     "high_risk_share": 0.6261,
+     "lost_sales_value": 0.0,
+     "procurement_cost": 2497328.04,
+     "top_supplier_share": 0.2411,
+     "expected_delay_cost": 18474.94,
+     "risk_score_weighted": 55.12,
+     "cost_incl_lost_sales": 2540974.92,
+     "pipeline_holding_cost": 0.0,
+     "single_source_products": 44
+    },
+    "scenario": {
+     "fill_rate": 0.7589,
+     "total_cost": 2307958.37,
+     "unmet_units": 9555,
+     "holding_cost": 415.53,
+     "supplier_hhi": 0.1739,
+     "units_bought": 30075,
+     "avg_lead_days": 30.6,
+     "suppliers_used": 24,
+     "transport_cost": 18562.94,
+     "high_risk_share": 0.5073,
+     "lost_sales_value": 451557.28,
+     "procurement_cost": 2271940.33,
+     "top_supplier_share": 0.2695,
+     "expected_delay_cost": 17039.57,
+     "risk_score_weighted": 50.57,
+     "cost_incl_lost_sales": 2759515.65,
+     "pipeline_holding_cost": 0.0,
+     "single_source_products": 41
+    },
+    "model_size": {
+     "integer": 1290,
+     "variables": 1720,
+     "constraints": 2197
+    },
+    "reoptimised": {
+     "status": "OPTIMAL",
+     "verified": true,
+     "fill_rate": 0.8515,
+     "total_cost": 2418725.36,
+     "unmet_units": 5886,
+     "holding_cost": 418.23,
+     "supplier_hhi": 0.1498,
+     "units_bought": 33744,
+     "avg_lead_days": 30.94,
+     "suppliers_used": 26,
+     "transport_cost": 20917.2,
+     "high_risk_share": 0.4522,
+     "lost_sales_value": 264507.52,
+     "procurement_cost": 2380077.22,
+     "top_supplier_share": 0.2402,
+     "expected_delay_cost": 17312.72,
+     "risk_score_weighted": 49.56,
+     "cost_incl_lost_sales": 2683232.88,
+     "pipeline_holding_cost": 0.0,
+     "single_source_products": 43
+    },
+    "orders_lost_in_held_plan": 12,
+    "products_without_supplier": [
+     627
+    ],
+    "network_single_source_products": 32,
+    "baseline_network_single_source_products": 29
+   },
+   "method_version": "sim-1.0",
+   "scenario_id": 55
+  },
+  {
+   "name": "Demand +20%",
+   "impact": [
+    {
+     "key": "cost_incl_lost_sales",
+     "kpi": "Procurement cost incl. lost sales",
+     "group": "cost",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 2540974.92,
+     "scenario": 3372436.28,
+     "reoptimised": 3090850.53,
+     "scenario_change": 831461.36,
+     "reoptimised_change": 549875.61
+    },
+    {
+     "key": "cost_incl_lost_sales",
+     "kpi": "Routing cost incl. lost sales",
+     "group": "cost",
+     "better": "lower",
+     "section": "routing",
+     "baseline": 1987607.48,
+     "scenario": 2628274.0,
+     "reoptimised": 2385128.98,
+     "scenario_change": 640666.52,
+     "reoptimised_change": 397521.5
+    },
+    {
+     "key": "avg_lead_days",
+     "kpi": "Average supply lead time (days)",
+     "group": "delivery_time",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 33.15,
+     "scenario": 33.15,
+     "reoptimised": 33.84,
+     "scenario_change": 0.0,
+     "reoptimised_change": 0.69
+    },
+    {
+     "key": "avg_days_per_delivered_unit",
+     "kpi": "Average days per delivered unit",
+     "group": "delivery_time",
+     "better": "lower",
+     "section": "routing",
+     "baseline": 36.78,
+     "scenario": 36.78,
+     "reoptimised": 36.78,
+     "scenario_change": 0.0,
+     "reoptimised_change": 0.0
+    },
+    {
+     "key": "fill_rate",
+     "kpi": "Requirement fill rate",
+     "group": "service_level",
+     "better": "higher",
+     "section": "procurement",
+     "baseline": 1.0,
+     "scenario": 0.8333,
+     "reoptimised": 0.9953,
+     "scenario_change": -0.1667,
+     "reoptimised_change": -0.0047
+    },
+    {
+     "key": "service_level",
+     "kpi": "Customer demand delivered",
+     "group": "service_level",
+     "better": "higher",
+     "section": "routing",
+     "baseline": 1.0,
+     "scenario": 0.8333,
+     "reoptimised": 1.0,
+     "scenario_change": -0.1667,
+     "reoptimised_change": 0.0
+    },
+    {
+     "key": "mean_stockout_probability",
+     "kpi": "Mean stockout probability (live stock)",
+     "group": "inventory",
+     "better": "lower",
+     "section": "inventory",
+     "baseline": 0.0907,
+     "scenario": 0.1126,
+     "reoptimised": null,
+     "scenario_change": 0.0219,
+     "reoptimised_change": null
+    },
+    {
+     "key": "expected_units_short",
+     "kpi": "Expected units short (live stock)",
+     "group": "inventory",
+     "better": "lower",
+     "section": "inventory",
+     "baseline": 350.6,
+     "scenario": 527.0,
+     "reoptimised": null,
+     "scenario_change": 176.4,
+     "reoptimised_change": null
+    },
+    {
+     "key": "pairs_without_source",
+     "kpi": "Live product-warehouse pairs with no supply path",
+     "group": "inventory",
+     "better": "lower",
+     "section": "inventory",
+     "baseline": 0,
+     "scenario": 0,
+     "reoptimised": null,
+     "scenario_change": 0,
+     "reoptimised_change": null
+    },
+    {
+     "key": "top_supplier_share",
+     "kpi": "Largest supplier's share of units",
+     "group": "supplier_dependency",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 0.2411,
+     "scenario": 0.2411,
+     "reoptimised": 0.2399,
+     "scenario_change": 0.0,
+     "reoptimised_change": -0.0012
+    },
+    {
+     "key": "single_source_products",
+     "kpi": "Products bought from one supplier",
+     "group": "supplier_dependency",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 44,
+     "scenario": 44,
+     "reoptimised": 36,
+     "scenario_change": 0,
+     "reoptimised_change": -8
+    },
+    {
+     "key": "risk_score_weighted",
+     "kpi": "Unit-weighted supplier risk score",
+     "group": "operational_risk",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 55.12,
+     "scenario": 55.12,
+     "reoptimised": 53.88,
+     "scenario_change": 0.0,
+     "reoptimised_change": -1.24
+    },
+    {
+     "key": "high_risk_share",
+     "kpi": "Share of units from high/critical-risk suppliers",
+     "group": "operational_risk",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 0.6261,
+     "scenario": 0.6261,
+     "reoptimised": 0.5899,
+     "scenario_change": 0.0,
+     "reoptimised_change": -0.0362
+    }
+   ],
+   "shocks": [
+    {
+     "pct": 20.0,
+     "type": "demand_change"
+    }
+   ],
+   "status": "ok",
+   "routing": {
+    "baseline": {
+     "status": "OPTIMAL",
+     "verified": true,
+     "lanes_used": 69,
+     "total_cost": 1987607.48,
+     "unmet_units": 0.0,
+     "unmet_value": 0.0,
+     "demand_units": 31112.0,
+     "service_level": 1.0,
+     "transport_cost": 66457.94,
+     "delivered_units": 31112.0,
+     "procurement_cost": 1921149.54,
+     "cost_incl_lost_sales": 1987607.48,
+     "avg_days_per_delivered_unit": 36.78
+    },
+    "scenario": {
+     "lanes_used": 69,
+     "total_cost": 1987607.48,
+     "unmet_units": 6222.4,
+     "unmet_value": 640666.52,
+     "demand_units": 37334.4,
+     "service_level": 0.8333,
+     "transport_cost": 66457.94,
+     "delivered_units": 31112.0,
+     "procurement_cost": 1921149.54,
+     "cost_incl_lost_sales": 2628274.0,
+     "avg_days_per_delivered_unit": 36.78
+    },
+    "model_size": {
+     "variables": 5213,
+     "constraints": 1942
+    },
+    "reoptimised": {
+     "status": "OPTIMAL",
+     "verified": true,
+     "lanes_used": 69,
+     "total_cost": 2385128.98,
+     "unmet_units": 0.0,
+     "unmet_value": 0.0,
+     "demand_units": 37334.4,
+     "service_level": 1.0,
+     "transport_cost": 79749.53,
+     "delivered_units": 37334.4,
+     "procurement_cost": 2305379.45,
+     "cost_incl_lost_sales": 2385128.98,
+     "avg_days_per_delivered_unit": 36.78
+    }
+   },
+   "windows": {
+    "inventory_as_of": "2018-01-29",
+    "procurement_and_routing": [
+     "2017-07-01",
+     "2017-10-01"
+    ]
+   },
+   "resolved": [
+    {
+     "pct": 20.0,
+     "type": "demand_change"
+    }
+   ],
+   "inventory": {
+    "method": "normal approximation of protection-period demand around the Phase 7 forecast; the same method for both columns",
+    "baseline": {
+     "pairs": 39,
+     "lost_sales_value": 23814.05,
+     "expected_units_short": 350.6,
+     "pairs_without_source": 0,
+     "pairs_stockout_ge_50pct": 2,
+     "mean_stockout_probability": 0.0907,
+     "pairs_below_reorder_point": 12,
+     "phase7_empirical_mean_stockout_probability": 0.0759
+    },
+    "scenario": {
+     "pairs": 39,
+     "lost_sales_value": 38290.72,
+     "expected_units_short": 527.0,
+     "pairs_without_source": 0,
+     "pairs_stockout_ge_50pct": 4,
+     "mean_stockout_probability": 0.1126,
+     "pairs_below_reorder_point": 14,
+     "pairs_with_longer_protection": 0
+    }
+   },
+   "runtime_s": 32.64,
+   "data_origin": "synthetic suppliers, prices, capacities, lanes, purchase orders and inventory (Phase 3); real customer demand (DataCo); cost rates marked ASSUMPTION in configs",
+   "procurement": {
+    "baseline": {
+     "status": "OPTIMAL",
+     "verified": true,
+     "fill_rate": 1.0,
+     "total_cost": 2540974.92,
+     "unmet_units": 0,
+     "holding_cost": 415.53,
+     "supplier_hhi": 0.1583,
+     "units_bought": 39630,
+     "avg_lead_days": 33.15,
+     "suppliers_used": 25,
+     "transport_cost": 24756.42,
+     "high_risk_share": 0.6261,
+     "lost_sales_value": 0.0,
+     "procurement_cost": 2497328.04,
+     "top_supplier_share": 0.2411,
+     "expected_delay_cost": 18474.94,
+     "risk_score_weighted": 55.12,
+     "cost_incl_lost_sales": 2540974.92,
+     "pipeline_holding_cost": 0.0,
+     "single_source_products": 44
+    },
+    "scenario": {
+     "fill_rate": 0.8333,
+     "total_cost": 2540881.53,
+     "unmet_units": 7927,
+     "holding_cost": 322.14,
+     "supplier_hhi": 0.1583,
+     "units_bought": 39630,
+     "avg_lead_days": 33.15,
+     "suppliers_used": 25,
+     "transport_cost": 24756.42,
+     "high_risk_share": 0.6261,
+     "lost_sales_value": 831554.75,
+     "procurement_cost": 2497328.04,
+     "top_supplier_share": 0.2411,
+     "expected_delay_cost": 18474.94,
+     "risk_score_weighted": 55.12,
+     "cost_incl_lost_sales": 3372436.28,
+     "pipeline_holding_cost": 0.0,
+     "single_source_products": 44
+    },
+    "model_size": {
+     "integer": 1326,
+     "variables": 1756,
+     "constraints": 2236
+    },
+    "reoptimised": {
+     "status": "OPTIMAL",
+     "verified": true,
+     "fill_rate": 0.9953,
+     "total_cost": 3063113.6,
+     "unmet_units": 224,
+     "holding_cost": 1043.12,
+     "supplier_hhi": 0.1448,
+     "units_bought": 47356,
+     "avg_lead_days": 33.84,
+     "suppliers_used": 25,
+     "transport_cost": 29833.0,
+     "high_risk_share": 0.5899,
+     "lost_sales_value": 27736.93,
+     "procurement_cost": 3009667.94,
+     "top_supplier_share": 0.2399,
+     "expected_delay_cost": 22569.54,
+     "risk_score_weighted": 53.88,
+     "cost_incl_lost_sales": 3090850.53,
+     "pipeline_holding_cost": 0.0,
+     "single_source_products": 36
+    },
+    "orders_lost_in_held_plan": 0,
+    "products_without_supplier": [],
+    "network_single_source_products": 29,
+    "baseline_network_single_source_products": 29
+   },
+   "method_version": "sim-1.0",
+   "scenario_id": 56
+  },
+  {
+   "name": "Transport cost +15%",
+   "impact": [
+    {
+     "key": "cost_incl_lost_sales",
+     "kpi": "Procurement cost incl. lost sales",
+     "group": "cost",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 2540974.92,
+     "scenario": 2544688.38,
+     "reoptimised": 2544686.58,
+     "scenario_change": 3713.46,
+     "reoptimised_change": 3711.66
+    },
+    {
+     "key": "cost_incl_lost_sales",
+     "kpi": "Routing cost incl. lost sales",
+     "group": "cost",
+     "better": "lower",
+     "section": "routing",
+     "baseline": 1987607.48,
+     "scenario": 1997576.17,
+     "reoptimised": 1997576.17,
+     "scenario_change": 9968.69,
+     "reoptimised_change": 9968.69
+    },
+    {
+     "key": "avg_lead_days",
+     "kpi": "Average supply lead time (days)",
+     "group": "delivery_time",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 33.15,
+     "scenario": 33.15,
+     "reoptimised": 33.15,
+     "scenario_change": 0.0,
+     "reoptimised_change": 0.0
+    },
+    {
+     "key": "avg_days_per_delivered_unit",
+     "kpi": "Average days per delivered unit",
+     "group": "delivery_time",
+     "better": "lower",
+     "section": "routing",
+     "baseline": 36.78,
+     "scenario": 36.78,
+     "reoptimised": 36.78,
+     "scenario_change": 0.0,
+     "reoptimised_change": 0.0
+    },
+    {
+     "key": "fill_rate",
+     "kpi": "Requirement fill rate",
+     "group": "service_level",
+     "better": "higher",
+     "section": "procurement",
+     "baseline": 1.0,
+     "scenario": 1.0,
+     "reoptimised": 1.0,
+     "scenario_change": 0.0,
+     "reoptimised_change": 0.0
+    },
+    {
+     "key": "service_level",
+     "kpi": "Customer demand delivered",
+     "group": "service_level",
+     "better": "higher",
+     "section": "routing",
+     "baseline": 1.0,
+     "scenario": 1.0,
+     "reoptimised": 1.0,
+     "scenario_change": 0.0,
+     "reoptimised_change": 0.0
+    },
+    {
+     "key": "mean_stockout_probability",
+     "kpi": "Mean stockout probability (live stock)",
+     "group": "inventory",
+     "better": "lower",
+     "section": "inventory",
+     "baseline": 0.0907,
+     "scenario": 0.0907,
+     "reoptimised": null,
+     "scenario_change": 0.0,
+     "reoptimised_change": null
+    },
+    {
+     "key": "expected_units_short",
+     "kpi": "Expected units short (live stock)",
+     "group": "inventory",
+     "better": "lower",
+     "section": "inventory",
+     "baseline": 350.6,
+     "scenario": 350.6,
+     "reoptimised": null,
+     "scenario_change": 0.0,
+     "reoptimised_change": null
+    },
+    {
+     "key": "pairs_without_source",
+     "kpi": "Live product-warehouse pairs with no supply path",
+     "group": "inventory",
+     "better": "lower",
+     "section": "inventory",
+     "baseline": 0,
+     "scenario": 0,
+     "reoptimised": null,
+     "scenario_change": 0,
+     "reoptimised_change": null
+    },
+    {
+     "key": "top_supplier_share",
+     "kpi": "Largest supplier's share of units",
+     "group": "supplier_dependency",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 0.2411,
+     "scenario": 0.2411,
+     "reoptimised": 0.2411,
+     "scenario_change": 0.0,
+     "reoptimised_change": 0.0
+    },
+    {
+     "key": "single_source_products",
+     "kpi": "Products bought from one supplier",
+     "group": "supplier_dependency",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 44,
+     "scenario": 44,
+     "reoptimised": 44,
+     "scenario_change": 0,
+     "reoptimised_change": 0
+    },
+    {
+     "key": "risk_score_weighted",
+     "kpi": "Unit-weighted supplier risk score",
+     "group": "operational_risk",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 55.12,
+     "scenario": 55.12,
+     "reoptimised": 55.12,
+     "scenario_change": 0.0,
+     "reoptimised_change": 0.0
+    },
+    {
+     "key": "high_risk_share",
+     "kpi": "Share of units from high/critical-risk suppliers",
+     "group": "operational_risk",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 0.6261,
+     "scenario": 0.6261,
+     "reoptimised": 0.6261,
+     "scenario_change": 0.0,
+     "reoptimised_change": 0.0
+    }
+   ],
+   "shocks": [
+    {
+     "pct": 15.0,
+     "type": "transport_cost_change"
+    }
+   ],
+   "status": "ok",
+   "routing": {
+    "baseline": {
+     "status": "OPTIMAL",
+     "verified": true,
+     "lanes_used": 69,
+     "total_cost": 1987607.48,
+     "unmet_units": 0.0,
+     "unmet_value": 0.0,
+     "demand_units": 31112.0,
+     "service_level": 1.0,
+     "transport_cost": 66457.94,
+     "delivered_units": 31112.0,
+     "procurement_cost": 1921149.54,
+     "cost_incl_lost_sales": 1987607.48,
+     "avg_days_per_delivered_unit": 36.78
+    },
+    "scenario": {
+     "lanes_used": 69,
+     "total_cost": 1997576.17,
+     "unmet_units": 0.0,
+     "unmet_value": 0.0,
+     "demand_units": 31112.0,
+     "service_level": 1.0,
+     "transport_cost": 76426.63,
+     "delivered_units": 31112.0,
+     "procurement_cost": 1921149.54,
+     "cost_incl_lost_sales": 1997576.17,
+     "avg_days_per_delivered_unit": 36.78
+    },
+    "model_size": {
+     "variables": 5213,
+     "constraints": 1942
+    },
+    "reoptimised": {
+     "status": "OPTIMAL",
+     "verified": true,
+     "lanes_used": 69,
+     "total_cost": 1997576.17,
+     "unmet_units": 0.0,
+     "unmet_value": 0.0,
+     "demand_units": 31112.0,
+     "service_level": 1.0,
+     "transport_cost": 76426.63,
+     "delivered_units": 31112.0,
+     "procurement_cost": 1921149.54,
+     "cost_incl_lost_sales": 1997576.17,
+     "avg_days_per_delivered_unit": 36.78
+    }
+   },
+   "windows": {
+    "inventory_as_of": "2018-01-29",
+    "procurement_and_routing": [
+     "2017-07-01",
+     "2017-10-01"
+    ]
+   },
+   "resolved": [
+    {
+     "pct": 15.0,
+     "type": "transport_cost_change"
+    }
+   ],
+   "inventory": {
+    "method": "normal approximation of protection-period demand around the Phase 7 forecast; the same method for both columns",
+    "baseline": {
+     "pairs": 39,
+     "lost_sales_value": 23814.05,
+     "expected_units_short": 350.6,
+     "pairs_without_source": 0,
+     "pairs_stockout_ge_50pct": 2,
+     "mean_stockout_probability": 0.0907,
+     "pairs_below_reorder_point": 12,
+     "phase7_empirical_mean_stockout_probability": 0.0759
+    },
+    "scenario": {
+     "pairs": 39,
+     "lost_sales_value": 23814.05,
+     "expected_units_short": 350.6,
+     "pairs_without_source": 0,
+     "pairs_stockout_ge_50pct": 2,
+     "mean_stockout_probability": 0.0907,
+     "pairs_below_reorder_point": 12,
+     "pairs_with_longer_protection": 0
+    }
+   },
+   "runtime_s": 4.38,
+   "data_origin": "synthetic suppliers, prices, capacities, lanes, purchase orders and inventory (Phase 3); real customer demand (DataCo); cost rates marked ASSUMPTION in configs",
+   "procurement": {
+    "baseline": {
+     "status": "OPTIMAL",
+     "verified": true,
+     "fill_rate": 1.0,
+     "total_cost": 2540974.92,
+     "unmet_units": 0,
+     "holding_cost": 415.53,
+     "supplier_hhi": 0.1583,
+     "units_bought": 39630,
+     "avg_lead_days": 33.15,
+     "suppliers_used": 25,
+     "transport_cost": 24756.42,
+     "high_risk_share": 0.6261,
+     "lost_sales_value": 0.0,
+     "procurement_cost": 2497328.04,
+     "top_supplier_share": 0.2411,
+     "expected_delay_cost": 18474.94,
+     "risk_score_weighted": 55.12,
+     "cost_incl_lost_sales": 2540974.92,
+     "pipeline_holding_cost": 0.0,
+     "single_source_products": 44
+    },
+    "scenario": {
+     "fill_rate": 1.0,
+     "total_cost": 2544688.38,
+     "unmet_units": 0,
+     "holding_cost": 415.53,
+     "supplier_hhi": 0.1583,
+     "units_bought": 39630,
+     "avg_lead_days": 33.15,
+     "suppliers_used": 25,
+     "transport_cost": 28469.88,
+     "high_risk_share": 0.6261,
+     "lost_sales_value": 0.0,
+     "procurement_cost": 2497328.04,
+     "top_supplier_share": 0.2411,
+     "expected_delay_cost": 18474.94,
+     "risk_score_weighted": 55.12,
+     "cost_incl_lost_sales": 2544688.38,
+     "pipeline_holding_cost": 0.0,
+     "single_source_products": 44
+    },
+    "model_size": {
+     "integer": 1326,
+     "variables": 1756,
+     "constraints": 2236
+    },
+    "reoptimised": {
+     "status": "OPTIMAL",
+     "verified": true,
+     "fill_rate": 1.0,
+     "total_cost": 2544686.58,
+     "unmet_units": 0,
+     "holding_cost": 413.73,
+     "supplier_hhi": 0.1583,
+     "units_bought": 39630,
+     "avg_lead_days": 33.15,
+     "suppliers_used": 25,
+     "transport_cost": 28469.88,
+     "high_risk_share": 0.6261,
+     "lost_sales_value": 0.0,
+     "procurement_cost": 2497328.04,
+     "top_supplier_share": 0.2411,
+     "expected_delay_cost": 18474.94,
+     "risk_score_weighted": 55.12,
+     "cost_incl_lost_sales": 2544686.58,
+     "pipeline_holding_cost": 0.0,
+     "single_source_products": 44
+    },
+    "orders_lost_in_held_plan": 0,
+    "products_without_supplier": [],
+    "network_single_source_products": 29,
+    "baseline_network_single_source_products": 29
+   },
+   "method_version": "sim-1.0",
+   "scenario_id": 57
+  },
+  {
+   "name": "Busiest inbound lane unavailable",
+   "impact": [
+    {
+     "key": "cost_incl_lost_sales",
+     "kpi": "Procurement cost incl. lost sales",
+     "group": "cost",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 2540974.92,
+     "scenario": 2709715.29,
+     "reoptimised": 2634844.82,
+     "scenario_change": 168740.37,
+     "reoptimised_change": 93869.9
+    },
+    {
+     "key": "cost_incl_lost_sales",
+     "kpi": "Routing cost incl. lost sales",
+     "group": "cost",
+     "better": "lower",
+     "section": "routing",
+     "baseline": 1987607.48,
+     "scenario": 2129579.69,
+     "reoptimised": 1989258.22,
+     "scenario_change": 141972.21,
+     "reoptimised_change": 1650.74
+    },
+    {
+     "key": "avg_lead_days",
+     "kpi": "Average supply lead time (days)",
+     "group": "delivery_time",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 33.15,
+     "scenario": 31.53,
+     "reoptimised": 31.76,
+     "scenario_change": -1.62,
+     "reoptimised_change": -1.39
+    },
+    {
+     "key": "avg_days_per_delivered_unit",
+     "kpi": "Average days per delivered unit",
+     "group": "delivery_time",
+     "better": "lower",
+     "section": "routing",
+     "baseline": 36.78,
+     "scenario": 35.04,
+     "reoptimised": 37.42,
+     "scenario_change": -1.74,
+     "reoptimised_change": 0.64
+    },
+    {
+     "key": "fill_rate",
+     "kpi": "Requirement fill rate",
+     "group": "service_level",
+     "better": "higher",
+     "section": "procurement",
+     "baseline": 1.0,
+     "scenario": 0.8133,
+     "reoptimised": 0.9043,
+     "scenario_change": -0.1867,
+     "reoptimised_change": -0.0957
+    },
+    {
+     "key": "service_level",
+     "kpi": "Customer demand delivered",
+     "group": "service_level",
+     "better": "higher",
+     "section": "routing",
+     "baseline": 1.0,
+     "scenario": 0.7878,
+     "reoptimised": 1.0,
+     "scenario_change": -0.2122,
+     "reoptimised_change": 0.0
+    },
+    {
+     "key": "mean_stockout_probability",
+     "kpi": "Mean stockout probability (live stock)",
+     "group": "inventory",
+     "better": "lower",
+     "section": "inventory",
+     "baseline": 0.0907,
+     "scenario": 0.0907,
+     "reoptimised": null,
+     "scenario_change": 0.0,
+     "reoptimised_change": null
+    },
+    {
+     "key": "expected_units_short",
+     "kpi": "Expected units short (live stock)",
+     "group": "inventory",
+     "better": "lower",
+     "section": "inventory",
+     "baseline": 350.6,
+     "scenario": 350.6,
+     "reoptimised": null,
+     "scenario_change": 0.0,
+     "reoptimised_change": null
+    },
+    {
+     "key": "pairs_without_source",
+     "kpi": "Live product-warehouse pairs with no supply path",
+     "group": "inventory",
+     "better": "lower",
+     "section": "inventory",
+     "baseline": 0,
+     "scenario": 0,
+     "reoptimised": null,
+     "scenario_change": 0,
+     "reoptimised_change": null
+    },
+    {
+     "key": "top_supplier_share",
+     "kpi": "Largest supplier's share of units",
+     "group": "supplier_dependency",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 0.2411,
+     "scenario": 0.2514,
+     "reoptimised": 0.2261,
+     "scenario_change": 0.0103,
+     "reoptimised_change": -0.015
+    },
+    {
+     "key": "single_source_products",
+     "kpi": "Products bought from one supplier",
+     "group": "supplier_dependency",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 44,
+     "scenario": 44,
+     "reoptimised": 42,
+     "scenario_change": 0,
+     "reoptimised_change": -2
+    },
+    {
+     "key": "risk_score_weighted",
+     "kpi": "Unit-weighted supplier risk score",
+     "group": "operational_risk",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 55.12,
+     "scenario": 51.84,
+     "reoptimised": 50.77,
+     "scenario_change": -3.28,
+     "reoptimised_change": -4.35
+    },
+    {
+     "key": "high_risk_share",
+     "kpi": "Share of units from high/critical-risk suppliers",
+     "group": "operational_risk",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 0.6261,
+     "scenario": 0.5403,
+     "reoptimised": 0.486,
+     "scenario_change": -0.0858,
+     "reoptimised_change": -0.1401
+    }
+   ],
+   "shocks": [
+    {
+     "type": "route_unavailable",
+     "route": "busiest_inbound",
+     "carrier": null
+    }
+   ],
+   "status": "ok",
+   "routing": {
+    "baseline": {
+     "status": "OPTIMAL",
+     "verified": true,
+     "lanes_used": 69,
+     "total_cost": 1987607.48,
+     "unmet_units": 0.0,
+     "unmet_value": 0.0,
+     "demand_units": 31112.0,
+     "service_level": 1.0,
+     "transport_cost": 66457.94,
+     "delivered_units": 31112.0,
+     "procurement_cost": 1921149.54,
+     "cost_incl_lost_sales": 1987607.48,
+     "avg_days_per_delivered_unit": 36.78
+    },
+    "scenario": {
+     "lanes_used": 68,
+     "total_cost": 1818201.64,
+     "unmet_units": 6603.0,
+     "unmet_value": 311378.05,
+     "demand_units": 31112.0,
+     "service_level": 0.7878,
+     "transport_cost": 52352.61,
+     "delivered_units": 24509.0,
+     "procurement_cost": 1765849.03,
+     "cost_incl_lost_sales": 2129579.69,
+     "avg_days_per_delivered_unit": 35.04
+    },
+    "model_size": {
+     "variables": 5210,
+     "constraints": 1941
+    },
+    "reoptimised": {
+     "status": "OPTIMAL",
+     "verified": true,
+     "lanes_used": 70,
+     "total_cost": 1989258.22,
+     "unmet_units": 0.0,
+     "unmet_value": 0.0,
+     "demand_units": 31112.0,
+     "service_level": 1.0,
+     "transport_cost": 68108.68,
+     "delivered_units": 31112.0,
+     "procurement_cost": 1921149.54,
+     "cost_incl_lost_sales": 1989258.22,
+     "avg_days_per_delivered_unit": 37.42
+    }
+   },
+   "windows": {
+    "inventory_as_of": "2018-01-29",
+    "procurement_and_routing": [
+     "2017-07-01",
+     "2017-10-01"
+    ]
+   },
+   "resolved": [
+    {
+     "leg": "inbound",
+     "lane": "S-115 to DC-RTM by CR-OCEAN (ocean)",
+     "mode": "ocean",
+     "type": "route_unavailable",
+     "carrier": "CR-OCEAN",
+     "route_id": 217
+    }
+   ],
+   "inventory": {
+    "method": "normal approximation of protection-period demand around the Phase 7 forecast; the same method for both columns",
+    "baseline": {
+     "pairs": 39,
+     "lost_sales_value": 23814.05,
+     "expected_units_short": 350.6,
+     "pairs_without_source": 0,
+     "pairs_stockout_ge_50pct": 2,
+     "mean_stockout_probability": 0.0907,
+     "pairs_below_reorder_point": 12,
+     "phase7_empirical_mean_stockout_probability": 0.0759
+    },
+    "scenario": {
+     "pairs": 39,
+     "lost_sales_value": 23814.05,
+     "expected_units_short": 350.6,
+     "pairs_without_source": 0,
+     "pairs_stockout_ge_50pct": 2,
+     "mean_stockout_probability": 0.0907,
+     "pairs_below_reorder_point": 12,
+     "pairs_with_longer_protection": 0
+    }
+   },
+   "runtime_s": 6.54,
+   "data_origin": "synthetic suppliers, prices, capacities, lanes, purchase orders and inventory (Phase 3); real customer demand (DataCo); cost rates marked ASSUMPTION in configs",
+   "procurement": {
+    "baseline": {
+     "status": "OPTIMAL",
+     "verified": true,
+     "fill_rate": 1.0,
+     "total_cost": 2540974.92,
+     "unmet_units": 0,
+     "holding_cost": 415.53,
+     "supplier_hhi": 0.1583,
+     "units_bought": 39630,
+     "avg_lead_days": 33.15,
+     "suppliers_used": 25,
+     "transport_cost": 24756.42,
+     "high_risk_share": 0.6261,
+     "lost_sales_value": 0.0,
+     "procurement_cost": 2497328.04,
+     "top_supplier_share": 0.2411,
+     "expected_delay_cost": 18474.94,
+     "risk_score_weighted": 55.12,
+     "cost_incl_lost_sales": 2540974.92,
+     "pipeline_holding_cost": 0.0,
+     "single_source_products": 44
+    },
+    "scenario": {
+     "fill_rate": 0.8133,
+     "total_cost": 2362090.69,
+     "unmet_units": 7397,
+     "holding_cost": 415.53,
+     "supplier_hhi": 0.1559,
+     "units_bought": 32233,
+     "avg_lead_days": 31.53,
+     "suppliers_used": 25,
+     "transport_cost": 20050.44,
+     "high_risk_share": 0.5403,
+     "lost_sales_value": 347624.6,
+     "procurement_cost": 2324252.0,
+     "top_supplier_share": 0.2514,
+     "expected_delay_cost": 17372.72,
+     "risk_score_weighted": 51.84,
+     "cost_incl_lost_sales": 2709715.29,
+     "pipeline_holding_cost": 0.0,
+     "single_source_products": 44
+    },
+    "model_size": {
+     "integer": 1308,
+     "variables": 1738,
+     "constraints": 2221
+    },
+    "reoptimised": {
+     "status": "OPTIMAL",
+     "verified": true,
+     "fill_rate": 0.9043,
+     "total_cost": 2470470.02,
+     "unmet_units": 3792,
+     "holding_cost": 420.92,
+     "supplier_hhi": 0.1361,
+     "units_bought": 35838,
+     "avg_lead_days": 31.76,
+     "suppliers_used": 27,
+     "transport_cost": 22333.89,
+     "high_risk_share": 0.486,
+     "lost_sales_value": 164374.8,
+     "procurement_cost": 2430073.85,
+     "top_supplier_share": 0.2261,
+     "expected_delay_cost": 17641.36,
+     "risk_score_weighted": 50.77,
+     "cost_incl_lost_sales": 2634844.82,
+     "pipeline_holding_cost": 0.0,
+     "single_source_products": 42
+    },
+    "orders_lost_in_held_plan": 7,
+    "products_without_supplier": [],
+    "network_single_source_products": 29,
+    "baseline_network_single_source_products": 29
+   },
+   "method_version": "sim-1.0",
+   "scenario_id": 58
+  },
+  {
+   "name": "Supplier lead time +5 days",
+   "impact": [
+    {
+     "key": "cost_incl_lost_sales",
+     "kpi": "Procurement cost incl. lost sales",
+     "group": "cost",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 2540974.92,
+     "scenario": 2665841.32,
+     "reoptimised": 2546710.53,
+     "scenario_change": 124866.4,
+     "reoptimised_change": 5735.61
+    },
+    {
+     "key": "cost_incl_lost_sales",
+     "kpi": "Routing cost incl. lost sales",
+     "group": "cost",
+     "better": "lower",
+     "section": "routing",
+     "baseline": 1987607.48,
+     "scenario": 1987607.48,
+     "reoptimised": 1987607.48,
+     "scenario_change": 0.0,
+     "reoptimised_change": 0.0
+    },
+    {
+     "key": "avg_lead_days",
+     "kpi": "Average supply lead time (days)",
+     "group": "delivery_time",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 33.15,
+     "scenario": 38.15,
+     "reoptimised": 38.15,
+     "scenario_change": 5.0,
+     "reoptimised_change": 5.0
+    },
+    {
+     "key": "avg_days_per_delivered_unit",
+     "kpi": "Average days per delivered unit",
+     "group": "delivery_time",
+     "better": "lower",
+     "section": "routing",
+     "baseline": 36.78,
+     "scenario": 41.78,
+     "reoptimised": 41.78,
+     "scenario_change": 5.0,
+     "reoptimised_change": 5.0
+    },
+    {
+     "key": "fill_rate",
+     "kpi": "Requirement fill rate",
+     "group": "service_level",
+     "better": "higher",
+     "section": "procurement",
+     "baseline": 1.0,
+     "scenario": 1.0,
+     "reoptimised": 1.0,
+     "scenario_change": 0.0,
+     "reoptimised_change": 0.0
+    },
+    {
+     "key": "service_level",
+     "kpi": "Customer demand delivered",
+     "group": "service_level",
+     "better": "higher",
+     "section": "routing",
+     "baseline": 1.0,
+     "scenario": 1.0,
+     "reoptimised": 1.0,
+     "scenario_change": 0.0,
+     "reoptimised_change": 0.0
+    },
+    {
+     "key": "mean_stockout_probability",
+     "kpi": "Mean stockout probability (live stock)",
+     "group": "inventory",
+     "better": "lower",
+     "section": "inventory",
+     "baseline": 0.0907,
+     "scenario": 0.103,
+     "reoptimised": null,
+     "scenario_change": 0.0123,
+     "reoptimised_change": null
+    },
+    {
+     "key": "expected_units_short",
+     "kpi": "Expected units short (live stock)",
+     "group": "inventory",
+     "better": "lower",
+     "section": "inventory",
+     "baseline": 350.6,
+     "scenario": 449.6,
+     "reoptimised": null,
+     "scenario_change": 99.0,
+     "reoptimised_change": null
+    },
+    {
+     "key": "pairs_without_source",
+     "kpi": "Live product-warehouse pairs with no supply path",
+     "group": "inventory",
+     "better": "lower",
+     "section": "inventory",
+     "baseline": 0,
+     "scenario": 0,
+     "reoptimised": null,
+     "scenario_change": 0,
+     "reoptimised_change": null
+    },
+    {
+     "key": "top_supplier_share",
+     "kpi": "Largest supplier's share of units",
+     "group": "supplier_dependency",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 0.2411,
+     "scenario": 0.2411,
+     "reoptimised": 0.2411,
+     "scenario_change": 0.0,
+     "reoptimised_change": 0.0
+    },
+    {
+     "key": "single_source_products",
+     "kpi": "Products bought from one supplier",
+     "group": "supplier_dependency",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 44,
+     "scenario": 44,
+     "reoptimised": 44,
+     "scenario_change": 0,
+     "reoptimised_change": 0
+    },
+    {
+     "key": "risk_score_weighted",
+     "kpi": "Unit-weighted supplier risk score",
+     "group": "operational_risk",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 55.12,
+     "scenario": 55.12,
+     "reoptimised": 55.12,
+     "scenario_change": 0.0,
+     "reoptimised_change": 0.0
+    },
+    {
+     "key": "high_risk_share",
+     "kpi": "Share of units from high/critical-risk suppliers",
+     "group": "operational_risk",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 0.6261,
+     "scenario": 0.6261,
+     "reoptimised": 0.6261,
+     "scenario_change": 0.0,
+     "reoptimised_change": 0.0
+    }
+   ],
+   "shocks": [
+    {
+     "days": 5,
+     "type": "lead_time_change",
+     "supplier": "all"
+    }
+   ],
+   "status": "ok",
+   "routing": {
+    "baseline": {
+     "status": "OPTIMAL",
+     "verified": true,
+     "lanes_used": 69,
+     "total_cost": 1987607.48,
+     "unmet_units": 0.0,
+     "unmet_value": 0.0,
+     "demand_units": 31112.0,
+     "service_level": 1.0,
+     "transport_cost": 66457.94,
+     "delivered_units": 31112.0,
+     "procurement_cost": 1921149.54,
+     "cost_incl_lost_sales": 1987607.48,
+     "avg_days_per_delivered_unit": 36.78
+    },
+    "scenario": {
+     "lanes_used": 69,
+     "total_cost": 1987607.48,
+     "unmet_units": 0.0,
+     "unmet_value": 0.0,
+     "demand_units": 31112.0,
+     "service_level": 1.0,
+     "transport_cost": 66457.94,
+     "delivered_units": 31112.0,
+     "procurement_cost": 1921149.54,
+     "cost_incl_lost_sales": 1987607.48,
+     "avg_days_per_delivered_unit": 41.78
+    },
+    "model_size": {
+     "variables": 5213,
+     "constraints": 1942
+    },
+    "reoptimised": {
+     "status": "OPTIMAL",
+     "verified": true,
+     "lanes_used": 69,
+     "total_cost": 1987607.48,
+     "unmet_units": 0.0,
+     "unmet_value": 0.0,
+     "demand_units": 31112.0,
+     "service_level": 1.0,
+     "transport_cost": 66457.94,
+     "delivered_units": 31112.0,
+     "procurement_cost": 1921149.54,
+     "cost_incl_lost_sales": 1987607.48,
+     "avg_days_per_delivered_unit": 41.78
+    }
+   },
+   "windows": {
+    "inventory_as_of": "2018-01-29",
+    "procurement_and_routing": [
+     "2017-07-01",
+     "2017-10-01"
+    ]
+   },
+   "resolved": [
+    {
+     "days": 5,
+     "type": "lead_time_change",
+     "supplier": "all",
+     "suppliers_affected": 37
+    }
+   ],
+   "inventory": {
+    "method": "normal approximation of protection-period demand around the Phase 7 forecast; the same method for both columns",
+    "baseline": {
+     "pairs": 39,
+     "lost_sales_value": 23814.05,
+     "expected_units_short": 350.6,
+     "pairs_without_source": 0,
+     "pairs_stockout_ge_50pct": 2,
+     "mean_stockout_probability": 0.0907,
+     "pairs_below_reorder_point": 12,
+     "phase7_empirical_mean_stockout_probability": 0.0759
+    },
+    "scenario": {
+     "pairs": 39,
+     "lost_sales_value": 30918.18,
+     "expected_units_short": 449.6,
+     "pairs_without_source": 0,
+     "pairs_stockout_ge_50pct": 3,
+     "mean_stockout_probability": 0.103,
+     "pairs_below_reorder_point": 14,
+     "pairs_with_longer_protection": 33
+    }
+   },
+   "runtime_s": 4.67,
+   "data_origin": "synthetic suppliers, prices, capacities, lanes, purchase orders and inventory (Phase 3); real customer demand (DataCo); cost rates marked ASSUMPTION in configs",
+   "procurement": {
+    "baseline": {
+     "status": "OPTIMAL",
+     "verified": true,
+     "fill_rate": 1.0,
+     "total_cost": 2540974.92,
+     "unmet_units": 0,
+     "holding_cost": 415.53,
+     "supplier_hhi": 0.1583,
+     "units_bought": 39630,
+     "avg_lead_days": 33.15,
+     "suppliers_used": 25,
+     "transport_cost": 24756.42,
+     "high_risk_share": 0.6261,
+     "lost_sales_value": 0.0,
+     "procurement_cost": 2497328.04,
+     "top_supplier_share": 0.2411,
+     "expected_delay_cost": 18474.94,
+     "risk_score_weighted": 55.12,
+     "cost_incl_lost_sales": 2540974.92,
+     "pipeline_holding_cost": 0.0,
+     "single_source_products": 44
+    },
+    "scenario": {
+     "fill_rate": 1.0,
+     "total_cost": 2665841.32,
+     "unmet_units": 0,
+     "holding_cost": 415.53,
+     "supplier_hhi": 0.1583,
+     "units_bought": 39630,
+     "avg_lead_days": 38.15,
+     "suppliers_used": 25,
+     "transport_cost": 24756.42,
+     "high_risk_share": 0.6261,
+     "lost_sales_value": 0.0,
+     "procurement_cost": 2497328.04,
+     "top_supplier_share": 0.2411,
+     "expected_delay_cost": 143341.34,
+     "risk_score_weighted": 55.12,
+     "cost_incl_lost_sales": 2665841.32,
+     "pipeline_holding_cost": 0.0,
+     "single_source_products": 44
+    },
+    "model_size": {
+     "integer": 1326,
+     "variables": 1756,
+     "constraints": 2236
+    },
+    "reoptimised": {
+     "status": "OPTIMAL",
+     "verified": true,
+     "fill_rate": 1.0,
+     "total_cost": 2546710.53,
+     "unmet_units": 0,
+     "holding_cost": 415.53,
+     "supplier_hhi": 0.1583,
+     "units_bought": 39630,
+     "avg_lead_days": 38.15,
+     "suppliers_used": 25,
+     "transport_cost": 24756.42,
+     "high_risk_share": 0.6261,
+     "lost_sales_value": 0.0,
+     "procurement_cost": 2497328.04,
+     "top_supplier_share": 0.2411,
+     "expected_delay_cost": 18474.94,
+     "risk_score_weighted": 55.12,
+     "cost_incl_lost_sales": 2546710.53,
+     "pipeline_holding_cost": 5735.61,
+     "single_source_products": 44
+    },
+    "orders_lost_in_held_plan": 0,
+    "products_without_supplier": [],
+    "network_single_source_products": 29,
+    "baseline_network_single_source_products": 29
+   },
+   "method_version": "sim-1.0",
+   "scenario_id": 59
+  },
+  {
+   "name": "Carrier CR-OCEAN unavailable",
+   "impact": [
+    {
+     "key": "cost_incl_lost_sales",
+     "kpi": "Procurement cost incl. lost sales",
+     "group": "cost",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 2540974.92,
+     "scenario": 3660990.85,
+     "reoptimised": 3290648.15,
+     "scenario_change": 1120015.93,
+     "reoptimised_change": 749673.23
+    },
+    {
+     "key": "cost_incl_lost_sales",
+     "kpi": "Routing cost incl. lost sales",
+     "group": "cost",
+     "better": "lower",
+     "section": "routing",
+     "baseline": 1987607.48,
+     "scenario": 2846203.88,
+     "reoptimised": 2370327.94,
+     "scenario_change": 858596.4,
+     "reoptimised_change": 382720.46
+    },
+    {
+     "key": "avg_lead_days",
+     "kpi": "Average supply lead time (days)",
+     "group": "delivery_time",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 33.15,
+     "scenario": 17.94,
+     "reoptimised": 18.0,
+     "scenario_change": -15.21,
+     "reoptimised_change": -15.15
+    },
+    {
+     "key": "avg_days_per_delivered_unit",
+     "kpi": "Average days per delivered unit",
+     "group": "delivery_time",
+     "better": "lower",
+     "section": "routing",
+     "baseline": 36.78,
+     "scenario": 20.26,
+     "reoptimised": 20.65,
+     "scenario_change": -16.52,
+     "reoptimised_change": -16.13
+    },
+    {
+     "key": "fill_rate",
+     "kpi": "Requirement fill rate",
+     "group": "service_level",
+     "better": "higher",
+     "section": "procurement",
+     "baseline": 1.0,
+     "scenario": 0.2997,
+     "reoptimised": 0.5894,
+     "scenario_change": -0.7003,
+     "reoptimised_change": -0.4106
+    },
+    {
+     "key": "service_level",
+     "kpi": "Customer demand delivered",
+     "group": "service_level",
+     "better": "higher",
+     "section": "routing",
+     "baseline": 1.0,
+     "scenario": 0.256,
+     "reoptimised": 0.6635,
+     "scenario_change": -0.744,
+     "reoptimised_change": -0.3365
+    },
+    {
+     "key": "mean_stockout_probability",
+     "kpi": "Mean stockout probability (live stock)",
+     "group": "inventory",
+     "better": "lower",
+     "section": "inventory",
+     "baseline": 0.0907,
+     "scenario": 0.1565,
+     "reoptimised": null,
+     "scenario_change": 0.0658,
+     "reoptimised_change": null
+    },
+    {
+     "key": "expected_units_short",
+     "kpi": "Expected units short (live stock)",
+     "group": "inventory",
+     "better": "lower",
+     "section": "inventory",
+     "baseline": 350.6,
+     "scenario": 1291.3,
+     "reoptimised": null,
+     "scenario_change": 940.7,
+     "reoptimised_change": null
+    },
+    {
+     "key": "pairs_without_source",
+     "kpi": "Live product-warehouse pairs with no supply path",
+     "group": "inventory",
+     "better": "lower",
+     "section": "inventory",
+     "baseline": 0,
+     "scenario": 33,
+     "reoptimised": null,
+     "scenario_change": 33,
+     "reoptimised_change": null
+    },
+    {
+     "key": "top_supplier_share",
+     "kpi": "Largest supplier's share of units",
+     "group": "supplier_dependency",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 0.2411,
+     "scenario": 0.6033,
+     "reoptimised": 0.3231,
+     "scenario_change": 0.3622,
+     "reoptimised_change": 0.082
+    },
+    {
+     "key": "single_source_products",
+     "kpi": "Products bought from one supplier",
+     "group": "supplier_dependency",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 44,
+     "scenario": 13,
+     "reoptimised": 23,
+     "scenario_change": -31,
+     "reoptimised_change": -21
+    },
+    {
+     "key": "risk_score_weighted",
+     "kpi": "Unit-weighted supplier risk score",
+     "group": "operational_risk",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 55.12,
+     "scenario": 56.21,
+     "reoptimised": 50.47,
+     "scenario_change": 1.09,
+     "reoptimised_change": -4.65
+    },
+    {
+     "key": "high_risk_share",
+     "kpi": "Share of units from high/critical-risk suppliers",
+     "group": "operational_risk",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 0.6261,
+     "scenario": 0.8258,
+     "reoptimised": 0.6005,
+     "scenario_change": 0.1997,
+     "reoptimised_change": -0.0256
+    }
+   ],
+   "shocks": [
+    {
+     "type": "route_unavailable",
+     "route": null,
+     "carrier": "CR-OCEAN"
+    }
+   ],
+   "status": "ok",
+   "routing": {
+    "baseline": {
+     "status": "OPTIMAL",
+     "verified": true,
+     "lanes_used": 69,
+     "total_cost": 1987607.48,
+     "unmet_units": 0.0,
+     "unmet_value": 0.0,
+     "demand_units": 31112.0,
+     "service_level": 1.0,
+     "transport_cost": 66457.94,
+     "delivered_units": 31112.0,
+     "procurement_cost": 1921149.54,
+     "cost_incl_lost_sales": 1987607.48,
+     "avg_days_per_delivered_unit": 36.78
+    },
+    "scenario": {
+     "lanes_used": 33,
+     "total_cost": 813405.18,
+     "unmet_units": 23148.0,
+     "unmet_value": 2032798.7,
+     "demand_units": 31112.0,
+     "service_level": 0.256,
+     "transport_cost": 16185.76,
+     "delivered_units": 7964.0,
+     "procurement_cost": 797219.42,
+     "cost_incl_lost_sales": 2846203.88,
+     "avg_days_per_delivered_unit": 20.26
+    },
+    "model_size": {
+     "variables": 2218,
+     "constraints": 1157
+    },
+    "reoptimised": {
+     "status": "OPTIMAL",
+     "verified": true,
+     "lanes_used": 42,
+     "total_cost": 1665879.23,
+     "unmet_units": 10469.4,
+     "unmet_value": 704448.71,
+     "demand_units": 31112.0,
+     "service_level": 0.6635,
+     "transport_cost": 42321.5,
+     "delivered_units": 20642.6,
+     "procurement_cost": 1623557.73,
+     "cost_incl_lost_sales": 2370327.94,
+     "avg_days_per_delivered_unit": 20.65
+    }
+   },
+   "windows": {
+    "inventory_as_of": "2018-01-29",
+    "procurement_and_routing": [
+     "2017-07-01",
+     "2017-10-01"
+    ]
+   },
+   "resolved": [
+    {
+     "type": "route_unavailable",
+     "carrier": "CR-OCEAN",
+     "routes_removed": 447
+    }
+   ],
+   "inventory": {
+    "method": "normal approximation of protection-period demand around the Phase 7 forecast; the same method for both columns",
+    "baseline": {
+     "pairs": 39,
+     "lost_sales_value": 23814.05,
+     "expected_units_short": 350.6,
+     "pairs_without_source": 0,
+     "pairs_stockout_ge_50pct": 2,
+     "mean_stockout_probability": 0.0907,
+     "pairs_below_reorder_point": 12,
+     "phase7_empirical_mean_stockout_probability": 0.0759
+    },
+    "scenario": {
+     "pairs": 39,
+     "lost_sales_value": 77242.43,
+     "expected_units_short": 1291.3,
+     "pairs_without_source": 33,
+     "pairs_stockout_ge_50pct": 5,
+     "mean_stockout_probability": 0.1565,
+     "pairs_below_reorder_point": 18,
+     "pairs_with_longer_protection": 33
+    }
+   },
+   "runtime_s": 3.45,
+   "data_origin": "synthetic suppliers, prices, capacities, lanes, purchase orders and inventory (Phase 3); real customer demand (DataCo); cost rates marked ASSUMPTION in configs",
+   "procurement": {
+    "baseline": {
+     "status": "OPTIMAL",
+     "verified": true,
+     "fill_rate": 1.0,
+     "total_cost": 2540974.92,
+     "unmet_units": 0,
+     "holding_cost": 415.53,
+     "supplier_hhi": 0.1583,
+     "units_bought": 39630,
+     "avg_lead_days": 33.15,
+     "suppliers_used": 25,
+     "transport_cost": 24756.42,
+     "high_risk_share": 0.6261,
+     "lost_sales_value": 0.0,
+     "procurement_cost": 2497328.04,
+     "top_supplier_share": 0.2411,
+     "expected_delay_cost": 18474.94,
+     "risk_score_weighted": 55.12,
+     "cost_incl_lost_sales": 2540974.92,
+     "pipeline_holding_cost": 0.0,
+     "single_source_products": 44
+    },
+    "scenario": {
+     "fill_rate": 0.2997,
+     "total_cost": 1091001.21,
+     "unmet_units": 27752,
+     "holding_cost": 1.8,
+     "supplier_hhi": 0.4216,
+     "units_bought": 11878,
+     "avg_lead_days": 17.94,
+     "suppliers_used": 9,
+     "transport_cost": 6280.04,
+     "high_risk_share": 0.8258,
+     "lost_sales_value": 2569989.64,
+     "procurement_cost": 1076244.82,
+     "top_supplier_share": 0.6033,
+     "expected_delay_cost": 8474.54,
+     "risk_score_weighted": 56.21,
+     "cost_incl_lost_sales": 3660990.85,
+     "pipeline_holding_cost": 0.0,
+     "single_source_products": 13
+    },
+    "model_size": {
+     "integer": 360,
+     "variables": 790,
+     "constraints": 823
+    },
+    "reoptimised": {
+     "status": "OPTIMAL",
+     "verified": true,
+     "fill_rate": 0.5894,
+     "total_cost": 1810649.65,
+     "unmet_units": 16271,
+     "holding_cost": 2174.58,
+     "supplier_hhi": 0.2169,
+     "units_bought": 24369,
+     "avg_lead_days": 18.0,
+     "suppliers_used": 11,
+     "transport_cost": 11943.8,
+     "high_risk_share": 0.6005,
+     "lost_sales_value": 1479998.5,
+     "procurement_cost": 1782738.15,
+     "top_supplier_share": 0.3231,
+     "expected_delay_cost": 13793.12,
+     "risk_score_weighted": 50.47,
+     "cost_incl_lost_sales": 3290648.15,
+     "pipeline_holding_cost": 0.0,
+     "single_source_products": 23
+    },
+    "orders_lost_in_held_plan": 137,
+    "products_without_supplier": [
+     19,
+     127,
+     208,
+     226,
+     303,
+     311,
+     502,
+     607,
+     627,
+     652,
+     666,
+     671,
+     677,
+     691,
+     715,
+     730,
+     743,
+     768,
+     777,
+     845,
+     858,
+     860,
+     982
+    ],
+    "network_single_source_products": 29,
+    "baseline_network_single_source_products": 29
+   },
+   "method_version": "sim-1.0",
+   "scenario_id": 60
+  },
+  {
+   "name": "Demand +20% with lead time +5 days",
+   "impact": [
+    {
+     "key": "cost_incl_lost_sales",
+     "kpi": "Procurement cost incl. lost sales",
+     "group": "cost",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 2540974.92,
+     "scenario": 3497302.68,
+     "reoptimised": 3097704.3,
+     "scenario_change": 956327.76,
+     "reoptimised_change": 556729.38
+    },
+    {
+     "key": "cost_incl_lost_sales",
+     "kpi": "Routing cost incl. lost sales",
+     "group": "cost",
+     "better": "lower",
+     "section": "routing",
+     "baseline": 1987607.48,
+     "scenario": 2628274.0,
+     "reoptimised": 2385128.98,
+     "scenario_change": 640666.52,
+     "reoptimised_change": 397521.5
+    },
+    {
+     "key": "avg_lead_days",
+     "kpi": "Average supply lead time (days)",
+     "group": "delivery_time",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 33.15,
+     "scenario": 38.15,
+     "reoptimised": 38.84,
+     "scenario_change": 5.0,
+     "reoptimised_change": 5.69
+    },
+    {
+     "key": "avg_days_per_delivered_unit",
+     "kpi": "Average days per delivered unit",
+     "group": "delivery_time",
+     "better": "lower",
+     "section": "routing",
+     "baseline": 36.78,
+     "scenario": 41.78,
+     "reoptimised": 41.78,
+     "scenario_change": 5.0,
+     "reoptimised_change": 5.0
+    },
+    {
+     "key": "fill_rate",
+     "kpi": "Requirement fill rate",
+     "group": "service_level",
+     "better": "higher",
+     "section": "procurement",
+     "baseline": 1.0,
+     "scenario": 0.8333,
+     "reoptimised": 0.9953,
+     "scenario_change": -0.1667,
+     "reoptimised_change": -0.0047
+    },
+    {
+     "key": "service_level",
+     "kpi": "Customer demand delivered",
+     "group": "service_level",
+     "better": "higher",
+     "section": "routing",
+     "baseline": 1.0,
+     "scenario": 0.8333,
+     "reoptimised": 1.0,
+     "scenario_change": -0.1667,
+     "reoptimised_change": 0.0
+    },
+    {
+     "key": "mean_stockout_probability",
+     "kpi": "Mean stockout probability (live stock)",
+     "group": "inventory",
+     "better": "lower",
+     "section": "inventory",
+     "baseline": 0.0907,
+     "scenario": 0.1274,
+     "reoptimised": null,
+     "scenario_change": 0.0367,
+     "reoptimised_change": null
+    },
+    {
+     "key": "expected_units_short",
+     "kpi": "Expected units short (live stock)",
+     "group": "inventory",
+     "better": "lower",
+     "section": "inventory",
+     "baseline": 350.6,
+     "scenario": 679.1,
+     "reoptimised": null,
+     "scenario_change": 328.5,
+     "reoptimised_change": null
+    },
+    {
+     "key": "pairs_without_source",
+     "kpi": "Live product-warehouse pairs with no supply path",
+     "group": "inventory",
+     "better": "lower",
+     "section": "inventory",
+     "baseline": 0,
+     "scenario": 0,
+     "reoptimised": null,
+     "scenario_change": 0,
+     "reoptimised_change": null
+    },
+    {
+     "key": "top_supplier_share",
+     "kpi": "Largest supplier's share of units",
+     "group": "supplier_dependency",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 0.2411,
+     "scenario": 0.2411,
+     "reoptimised": 0.2399,
+     "scenario_change": 0.0,
+     "reoptimised_change": -0.0012
+    },
+    {
+     "key": "single_source_products",
+     "kpi": "Products bought from one supplier",
+     "group": "supplier_dependency",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 44,
+     "scenario": 44,
+     "reoptimised": 36,
+     "scenario_change": 0,
+     "reoptimised_change": -8
+    },
+    {
+     "key": "risk_score_weighted",
+     "kpi": "Unit-weighted supplier risk score",
+     "group": "operational_risk",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 55.12,
+     "scenario": 55.12,
+     "reoptimised": 53.88,
+     "scenario_change": 0.0,
+     "reoptimised_change": -1.24
+    },
+    {
+     "key": "high_risk_share",
+     "kpi": "Share of units from high/critical-risk suppliers",
+     "group": "operational_risk",
+     "better": "lower",
+     "section": "procurement",
+     "baseline": 0.6261,
+     "scenario": 0.6261,
+     "reoptimised": 0.5899,
+     "scenario_change": 0.0,
+     "reoptimised_change": -0.0362
+    }
+   ],
+   "shocks": [
+    {
+     "pct": 20.0,
+     "type": "demand_change"
+    },
+    {
+     "days": 5,
+     "type": "lead_time_change",
+     "supplier": "all"
+    }
+   ],
+   "status": "ok",
+   "routing": {
+    "baseline": {
+     "status": "OPTIMAL",
+     "verified": true,
+     "lanes_used": 69,
+     "total_cost": 1987607.48,
+     "unmet_units": 0.0,
+     "unmet_value": 0.0,
+     "demand_units": 31112.0,
+     "service_level": 1.0,
+     "transport_cost": 66457.94,
+     "delivered_units": 31112.0,
+     "procurement_cost": 1921149.54,
+     "cost_incl_lost_sales": 1987607.48,
+     "avg_days_per_delivered_unit": 36.78
+    },
+    "scenario": {
+     "lanes_used": 69,
+     "total_cost": 1987607.48,
+     "unmet_units": 6222.4,
+     "unmet_value": 640666.52,
+     "demand_units": 37334.4,
+     "service_level": 0.8333,
+     "transport_cost": 66457.94,
+     "delivered_units": 31112.0,
+     "procurement_cost": 1921149.54,
+     "cost_incl_lost_sales": 2628274.0,
+     "avg_days_per_delivered_unit": 41.78
+    },
+    "model_size": {
+     "variables": 5213,
+     "constraints": 1942
+    },
+    "reoptimised": {
+     "status": "OPTIMAL",
+     "verified": true,
+     "lanes_used": 69,
+     "total_cost": 2385128.98,
+     "unmet_units": 0.0,
+     "unmet_value": 0.0,
+     "demand_units": 37334.4,
+     "service_level": 1.0,
+     "transport_cost": 79749.53,
+     "delivered_units": 37334.4,
+     "procurement_cost": 2305379.45,
+     "cost_incl_lost_sales": 2385128.98,
+     "avg_days_per_delivered_unit": 41.78
+    }
+   },
+   "windows": {
+    "inventory_as_of": "2018-01-29",
+    "procurement_and_routing": [
+     "2017-07-01",
+     "2017-10-01"
+    ]
+   },
+   "resolved": [
+    {
+     "pct": 20.0,
+     "type": "demand_change"
+    },
+    {
+     "days": 5,
+     "type": "lead_time_change",
+     "supplier": "all",
+     "suppliers_affected": 37
+    }
+   ],
+   "inventory": {
+    "method": "normal approximation of protection-period demand around the Phase 7 forecast; the same method for both columns",
+    "baseline": {
+     "pairs": 39,
+     "lost_sales_value": 23814.05,
+     "expected_units_short": 350.6,
+     "pairs_without_source": 0,
+     "pairs_stockout_ge_50pct": 2,
+     "mean_stockout_probability": 0.0907,
+     "pairs_below_reorder_point": 12,
+     "phase7_empirical_mean_stockout_probability": 0.0759
+    },
+    "scenario": {
+     "pairs": 39,
+     "lost_sales_value": 50863.5,
+     "expected_units_short": 679.1,
+     "pairs_without_source": 0,
+     "pairs_stockout_ge_50pct": 4,
+     "mean_stockout_probability": 0.1274,
+     "pairs_below_reorder_point": 14,
+     "pairs_with_longer_protection": 33
+    }
+   },
+   "runtime_s": 36.9,
+   "data_origin": "synthetic suppliers, prices, capacities, lanes, purchase orders and inventory (Phase 3); real customer demand (DataCo); cost rates marked ASSUMPTION in configs",
+   "procurement": {
+    "baseline": {
+     "status": "OPTIMAL",
+     "verified": true,
+     "fill_rate": 1.0,
+     "total_cost": 2540974.92,
+     "unmet_units": 0,
+     "holding_cost": 415.53,
+     "supplier_hhi": 0.1583,
+     "units_bought": 39630,
+     "avg_lead_days": 33.15,
+     "suppliers_used": 25,
+     "transport_cost": 24756.42,
+     "high_risk_share": 0.6261,
+     "lost_sales_value": 0.0,
+     "procurement_cost": 2497328.04,
+     "top_supplier_share": 0.2411,
+     "expected_delay_cost": 18474.94,
+     "risk_score_weighted": 55.12,
+     "cost_incl_lost_sales": 2540974.92,
+     "pipeline_holding_cost": 0.0,
+     "single_source_products": 44
+    },
+    "scenario": {
+     "fill_rate": 0.8333,
+     "total_cost": 2665747.93,
+     "unmet_units": 7927,
+     "holding_cost": 322.14,
+     "supplier_hhi": 0.1583,
+     "units_bought": 39630,
+     "avg_lead_days": 38.15,
+     "suppliers_used": 25,
+     "transport_cost": 24756.42,
+     "high_risk_share": 0.6261,
+     "lost_sales_value": 831554.75,
+     "procurement_cost": 2497328.04,
+     "top_supplier_share": 0.2411,
+     "expected_delay_cost": 143341.34,
+     "risk_score_weighted": 55.12,
+     "cost_incl_lost_sales": 3497302.68,
+     "pipeline_holding_cost": 0.0,
+     "single_source_products": 44
+    },
+    "model_size": {
+     "integer": 1326,
+     "variables": 1756,
+     "constraints": 2236
+    },
+    "reoptimised": {
+     "status": "OPTIMAL",
+     "verified": true,
+     "fill_rate": 0.9953,
+     "total_cost": 3069967.37,
+     "unmet_units": 224,
+     "holding_cost": 1043.12,
+     "supplier_hhi": 0.1448,
+     "units_bought": 47356,
+     "avg_lead_days": 38.84,
+     "suppliers_used": 25,
+     "transport_cost": 29833.0,
+     "high_risk_share": 0.5899,
+     "lost_sales_value": 27736.93,
+     "procurement_cost": 3009667.94,
+     "top_supplier_share": 0.2399,
+     "expected_delay_cost": 22569.54,
+     "risk_score_weighted": 53.88,
+     "cost_incl_lost_sales": 3097704.3,
+     "pipeline_holding_cost": 6853.77,
+     "single_source_products": 36
+    },
+    "orders_lost_in_held_plan": 0,
+    "products_without_supplier": [],
+    "network_single_source_products": 29,
+    "baseline_network_single_source_products": 29
+   },
+   "method_version": "sim-1.0",
+   "scenario_id": 61
+  }
+ ]
+}

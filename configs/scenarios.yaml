@@ -1,0 +1,39 @@
+# Phase 12: what-if scenario simulation (Module I, FR-I-1 to FR-I-3).
+# Every number is computed by deterministic models: the Phase 9 procurement MILP and routing LP
+# (OR-Tools) and the Phase 7 inventory position. No LLM is involved. Each scenario is reported three
+# ways (FR-I-3):
+#   baseline      the optimised plan under normal conditions
+#   scenario      the same plan, unchanged, with the shock applied (what breaks if nobody reacts)
+#   re-optimised  the solver re-run with the shock (the best response)
+# Procurement and routing cover the replan quarter of configs/optimization.yaml (Jul-Sep 2017);
+# inventory is the live position at the Phase 7 origin (2018-01-29).
+
+method_version: sim-1.0
+
+lost_sale_price_factor: 1.0     # ASSUMPTION: an undelivered unit costs its real list price (as in Phase 9)
+
+# shock bounds: a request outside them is refused
+limits:
+  demand_pct: [-90, 300]
+  transport_pct: [-90, 300]
+  lead_days: [-30, 120]
+
+# Who may send a re-optimised scenario plan for review, and who may approve it (four-eyes: the
+# approver must be a different person from the requester).
+submit_roles: [procurement_manager, logistics_manager, inventory_planner, executive, admin]
+
+templates:
+  - name: "Largest supplier unavailable"
+    shocks: [{type: supplier_unavailable, supplier: top_volume}]
+  - name: "Demand +20%"
+    shocks: [{type: demand_change, pct: 20}]
+  - name: "Transport cost +15%"
+    shocks: [{type: transport_cost_change, pct: 15}]
+  - name: "Busiest inbound lane unavailable"
+    shocks: [{type: route_unavailable, route: busiest_inbound}]
+  - name: "Supplier lead time +5 days"
+    shocks: [{type: lead_time_change, days: 5, supplier: all}]
+  - name: "Carrier CR-OCEAN unavailable"
+    shocks: [{type: route_unavailable, carrier: CR-OCEAN}]
+  - name: "Demand +20% with lead time +5 days"
+    shocks: [{type: demand_change, pct: 20}, {type: lead_time_change, days: 5, supplier: all}]

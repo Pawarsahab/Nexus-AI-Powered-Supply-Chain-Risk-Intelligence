@@ -139,6 +139,21 @@ python -m pytest
 
 Agents only call the 13 registered, typed, read-only tools in `backend/app/agents/tools.py`; the LLM never writes SQL. Every figure in an LLM answer must match a tool result and cite it as [T#], otherwise the answer is rewritten once and then replaced by a template answer built from the tool tables. Retries are bounded (2 per tool, 12 tool calls per question). When a question asks for action and the role allows it, the decision agent files pending rows in `app.approval_requests`; nothing else is written. Every run is stored in `app.agent_traces`. Without `GROQ_API_KEY` the agents use rules and template answers.
 
+## Phase 12: alerting and scenario simulation (Windows PowerShell)
+
+```powershell
+alembic -c backend/alembic.ini upgrade head   # alert history, runs, admin thresholds, scenario columns (0008)
+python scripts/run_alerts.py --replay --reset  # four weekly runs in January 2018 (deduplication and auto-resolve)
+python scripts/run_alerts.py --as-of 2018-01-29
+python scripts/run_scenarios.py               # the 7 templates in configs/scenarios.yaml (about 1-2 minutes)
+python scripts/run_scenarios.py --spec '{"name": "S-128 out", "shocks": [{"type": "supplier_unavailable", "supplier": "S-128"}]}'
+python scripts/phase12_report.py              # reports/phase12/phase12_report.md, .json and figures
+python scripts/agent.py --no-llm "What if demand increases by 20%?"
+python -m pytest
+```
+
+Seven alert rules (`backend/app/alerts/rules.py`) read only data before the as-of date and store their evidence with the thresholds used. One unresolved alert per fingerprint (type + entity + condition): a repeat updates it, an escalation reopens an acknowledged alert, and an alert closes itself after two runs without its condition. Thresholds come from `configs/alerts.yaml` and admin overrides in `app.alert_settings`; acknowledging, resolving and threshold changes check roles and are audited. Scenarios (`backend/app/simulation/`) re-use the Phase 9 solvers and report baseline, plan unchanged and re-optimised for cost, delivery time, service, inventory, supplier dependency and risk. A verified plan or an alert can be sent to `app.approval_requests`; `backend/app/approvals.py` decides requests by role and refuses self-approval.
+
 ## Data
 
 Primary dataset: DataCo SMART SUPPLY CHAIN FOR BIG DATA ANALYSIS (Constante, Silva, Pereira, 2019), Mendeley Data V5, doi:10.17632/8gx2fvg2k6.5, licensed CC BY 4.0. NEXUS modifies it (renaming, cleaning, dropping personal fields) and adds clearly labelled synthetic supply-side data. Real, synthetic and derived data are always kept apart and labelled.
