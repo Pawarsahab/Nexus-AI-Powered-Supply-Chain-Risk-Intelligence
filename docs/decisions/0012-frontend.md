@@ -14,7 +14,7 @@ and act through that API. No page may compute a business figure of its own or sh
    React Flow. Phase 1 left the map library open ("e.g. react-simple-maps"): the region map is drawn with
    `d3-geo` and `topojson-client` from the `world-atlas` file in the package, so it needs no map service, key or
    network call. SWR handles loading, caching and refresh.
-2. **The browser never holds a token.** It talks only to the Next.js server. `/api/session` logs in and keeps
+2. **Page scripts never see a token.** The browser talks only to the Next.js server. `/api/session` logs in and keeps
    both tokens in httpOnly, SameSite=Strict cookies; `/api/nexus/*` passes calls on to FastAPI with the token
    added. Because refresh tokens are single use and reuse revokes the login (ADR 0011), refreshes are
    single-flight: many calls at once share one refresh. Token endpoints cannot be reached through the proxy, and
