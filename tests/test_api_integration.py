@@ -531,3 +531,31 @@ def test_cors(client):
     assert ok.headers.get("access-control-allow-origin") == "http://localhost:3000"
     bad = client.options(f"{P}/kpis", headers={"Origin": "http://evil.example", "Access-Control-Request-Method": "GET"})
     assert "access-control-allow-origin" not in bad.headers
+
+
+def test_create_user_script_password_sources(monkeypatch):
+    """The script takes the password from stdin or the environment, works from any folder, and never prints it."""
+    import subprocess
+    import sys
+    from pathlib import Path
+    script = str(Path(__file__).resolve().parents[1] / "scripts" / "create_user.py")
+    pw = secrets.token_urlsafe(18)
+    emails = [f"apitest.cli{i}.{uuid.uuid4().hex[:8]}@example.com" for i in (1, 2, 3)]
+    env = {k: v for k, v in os.environ.items() if k != "NEXUS_NEW_USER_PASSWORD"}
+
+    def run(email, *extra, stdin="", **more):
+        return subprocess.run([sys.executable, script, "--email", email, "--role", "analyst", *extra], input=stdin,
+                              capture_output=True, text=True, timeout=90, env={**env, **more}, cwd=Path.home())
+    try:
+        a = run(emails[0], "--password-stdin", stdin=pw + "\n")
+        b = run(emails[1], NEXUS_NEW_USER_PASSWORD=pw)
+        weak = run(emails[2], NEXUS_NEW_USER_PASSWORD="short")
+        assert a.returncode == 0 and b.returncode == 0, a.stderr + b.stderr
+        assert weak.returncode != 0 and "not created" in weak.stderr
+        assert pw not in a.stdout + a.stderr + b.stdout + b.stderr
+        assert auth_svc.login(_engine, emails[1], pw, None, None)
+    finally:
+        ids = [x["user_id"] for x in q("SELECT user_id FROM app.users WHERE email = ANY(:e)", e=emails)]
+        with _engine.begin() as c:
+            c.execute(text("DELETE FROM app.audit_logs WHERE user_id = ANY(:u)"), {"u": ids})
+            c.execute(text("DELETE FROM app.users WHERE user_id = ANY(:u)"), {"u": ids})

@@ -160,7 +160,7 @@ Seven alert rules (`backend/app/alerts/rules.py`) read only data before the as-o
 pip install -r backend/requirements.txt
 alembic -c backend/alembic.ini upgrade head          # login columns and refresh tokens (0009)
 # put NEXUS_JWT_SECRET in .env first (see .env.example for how to generate one)
-python scripts/create_user.py --email you@example.com --role admin --name "Your Name"   # asks for the password
+python scripts/create_user.py --email you@example.com --role admin --name "Your Name"   # hidden password prompt; a password window in Git Bash or ISE
 uvicorn backend.app.main:app --port 8000             # Swagger UI at http://127.0.0.1:8000/docs
 python scripts/export_openapi.py                      # docs/api/openapi.json and docs/api/endpoints.md
 python scripts/api_benchmark.py --repeats 20          # reports/phase13/api_benchmark.md
