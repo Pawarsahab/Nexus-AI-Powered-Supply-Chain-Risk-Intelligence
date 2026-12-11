@@ -3,6 +3,7 @@
 from fastapi import APIRouter, Depends, Query
 
 from backend.app.api.deps import ALL, Principal, authorize, read_db
+from backend.app.core.errors import not_found
 from backend.app.api.query import GlobalFilters, Page, apply_filters, envelope, fetch, global_filters, order_by, \
     page_params, paged
 
@@ -27,6 +28,50 @@ def forecasts(f: GlobalFilters = Depends(global_filters), page: Page = Depends(p
     return paged(read_db(), sql, w, page, order, sort_label=label, filename="forecasts",
                  origin="derived from real demand (Phase 7); warehouse split uses synthetic warehouse links",
                  notes=["Accuracy of each model group is in /models (backtest WAPE), not averaged."])
+
+
+@router.get("/forecasts/products", summary="Forecast demand per product over 30, 60 and 90 days, with its model group (FR-E-3)")
+def forecast_products(f: GlobalFilters = Depends(global_filters), page: Page = Depends(page_params),
+                      p: Principal = Depends(authorize(*ALL))):
+    sql = """WITH f AS (SELECT product_id, forecast_origin,
+                               sum(yhat) FILTER (WHERE horizon_days <= 28)::float AS units_30d,
+                               sum(yhat) FILTER (WHERE horizon_days <= 63)::float AS units_60d,
+                               sum(yhat)::float AS units_90d
+                        FROM ml.inventory_forecasts
+                        WHERE warehouse_id IS NULL AND forecast_origin = (SELECT max(forecast_origin) FROM ml.inventory_forecasts)
+                        GROUP BY 1, 2),
+                  g AS (SELECT DISTINCT ON (product_id) product_id, segment, model_name FROM analytics.inventory_policy
+                        ORDER BY product_id, as_of_date DESC)
+             SELECT f.product_id, pr.name AS product_name, f.forecast_origin, g.segment, g.model_name, f.units_30d,
+                    f.units_60d, f.units_90d FROM f JOIN core.products pr USING (product_id) LEFT JOIN g USING (product_id)"""
+    w = apply_filters(f, {"product_id": "product_id"})
+    if page.q:
+        w.add("product_name ILIKE :q", q=f"%{page.q}%")
+    order, label = order_by(page.sort, {k: k for k in ("product_name", "units_30d", "units_60d", "units_90d", "segment")},
+                            "units_90d DESC, product_id")
+    return paged(read_db(), sql, w, page, order, sort_label=label, filename="forecast_products",
+                 origin="derived from real demand (Phase 7)",
+                 notes=["30, 60 and 90 days are forecast weeks 1-4, 1-9 and 1-13."])
+
+
+@router.get("/forecasts/{product_id}/series", summary="Weekly demand history (real) and the live forecast for one product")
+def forecast_series(product_id: int, weeks: int = Query(52, ge=4, le=160), p: Principal = Depends(authorize(*ALL))) -> dict:
+    db = read_db()
+    name = fetch(db, "SELECT name FROM core.products WHERE product_id = :p", {"p": product_id})
+    if not name:
+        raise not_found(f"product {product_id}")
+    origin = fetch(db, "SELECT max(forecast_origin) AS o FROM ml.inventory_forecasts", {})[0]["o"]
+    history = fetch(db, """SELECT w::date AS week, coalesce(sum(d.units), 0)::int AS units
+                           FROM generate_series(CAST(:o AS date) - 7 * CAST(:n AS int), CAST(:o AS date) - 7, interval '7 days') w
+                           LEFT JOIN core.demand_history d ON d.product_id = :p AND d.demand_date >= w AND d.demand_date < w + interval '7 days'
+                           GROUP BY 1 ORDER BY 1""", {"o": origin, "n": weeks, "p": product_id})
+    fc = fetch(db, """SELECT forecast_date AS week, yhat::float AS yhat, yhat_lower::float AS yhat_lower, yhat_upper::float AS yhat_upper
+                      FROM ml.inventory_forecasts WHERE product_id = :p AND warehouse_id IS NULL AND forecast_origin = :o
+                      ORDER BY forecast_date""", {"p": product_id, "o": origin})
+    return envelope({"product_id": product_id, "product_name": name[0]["name"], "forecast_origin": origin,
+                     "history": history, "forecast": fc},
+                    origin={"history": "real", "forecast": "derived (Phase 7)"},
+                    notes=[] if fc else ["No live forecast: this product had no demand in the post-break weeks."])
 
 
 @router.get("/inventory/policy", summary="Safety stock, reorder point, stockout probability and action per pair")

@@ -22,7 +22,7 @@ _SQL = """SELECT a.alert_id, a.alert_type, a.severity, a.priority::float AS prio
                  a.updated_at, a.last_seen_at, a.acknowledged_by, a.acknowledged_at, a.resolved_by, a.resolved_at,
                  a.resolution_note, a.rule_version
           FROM app.alerts a"""
-_ORIGIN = "per alert (evidence.data_origin); rules read only data up to the as-of date"
+_ORIGIN = "mixed: real orders and demand, synthetic supply side; each alert's evidence names its own source; rules read only data up to the as-of date"
 
 
 def _act(fn, *a):

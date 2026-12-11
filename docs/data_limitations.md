@@ -99,3 +99,12 @@ Each limitation lists what was measured, what it means for NEXUS, and how later 
 - **Meaning.** "Current" in every API response means 2018-01-29, not the real date. Filters that a table does
   not carry (for example risk category on order KPIs) are not applied and are listed under `ignored_filters`.
 - **Handling.** Every response carries `as_of` and `data_origin`; tests check both.
+
+## L18. What the web interface shows and does not show (Phase 14)
+
+- **Measured.** The region map uses 23 approximate region centres from `configs/synthetic.yaml`. Transfer volumes
+  between warehouses are not recorded. Stored delay scores cover only the January 2018 batch (2,037 shipments).
+- **Meaning.** A point on the map is not a facility. Dashed transfer lines in the network view have no thickness
+  scale. Shipments outside that batch have no stored score until one is asked for. Approving a proposal records a
+  decision; it does not send an order to any other system.
+- **Handling.** The pages say each of these where it matters, and every panel carries its data-source label.

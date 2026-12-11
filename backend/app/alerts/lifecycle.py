@@ -88,8 +88,10 @@ def set_threshold(engine: Engine, user_id: int, rule: str, key: str, value: floa
         value = float(value)
         if not value > 0:
             raise AlertError("thresholds must be positive")
-        if key.endswith(_UNIT) and value > 1:
-            raise AlertError(f"{key} is a share and must be at most 1")
+        if key.endswith(_UNIT):  # shares run to 1; min_risk_increase is in points of the 0-100 risk score
+            top = 1 if cfg["rules"][rule][key] <= 1 else 100
+            if value > top:
+                raise AlertError(f"{key} must be at most {top}")
         if isinstance(cfg["rules"][rule][key], int) and not value.is_integer():
             raise AlertError(f"{key} must be a whole number")
     old = thresholds(engine, cfg)[rule]

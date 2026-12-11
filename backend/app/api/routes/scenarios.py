@@ -34,11 +34,10 @@ def simulate(body: ScenarioIn, p: Principal = Depends(authorize(*BUSINESS))) -> 
 @router.get("", summary="Stored what-if scenarios")
 def list_scenarios(page: Page = Depends(page_params), p: Principal = Depends(authorize(*ALL))):
     w = Where()
-    w.add("scenario_type = 'what_if'")
     if page.q:
         w.add("name ILIKE :q", q=f"%{page.q}%")
     sql = """SELECT scenario_id, name, status, method_version, runtime_s::float AS runtime_s, created_by, created_at,
-                    parameters FROM app.scenario_simulations"""
+                    parameters FROM app.scenario_simulations WHERE scenario_type = 'what_if'"""
     order, label = order_by(page.sort, {k: k for k in ("created_at", "scenario_id", "name")}, "created_at DESC, scenario_id DESC")
     return paged(read_db(), sql, w, page, order, sort_label=label, origin="derived", filename="scenarios")
 

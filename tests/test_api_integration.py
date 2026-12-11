@@ -65,6 +65,7 @@ def client(app):
 
 @pytest.fixture(scope="module")
 def users():
+    first_trace = q("SELECT coalesce(max(trace_id), 0) AS t FROM app.agent_traces")[0]["t"]
     out = {r: new_user(r, r) for r in ROLES}
     yield out
     ids = [x["user_id"] for x in q("SELECT user_id FROM app.users WHERE email LIKE :p", p=f"%.{TAG}@%")]
@@ -75,6 +76,8 @@ def users():
         c.execute(text("DELETE FROM app.alert_events WHERE user_id = ANY(:u)"), {"u": ids})
         c.execute(text("DELETE FROM app.alert_settings WHERE updated_by = ANY(:u)"), {"u": ids})
         c.execute(text("UPDATE app.scenario_simulations SET created_by = NULL WHERE created_by = ANY(:u)"), {"u": ids})
+        c.execute(text("DELETE FROM app.agent_traces WHERE trace_id > :t AND question = 'What if demand increases by 20%?'"),
+                  {"t": first_trace})
         c.execute(text("DELETE FROM app.audit_logs WHERE user_id = ANY(:u)"), {"u": ids})
         c.execute(text("DELETE FROM app.users WHERE user_id = ANY(:u)"), {"u": ids})
 
@@ -559,3 +562,86 @@ def test_create_user_script_password_sources(monkeypatch):
         with _engine.begin() as c:
             c.execute(text("DELETE FROM app.audit_logs WHERE user_id = ANY(:u)"), {"u": ids})
             c.execute(text("DELETE FROM app.users WHERE user_id = ANY(:u)"), {"u": ids})
+
+
+# ------------------------------------------------------------------------------------------- Phase 14 additions
+
+def test_every_get_endpoint_answers(client, app, users):
+    """Calls each GET route without path parameters as an admin: no 5xx, and lists also search, sort and export."""
+    from backend.app.api.deps import api_routes
+    hd = h(client, users, "admin")
+    need = {"/network/paths": {"source": "S:1", "target": "R:Canada"}, "/network/disruption": {"carriers": "C:4"},
+            "/suppliers/compare": {"ids": [1, 2]}}
+    lists = 0
+    for method, path, _ in api_routes(app):
+        if method != "GET" or "{" in path:
+            continue
+        params = need.get(path.removeprefix(P), {})
+        r = client.get(path, headers=hd, params=params)
+        assert r.status_code == 200, (path, r.text[:200])
+        meta = r.json().get("meta", {}) if isinstance(r.json(), dict) else {}
+        if "page_size" in meta:
+            lists += 1
+            assert client.get(path, headers=hd, params={"q": "S-1"}).status_code == 200, path
+            assert client.get(path, headers=hd, params={"format": "csv"}).status_code == 200, path
+    assert lists >= 12
+
+
+def test_trend_and_regions(client, users):
+    hd = h(client, users, "executive")
+    m = client.get(f"{P}/kpis/trend?grain=month", headers=hd).json()["data"]
+    stored = client.get(f"{P}/kpis/monthly", headers=hd).json()["data"]
+    assert [(x["period"], x["shipments"], x["otd_pct"]) for x in m] == \
+           [(x["order_month"], x["total_shipments"], x["otd_pct"]) for x in stored]
+    w = client.get(f"{P}/kpis/trend?grain=week&market=Europe&product_id=1", headers=hd).json()
+    assert w["meta"]["applied_filters"] == {"market": "Europe"} and w["meta"]["ignored_filters"] == ["product_id"]
+    assert 0 < sum(x["shipments"] for x in w["data"]) < sum(x["shipments"] for x in m)
+    g = client.get(f"{P}/kpis/regions", headers=hd).json()["data"]
+    assert len(g) == 23 and sum(x["shipments"] for x in g) == sum(x["shipments"] for x in m)
+    assert all(-90 <= x["lat"] <= 90 and -180 <= x["lon"] <= 180 for x in g)
+    assert client.get(f"{P}/kpis/trend?grain=day", headers=hd).status_code == 422
+
+
+def test_supplier_method_compare_and_alternatives(client, users):
+    hd = h(client, users, "procurement_manager")
+    me = client.get(f"{P}/suppliers/method", headers=hd).json()["data"]
+    assert abs(sum(x["weight"] for x in me["reliability"].values()) - 1) < 1e-9
+    c = client.get(f"{P}/suppliers/compare", headers=hd, params={"ids": [15, 1, 15]}).json()["data"]
+    assert [x["supplier_id"] for x in c] == [15, 1] and 0 <= c[0]["kpis"]["otd"] <= 1
+    assert client.get(f"{P}/suppliers/compare", headers=hd, params={"ids": [1, 2, 3, 4, 5]}).status_code == 422
+    assert client.get(f"{P}/suppliers/compare", headers=hd, params={"ids": [99999]}).status_code == 404
+    a = client.get(f"{P}/suppliers/alternatives/502", headers=hd).json()["data"]
+    assert a and [x["risk_score"] for x in a] == sorted(x["risk_score"] for x in a)
+    assert client.get(f"{P}/suppliers/alternatives/999999", headers=hd).status_code == 404
+
+
+def test_forecast_products_and_series(client, users):
+    hd = h(client, users, "inventory_planner")
+    rows = client.get(f"{P}/forecasts/products?page_size=200", headers=hd).json()["data"]
+    assert rows and all(x["units_30d"] <= x["units_60d"] + 1e-9 <= x["units_90d"] + 2e-9 for x in rows)
+    s = client.get(f"{P}/forecasts/{rows[0]['product_id']}/series?weeks=30", headers=hd).json()["data"]
+    assert len(s["history"]) == 30 and len(s["forecast"]) == 13
+    assert s["history"][-1]["week"] < s["forecast"][0]["week"]
+    assert abs(sum(x["yhat"] for x in s["forecast"]) - rows[0]["units_90d"]) < 1e-6
+    assert client.get(f"{P}/forecasts/999999/series", headers=hd).status_code == 404
+
+
+def test_executive_report_and_pdf(client, users):
+    j = client.post(f"{P}/reports/executive", headers=h(client, users, "executive"), json={"use_llm": False})
+    assert j.status_code == 200 and j.json()["data"]["summary"] and len(j.json()["data"]["sections"]) >= 8
+    r = client.post(f"{P}/reports/executive/pdf", headers=h(client, users, "executive"), json={"use_llm": False})
+    assert r.status_code == 200 and r.headers["content-type"] == "application/pdf" and r.content[:5] == b"%PDF-"
+    assert client.post(f"{P}/reports/executive/pdf", headers=h(client, users, "inventory_planner"), json={}).status_code == 403
+
+
+def test_every_threshold_accepts_its_own_default(client, users):
+    """min_risk_increase (10 points) used to be refused as 'a share and must be at most 1'."""
+    hd = h(client, users, "admin")
+    d = client.get(f"{P}/alerts/settings", headers=hd).json()["data"]["defaults"]
+    for rule, keys in d.items():
+        for k, v in keys.items():
+            r = client.put(f"{P}/alerts/settings/{rule}/{k}", headers=hd, json={"value": v})
+            assert r.status_code == 200, (rule, k, r.text)
+            assert client.put(f"{P}/alerts/settings/{rule}/{k}", headers=hd, json={"value": None}).status_code == 200
+    assert client.put(f"{P}/alerts/settings/supplier_deterioration/min_risk_increase", headers=hd, json={"value": 101}).status_code in (409, 422)
+    assert client.put(f"{P}/alerts/settings/stockout_risk/high_probability", headers=hd, json={"value": 1.5}).status_code in (409, 422)

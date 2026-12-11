@@ -4,14 +4,14 @@
 
 NEXUS is an AI-powered supply chain risk intelligence platform: delay prediction, supplier risk, demand and inventory forecasting, network analytics, optimization, scenario simulation and an evidence-backed AI analyst. Every number comes from SQL, statistics, ML or a solver; the LLM only explains.
 
-> Status: **Phase 3 of 16 (database and data engineering)**. See `docs/progress.md`.
+> Status: **Phase 14 of 16 (Next.js frontend)**. See `docs/progress.md`.
 
 ## Repository layout
 
 ```
 backend/        FastAPI app (from Phase 3/13): api, core, database, schemas, services,
                 models, analytics, agents, graph, optimization, simulation, alerts, rag, jobs
-frontend/       Next.js app (Phase 14)
+frontend/       Next.js app: 13 pages over the API (see frontend/README.md)
 data/           raw/ (public, downloaded), staging/, processed/, synthetic/  -- not committed
 pipelines/      profiling (Phase 2), etl (Phase 3), eda (Phase 4)
 ml/             shipment_delay, supplier_risk, demand_forecasting, evaluation
@@ -161,13 +161,33 @@ pip install -r backend/requirements.txt
 alembic -c backend/alembic.ini upgrade head          # login columns and refresh tokens (0009)
 # put NEXUS_JWT_SECRET in .env first (see .env.example for how to generate one)
 python scripts/create_user.py --email you@example.com --role admin --name "Your Name"   # hidden password prompt; a password window in Git Bash or ISE
-uvicorn backend.app.main:app --port 8000             # Swagger UI at http://127.0.0.1:8000/docs
+python -m uvicorn backend.app.main:app --port 8001   # Swagger UI at http://127.0.0.1:8001/docs
 python scripts/export_openapi.py                      # docs/api/openapi.json and docs/api/endpoints.md
 python scripts/api_benchmark.py --repeats 20          # reports/phase13/api_benchmark.md
 python -m pytest
 ```
 
-58 endpoints under `/api/v1` (`docs/api/endpoints.md`) wrap the Phase 4-12 services: KPIs, shipments and live delay scores, suppliers, forecasts and inventory, the network graph, optimisation runs and decisions, document questions, the multi-agent analyst and its traces, the executive report, alerts, scenarios, approvals, models, users and the audit log. Login gives a 15-minute access token and a rotating refresh token; every route declares its roles and the app will not start if one does not. Lists share one envelope with pagination, whitelisted sorting, search, CSV export, the filters applied and ignored, the data origin and the as-of date. Decisions in ADR 0011.
+66 endpoints under `/api/v1` (`docs/api/endpoints.md`) wrap the Phase 4-12 services: KPIs, shipments and live delay scores, suppliers, forecasts and inventory, the network graph, optimisation runs and decisions, document questions, the multi-agent analyst and its traces, the executive report, alerts, scenarios, approvals, models, users and the audit log. Login gives a 15-minute access token and a rotating refresh token; every route declares its roles and the app will not start if one does not. Lists share one envelope with pagination, whitelisted sorting, search, CSV export, the filters applied and ignored, the data origin and the as-of date. Decisions in ADR 0011.
+
+## Phase 14: web interface (Windows PowerShell)
+
+Terminal 1, from the repository root (Docker must be running):
+
+```powershell
+docker compose up -d
+.venv\Scripts\python.exe -m uvicorn backend.app.main:app --port 8001
+```
+
+Terminal 2:
+
+```powershell
+cd frontend
+npm install
+npm run build
+npm start                     # http://localhost:3001, log in with your NEXUS account
+```
+
+Pages: overview, shipments, suppliers, network, forecasting, inventory, optimization, scenarios, AI analyst, alerts, approvals, models and settings. Every page reads from the API and names the source of its data. Checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run e2e`. Decisions in ADR 0012.
 
 ## Data
 

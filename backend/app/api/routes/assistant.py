@@ -3,10 +3,14 @@ report. Answers come from the Phase 10 and 11 code: tools are read-only and type
 data, numbers and citations are checked (NFR-SEC-7). Without GROQ_API_KEY every endpoint still answers
 (extractive passages or rule-based plans and templates, NFR-REL-2)."""
 
-from fastapi import APIRouter, Depends, Query
+import tempfile
+from pathlib import Path
+
+from fastapi import APIRouter, Depends, Response
 
 from backend.app.agents.graph import run_agent
 from backend.app.agents.report import build as build_report
+from backend.app.agents.report import write_pdf
 from backend.app.api.deps import ALL, Principal, authorize, rate_limit, read_db, write_db
 from backend.app.api.query import Page, Where, envelope, fetch, order_by, page_params, paged
 from backend.app.core.errors import forbidden, not_found
@@ -85,12 +89,24 @@ def trace(trace_id: int, p: Principal = Depends(authorize(*ALL))) -> dict:
 @router.post("/reports/executive", dependencies=[Depends(rate_limit("ai"))],
              summary="Build the executive risk report (markdown and its tables)")
 def executive_report(body: ReportIn, p: Principal = Depends(authorize("executive", "analyst", "admin"))) -> dict:
-    rep = build_report(read_db(), runtime.config("agents.yaml"), _client(body.use_llm))
+    rep = build_report(write_db(), runtime.config("agents.yaml"), _client(body.use_llm))
     sections = [{"title": t, "tool": r["tool"], "data_origin": r["data_origin"], "as_of": r.get("as_of"),
                  "cols": r.get("cols"), "rows": r.get("rows"), "notes": r.get("notes")} for t, r in rep["sections"]]
     return envelope({"markdown": rep["markdown"], "summary": rep["summary"], "summary_source": rep["summary_source"],
                      "sections": sections, "notes": rep["notes"], "latency_ms": rep["latency_ms"]},
                     origin="per section (data_origin)")
+
+
+@router.post("/reports/executive/pdf", dependencies=[Depends(rate_limit("ai"))], response_class=Response,
+             summary="The executive risk report as a PDF download (FR-G-6)")
+def executive_report_pdf(body: ReportIn, p: Principal = Depends(authorize("executive", "analyst", "admin"))) -> Response:
+    rep = build_report(write_db(), runtime.config("agents.yaml"), _client(body.use_llm))
+    with tempfile.TemporaryDirectory() as d:
+        f = Path(d) / "report.pdf"
+        write_pdf(rep, f)
+        data = f.read_bytes()
+    return Response(data, media_type="application/pdf",
+                    headers={"Content-Disposition": 'attachment; filename="nexus_executive_risk_report.pdf"'})
 
 
 @router.get("/knowledge/queries", summary="Recent document questions and how they were answered")
