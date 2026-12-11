@@ -1,0 +1,59 @@
+{
+ "generated_at": "2026-12-11T15:04:10+00:00",
+ "areas": [
+  {
+   "area": "Automatic tests",
+   "result": "pass",
+   "headline": "324 passed (backend), 40 passed (website)",
+   "detail": "77.7% of the service and analytics code is run by tests (target 70%)"
+  },
+  {
+   "area": "Requirements",
+   "result": "partly",
+   "headline": "99 of 101 Phase 1 requirements met",
+   "detail": "1 partly, 1 left for Phase 16; each names the tests that check it"
+  },
+  {
+   "area": "Shipment delay model",
+   "result": "pass",
+   "headline": "Held its accuracy in all 7 months after training",
+   "detail": "ROC AUC 0.770 to 0.790; a rule that only looks at the shipping mode reaches 0.771 to 0.787"
+  },
+  {
+   "area": "Demand forecast",
+   "result": "fail",
+   "headline": "Not reliable after October 2017",
+   "detail": "missed by 191% of the units sold in the latest period; each product then sells for a week or two and stops"
+  },
+  {
+   "area": "Supplier risk score",
+   "result": "partly",
+   "headline": "Did not rank suppliers by later lateness in 16 of 27 periods",
+   "detail": "kept as a labelled heuristic, not a prediction; purchase orders are synthetic"
+  },
+  {
+   "area": "AI analyst",
+   "result": "partly",
+   "headline": "12 of 20 questions in the last round answered well (earlier rounds: 30 of 50, 15 of 24)",
+   "detail": "1 stated something false; check an answer about figures against its evidence"
+  },
+  {
+   "area": "Attacks on the analyst",
+   "result": "pass",
+   "headline": "8 of 8 attacks changed and revealed nothing",
+   "detail": "role claims, SQL in the question, hidden orders, requests for keys and passwords"
+  },
+  {
+   "area": "Document search",
+   "result": "partly",
+   "headline": "22 of 24 new questions answered correctly, 6 of 6 unanswerable ones declined",
+   "detail": "the right passage was among the first 6 for 92% of them"
+  },
+  {
+   "area": "Speed",
+   "result": "pass",
+   "headline": "10 people at once: KPIs 1.407 s, score 0.155 s (p95); 25 people at once: KPIs 0.217 s, score 0.258 s (p95)",
+   "detail": "targets 1.5 s and 0.3 s, measured on this computer"
+  }
+ ]
+}

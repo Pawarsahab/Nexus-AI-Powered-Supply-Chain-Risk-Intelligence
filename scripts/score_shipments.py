@@ -18,9 +18,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from backend.app.database.session import get_engine  # noqa: E402
-from ml.shipment_delay.registry import load  # noqa: E402
-from ml.shipment_delay.scoring import run_batch, score_shipments  # noqa: E402
+from backend.app.database.session import get_engine
+from ml.shipment_delay.registry import load
+from ml.shipment_delay.scoring import run_batch, score_shipments
 
 
 def main() -> None:

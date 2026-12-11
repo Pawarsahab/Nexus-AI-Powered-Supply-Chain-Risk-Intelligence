@@ -26,7 +26,7 @@ export function buildUrl(path: string, params?: Params): string {
   return `/api/nexus${path}${s ? `?${s}` : ""}`;
 }
 
-async function toError(r: Response): Promise<ApiError> {
+export async function toError(r: Response): Promise<ApiError> {
   type Body = { error?: { code?: string; message?: string; details?: { field?: string; message?: string }[] }; request_id?: string };
   const b = (await r.json().catch(() => ({}))) as Body;
   const wait = r.headers.get("retry-after");
@@ -43,7 +43,7 @@ export function hardGo(url: string): void {
   window.location.assign(url);
 }
 
-function leaveForLogin(): void {
+export function leaveForLogin(): void {
   if (typeof window === "undefined" || window.location.pathname === "/login") return;
   const next = window.location.pathname + window.location.search;
   hardGo(`/login?ended=1&next=${encodeURIComponent(next)}`);

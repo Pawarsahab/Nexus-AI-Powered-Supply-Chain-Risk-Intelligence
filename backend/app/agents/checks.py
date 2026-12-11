@@ -71,6 +71,21 @@ def supported(v: float, tol: float, pct: bool, allowed: list[float]) -> bool:
     return False
 
 
+# Numbers the user wrote as a name for something ("order #45231", "SKU 12345", "S-115-789"), not as an amount.
+_ID = re.compile(r"(?:#\s*|\b(?:sku|item|po|order|shipment|product|warehouse|invoice|number|no\.)[\s#:-]*|[A-Za-z]-)(\d[\d-]*)", re.I)
+_WINDOW = re.compile(r"\b(\d+)[\s-]*(?:day|week|month|hour|year)s?\b", re.I)
+
+
+def without_names(line: str, question: str) -> str:
+    """The line without the identifiers and time spans ("30-day") that it repeats from the question. An answer may say
+    "there is no order #45231" without a source; every other number still needs one."""
+    q = normalise(question)
+    names = {m.group(1).strip("-") for rx in (_ID, _WINDOW) for m in rx.finditer(q)}
+    for n in sorted(names, key=len, reverse=True):
+        line = re.sub(rf"(?:(?<=#)|(?<=-)|(?<![\w.,])){re.escape(n)}(?![\d.,]*\d|\s*%)", " ", line)
+    return line
+
+
 def check(answer: str, results: list[dict], question: str) -> list[str]:
     """Problems with a drafted answer; empty means it passes. `results` are the compact tool results (T1..Tn)."""
     ans = normalise(answer)
@@ -81,7 +96,7 @@ def check(answer: str, results: list[dict], question: str) -> list[str]:
         if not 1 <= t <= n:
             probs.append(f"cites T{t}, which does not exist")
     for line in [ln for ln in ans.splitlines() if ln.strip()]:
-        nums = [(w, v, tol, p) for w, v, tol, p in written_numbers(line)
+        nums = [(w, v, tol, p) for w, v, tol, p in written_numbers(without_names(line, normalise(question)))
                 if not (float(v).is_integer() and "." not in w and not p and (v <= 10 or 1990 <= v <= 2100))]
         bad = [w for w, v, tol, p in nums if not supported(v, tol, p, allowed)]
         if bad:

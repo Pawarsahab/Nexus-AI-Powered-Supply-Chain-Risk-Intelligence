@@ -123,7 +123,7 @@ def required_roles(dependant) -> tuple[str, ...] | None:
     return None
 
 
-def api_routes(app) -> list[tuple[str, str, tuple[str, ...] | None]]:
+def api_routes(app) -> list[tuple[str, str | None, tuple[str, ...] | None]]:
     """(method, full path, roles) for every API route. FastAPI 0.16x keeps included routers as
     nested objects, so the routes are walked through iter_route_contexts rather than app.routes."""
     from fastapi.routing import APIRoute

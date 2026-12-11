@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  Activity, BellRing, Boxes, ChartNoAxesCombined, ClipboardCheck, FlaskConical, Factory, LayoutDashboard, LogOut, Menu, MessagesSquare, Moon,
+  Activity, BellRing, Boxes, ChartNoAxesCombined, ClipboardCheck, FlaskConical, Factory, Gauge, LayoutDashboard, LogOut, Menu, MessagesSquare, Moon,
   Settings, Sun, Truck, Waypoints, Workflow, X, type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -9,7 +9,7 @@ import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { hardGo, request } from "@/lib/api";
 import { useApi, useFilters, useMe, useTheme } from "@/lib/hooks";
-import { PRIMARY, ROLE_LABEL } from "@/lib/roles";
+import { can, PRIMARY, ROLE_LABEL } from "@/lib/roles";
 import { cx, ErrorNote, ToastProvider } from "./ui";
 
 const PAGES: { href: string; label: string; icon: LucideIcon }[] = [
@@ -25,6 +25,7 @@ const PAGES: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/alerts", label: "Alerts", icon: BellRing },
   { href: "/approvals", label: "Approvals", icon: ClipboardCheck },
   { href: "/models", label: "Models", icon: Activity },
+  { href: "/monitoring", label: "Monitoring", icon: Gauge },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
@@ -54,8 +55,9 @@ export function Shell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const urgent = alerts.data?.filter((a) => a.severity === "critical" || a.severity === "high").reduce((s, a) => s + a.n, 0) ?? 0;
   const mine = user ? PRIMARY[user.role] : [];
-  const yours = PAGES.filter((p) => mine.includes(p.href));
-  const rest = PAGES.filter((p) => !mine.includes(p.href));
+  const pages = PAGES.filter((p) => p.href !== "/monitoring" || can(user?.role, "monitoring"));
+  const yours = pages.filter((p) => mine.includes(p.href));
+  const rest = pages.filter((p) => !mine.includes(p.href));
 
   const logout = async () => {
     await request("DELETE", "/api/session").catch(() => {});

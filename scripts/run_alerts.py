@@ -14,10 +14,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sqlalchemy import text  # noqa: E402
+from sqlalchemy import text
 
-from backend.app.alerts import engine as E  # noqa: E402
-from backend.app.database.session import get_engine  # noqa: E402
+from backend.app.alerts import engine as E
+from backend.app.database.session import get_engine
 
 
 def main() -> None:

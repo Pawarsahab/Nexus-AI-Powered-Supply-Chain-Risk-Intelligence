@@ -17,7 +17,7 @@ import json
 import logging
 import sys
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import yaml
@@ -74,7 +74,7 @@ def download_dataset(key: str, spec: dict) -> None:
         "title": spec.get("title"),
         "licence": spec.get("licence"),
         "landing_page": spec.get("landing_page"),
-        "downloaded_at": datetime.now(timezone.utc).isoformat(),
+        "downloaded_at": datetime.now(UTC).isoformat(),
         "files": [],
     }
     for f in files:

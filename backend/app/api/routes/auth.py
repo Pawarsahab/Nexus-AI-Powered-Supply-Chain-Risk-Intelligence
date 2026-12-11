@@ -42,7 +42,7 @@ def logout(body: RefreshIn, p: Principal = Depends(authorize(*ALL))) -> dict:
 
 
 @router.get("/me", response_model=UserOut, summary="The current user")
-def me(p: Principal = Depends(authorize(*ALL))) -> dict:
+def me(p: Principal = Depends(authorize(*ALL))) -> dict | None:
     return svc.get_user(write_db(), p.user_id)
 
 

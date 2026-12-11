@@ -102,7 +102,7 @@ def single_points_of_failure(G: nx.MultiDiGraph) -> dict:
     (one carrier and mode) is a single lane of failure; one with parallel lanes fails only if the whole
     node pair is lost."""
     D = collapse(flow_graph(G))
-    U = nx.Graph()
+    U: nx.Graph = nx.Graph()
     U.add_nodes_from(D.nodes(data=True))
     for u, v, d in D.edges(data=True):
         if U.has_edge(u, v):

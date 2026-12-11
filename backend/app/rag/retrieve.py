@@ -164,5 +164,5 @@ def search(engine: Engine, question: str, role: str, cfg: dict, emb: LsaEmbedder
 
 def readable_doc_types(engine: Engine, role: str) -> list[str]:
     with engine.connect() as c:
-        return c.execute(text("SELECT DISTINCT doc_type FROM rag.documents WHERE :r = ANY(access_roles) ORDER BY 1"),
-                         {"r": role}).scalars().all()
+        return list(c.execute(text("SELECT DISTINCT doc_type FROM rag.documents WHERE :r = ANY(access_roles) ORDER BY 1"),
+                              {"r": role}).scalars())

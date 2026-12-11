@@ -1,17 +1,18 @@
 """Shipment intelligence (Module B): shipments with their stored delay predictions, a shipment's
 events, and live scoring by the production delay model (FR-B-7)."""
 
+import logging
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Query
 
 from backend.app.api.deps import ALL, Principal, authorize, read_db
-from backend.app.api.query import GlobalFilters, Page, apply_filters, envelope, fetch, global_filters, order_by, \
-    page_params, paged
-from backend.app.core.errors import not_found
+from backend.app.api.query import GlobalFilters, Page, apply_filters, envelope, fetch, global_filters, order_by, page_params, paged
+from backend.app.core.errors import ApiError, not_found
 from backend.app.services import runtime
 
 router = APIRouter(prefix="/shipments", tags=["shipments"])
+log = logging.getLogger("nexus.api")
 
 ModelName = Literal["shipment_delay", "shipment_delay_demo"]
 
@@ -82,7 +83,11 @@ def score(shipment_id: int, model: ModelName = Query("shipment_delay"), p: Princ
     feats = runtime.delay_features(db)
     if shipment_id not in feats.index:
         raise not_found(f"shipment {shipment_id}")
-    model_id, bundle = runtime.delay_model(db, model)
+    try:
+        model_id, bundle = runtime.delay_model(db, model)
+    except (LookupError, OSError):       # no production version, or its file is missing
+        log.exception("delay model could not be loaded")
+        raise ApiError(503, "the delay model is not available") from None
     row = bundle.score(feats.loc[[shipment_id]]).iloc[0].to_dict()
     meta = fetch(db, "SELECT name, version, stage, trained_at FROM ml.model_registry WHERE model_id = :m", {"m": model_id})[0]
     notes = ["Live score from features known at order time; not stored."]

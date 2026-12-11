@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from typing import Annotated, Literal, Union
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -49,7 +49,7 @@ class LeadTimeChange(_S):
     supplier: str = Field(default="all", pattern=r"^(S-\d{3}|all)$")
 
 
-Shock = Annotated[Union[SupplierUnavailable, DemandChange, TransportCostChange, RouteUnavailable, LeadTimeChange],
+Shock = Annotated[SupplierUnavailable | DemandChange | TransportCostChange | RouteUnavailable | LeadTimeChange,
                   Field(discriminator="type")]
 
 
@@ -74,7 +74,7 @@ def apply_limits(spec: ScenarioSpec, cfg: dict) -> None:
     lim = cfg["limits"]
     for s in spec.shocks:
         rng = {"demand_change": lim["demand_pct"], "transport_cost_change": lim["transport_pct"]}.get(s.type)
-        if rng and not rng[0] <= s.pct <= rng[1]:
+        if isinstance(s, DemandChange | TransportCostChange) and rng and not rng[0] <= s.pct <= rng[1]:
             raise ValueError(f"{s.type} pct must be within {rng}")
         if s.type == "lead_time_change" and not lim["lead_days"][0] <= s.days <= lim["lead_days"][1]:
             raise ValueError(f"lead_time_change days must be within {lim['lead_days']}")

@@ -107,14 +107,14 @@ class GlobalLGB:
         cols += [age, np.log(scale), np.full(n, h, float), np.full(n, target_week.isocalendar().week, float),
                  np.full(n, target_week.month, float), np.full(n, float(target_week >= brk))]
         X = np.column_stack(cols)
-        for i, lag in enumerate(self.lcfg["lags"]):        # lags as a share of scale (scale-free)
+        for i, _lag in enumerate(self.lcfg["lags"]):       # lags as a share of scale (scale-free)
             X[:, i] = X[:, i] / scale
         for j in range(len(self.lcfg["rolling"]) + 1):
             X[:, len(self.lcfg["lags"]) + j] /= scale
         return X, scale
 
     def fit(self, values: np.ndarray, weeks: pd.DatetimeIndex, origin_idx: int, brk: pd.Timestamp,
-            active: np.ndarray) -> "GlobalLGB":
+            active: np.ndarray) -> GlobalLGB:
         """Train on every past origin t' and horizon h whose target week t'+h-1 < origin_idx.
         `active`: (series, weeks) bool, True where the series had demand in the 8 weeks before that week."""
         H = self.cfg["horizon_weeks"]
@@ -141,6 +141,8 @@ class GlobalLGB:
 
     def predict(self, values: np.ndarray, weeks: pd.DatetimeIndex, origin_idx: int, brk: pd.Timestamp) -> np.ndarray:
         """(series, H) forecasts for the origin. `weeks` must extend H weeks past the origin."""
+        if self.model is None:
+            raise RuntimeError("predict() needs fit() first")
         H = self.cfg["horizon_weeks"]
         out = np.zeros((values.shape[0], H))
         for h in range(1, H + 1):

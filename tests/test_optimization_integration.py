@@ -18,9 +18,9 @@ except Exception:
 
 pytestmark = pytest.mark.skipif(not _ready, reason="no optimisation runs (run scripts/optimize_supply_chain.py)")
 
-from backend.app.analytics.kpis import optimization_kpis  # noqa: E402
-from backend.app.optimization import store as S  # noqa: E402
-from backend.app.optimization.data import load_config  # noqa: E402
+from backend.app.analytics.kpis import optimization_kpis
+from backend.app.optimization import store as S
+from backend.app.optimization.data import load_config
 
 OUT = Path(__file__).resolve().parents[1] / "reports" / "phase9"
 

@@ -95,7 +95,8 @@ def apply_shocks(ctx: dict, spec) -> dict:
     req = ctx["req"].copy()
     sup_code = net["suppliers"].set_index("code")["supplier_id"]
     plan0 = ctx["proc"]["plan"]
-    factor, removed_sup, removed_routes, lead = 1.0, set(), set(), {}
+    factor, removed_sup, removed_routes = 1.0, set(), set()
+    lead: dict = {}
     resolved = []
     for s in spec.shocks:
         if s.type == "supplier_unavailable":
@@ -174,7 +175,7 @@ def _dependency(plan: pd.DataFrame) -> dict:
 
 
 def _proc_view(plan, req, opts, price, wpm, extra_delay=0.0, pipeline=0.0, status=None, verified=None) -> dict:
-    ev = P.evaluate(plan, req, opts, wpm) if len(plan) else {
+    ev: dict = P.evaluate(plan, req, opts, wpm) if len(plan) else {
         "units": 0, "procurement_cost": 0.0, "transport_cost": 0.0, "expected_delay_cost": 0.0, "holding_cost": 0.0,
         "total_cost": 0.0, "fill_rate": 0.0, "avg_lead_days": None, "risk_score_weighted": None, "high_risk_share": 0.0}
     cov = P.coverage(plan, req)

@@ -98,7 +98,7 @@ def write(engine: Engine, out_dir: Path) -> Path:
     as_of = date.fromisoformat(cfg["as_of"])
     runs = _q(engine, "SELECT as_of_date, rules, counts, errors FROM app.alert_runs WHERE as_of_date < '2030-01-01' ORDER BY run_id")
     for k in ("created", "updated", "unchanged", "escalated", "deescalated", "auto_resolved", "missed"):
-        runs[k] = runs["counts"].map(lambda c: c.get(k, 0))
+        runs[k] = runs["counts"].map(lambda c, k=k: c.get(k, 0))
     runs["updated_all"] = runs["updated"] + runs["escalated"] + runs["deescalated"]
     runs["fired"] = runs["created"] + runs["updated_all"] + runs["unchanged"]
     alerts = pd.DataFrame(list_alerts(engine, status="unresolved", limit=500))

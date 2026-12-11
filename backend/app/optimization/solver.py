@@ -137,7 +137,7 @@ def _solve(m: Model, cfg: dict, drop_groups=(), elastic: bool = False) -> Result
 def diagnose(m: Model, cfg: dict) -> dict:
     """Explain an infeasible model: the constraints that need slack and a minimal set of conflicting groups."""
     el = _solve(m, cfg, elastic=True)
-    out = {"elastic_status": el.status, "total_slack": round(el.objective, 4) if el.ok else None,
+    out = {"elastic_status": el.status, "total_slack": round(el.objective, 4) if el.ok and el.objective is not None else None,
            "slack_is_minimal": el.status == "OPTIMAL",
            "constraints_needing_slack": (el.diagnosis or {}).get("slack", [])}
     groups = m.groups()

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { HBars } from "@/components/charts";
 import { AnyRows, plain } from "@/components/data";
+import { ModelHealthPanel } from "@/components/monitoring";
 import { Table } from "@/components/table";
 import { Drawer, Empty, Facts, Load, Note, PageHeader, Panel, riskTone, Status, Tag } from "@/components/ui";
 import { day, dec, int, share, stamp, words } from "@/lib/format";
@@ -33,6 +34,7 @@ export default function Models() {
             ]} />}
           </Load></div>
         </Panel>
+        <ModelHealthPanel />
         {delay && <DelayModel id={delay.model_id} />}
         <Load q={b} h={320} empty="No batch reports yet. Run scripts/score_shipments.py to make one.">{(d) => <Batches list={d} origin={b.meta?.data_origin} />}</Load>
       </div>
@@ -94,7 +96,7 @@ function Batches({ list, origin }: { list: Batch[]; origin: unknown }) {
           <h3 className="text-[13px] font-semibold">Feature drift (PSI)</h3>
           <p className="mb-2 text-[13px] text-ink-2">Above 0.2, shown in orange, the feature no longer looks like the training data.</p>
           {psi.length ? <div style={{ height: 24 * psi.length }}><HBars rows={psi} name="name" value="v" width={170} fmt={(v) => dec(v, v < 1 ? 3 : 1)} label="PSI" colorOf={(r) => (r.v > 0.2 ? "var(--s2)" : "var(--s1)")} /></div> : <Empty>This batch stored no drift figures.</Empty>}
-          {!!b.drift?.features_psi_over_0_2.length && <div className="mt-3"><Note tone="warn">{b.drift.features_psi_over_0_2.length} features drifted. The order pattern in the data changes sharply from October 2017, so this is expected; shipping mode, which drives the score, has not drifted.</Note></div>}
+          {!!b.drift?.features_psi_over_0_2.length && <div className="mt-3"><Note tone="warn">{b.drift.features_psi_over_0_2.length} features drifted in this batch. Model health above shows whether that cost any accuracy.</Note></div>}
         </div>
       </div>
     </Panel>

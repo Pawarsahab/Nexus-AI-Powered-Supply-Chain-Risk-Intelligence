@@ -8,11 +8,10 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import pandas as pd  # noqa: E402
+import pandas as pd
 
-from ml.supplier_risk.report import _md  # noqa: E402
-from pipelines.eda.charts import BLUE, GRID, INK_2, _frame, _save  # noqa: E402
+from ml.supplier_risk.report import _md
+from pipelines.eda.charts import BLUE, GRID, INK_2, _frame, _save
 
 GREY = "#b8b8b8"
 

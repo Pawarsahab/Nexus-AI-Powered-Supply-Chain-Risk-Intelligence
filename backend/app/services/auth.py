@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 
 from sqlalchemy import Engine, text
 
@@ -55,15 +55,13 @@ def login(engine: Engine, email: str, password: str, ip: str | None = None, agen
     """Failed attempts are recorded in their own committed transaction before the error is raised."""
     s = get_api_settings()["auth"]
     email = (email or "").strip().lower()
-    fail: str | None = None
     with engine.begin() as c:
         u = c.execute(text("SELECT * FROM app.users WHERE email = :e FOR UPDATE"), {"e": email}).mappings().first()
         ok = sec.verify_password(u["password_hash"] if u else None, password or "")
         if u is None:
-            fail = "unknown"
+            pass
         elif u["locked_until"] and u["locked_until"] > datetime.now(UTC):
             audit(c, u["user_id"], "login_blocked_locked", "user", u["user_id"], {"ip": ip})
-            fail = "locked"
         elif not ok:
             fails = u["failed_logins"] + 1
             lock = fails >= s["max_failed_logins"]
@@ -72,10 +70,8 @@ def login(engine: Engine, email: str, password: str, ip: str | None = None, agen
                               WHERE user_id = :u"""), {"n": 0 if lock else fails, "l": lock, "m": int(s["lockout_minutes"]),
                                                        "u": u["user_id"]})
             audit(c, u["user_id"], "login_failed", "user", u["user_id"], {"ip": ip, "locked": lock})
-            fail = "password"
         elif not u["is_active"]:
             audit(c, u["user_id"], "login_blocked_inactive", "user", u["user_id"], {"ip": ip})
-            fail = "inactive"
         else:
             if sec.needs_rehash(u["password_hash"]):
                 c.execute(text("UPDATE app.users SET password_hash = :h WHERE user_id = :u"),
@@ -182,7 +178,7 @@ def update_user(engine: Engine, user_id: int, actor_id: int, role: str | None = 
         if not changes:
             return _public(u)
         sets = ", ".join(f"{k} = :{k}" for k in changes)
-        new = c.execute(text(f"UPDATE app.users SET {sets} WHERE user_id = :u RETURNING *"),  # noqa: S608 - keys are fixed
+        new = c.execute(text(f"UPDATE app.users SET {sets} WHERE user_id = :u RETURNING *"),
                         {**changes, "u": user_id}).mappings().one()
         revoked = 0
         if ("role" in changes and role != u["role"]) or is_active is False:

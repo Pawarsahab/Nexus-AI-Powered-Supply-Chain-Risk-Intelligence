@@ -9,11 +9,10 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
+import numpy as np
+import pandas as pd
 
-from pipelines.eda.charts import BLUE, INK_2, ORANGE, _frame, _save  # noqa: E402
+from pipelines.eda.charts import BLUE, INK_2, ORANGE, _frame, _save
 
 KEYS = ["accuracy", "precision", "recall", "f1", "pr_auc", "roc_auc", "brier", "ece", "threshold"]
 
@@ -38,7 +37,6 @@ def chart_models(test: dict, title: str, out: Path, name: str) -> str:
 
 
 def chart_calibration(y: np.ndarray, p: np.ndarray, title: str, out: Path, name: str) -> str:
-    bins = np.linspace(0, 1, 11)
     idx = np.minimum((p * 10).astype(int), 9)
     xs, ys, ns = [], [], []
     for b in range(10):

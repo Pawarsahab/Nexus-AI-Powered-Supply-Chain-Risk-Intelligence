@@ -18,7 +18,7 @@ export const PRIMARY: Record<Role, string[]> = {
   procurement_manager: ["/suppliers", "/optimization", "/scenarios"],
   inventory_planner: ["/forecasting", "/inventory", "/alerts"],
   analyst: ["/analyst", "/", "/shipments"],
-  data_scientist: ["/models", "/forecasting"],
+  data_scientist: ["/models", "/monitoring", "/forecasting"],
   admin: ["/", "/alerts", "/settings"],
 };
 
@@ -33,6 +33,7 @@ export const CAN = {
   decide_transfer: ["inventory_planner", "logistics_manager", "admin"],
   decide_route: ["logistics_manager", "admin"],
   knowledge_log: ["admin", "analyst", "data_scientist"],
+  monitoring: ["admin", "analyst", "data_scientist"],
   admin: ["admin"],
 } satisfies Record<string, Role[]>;
 

@@ -6,8 +6,7 @@ from fastapi import APIRouter, Depends, Query
 
 from backend.app.analytics import supplier_risk as SR
 from backend.app.api.deps import ALL, Principal, authorize, read_db
-from backend.app.api.query import GlobalFilters, Page, apply_filters, envelope, fetch, global_filters, order_by, \
-    page_params, paged
+from backend.app.api.query import GlobalFilters, Page, apply_filters, envelope, fetch, global_filters, order_by, page_params, paged
 from backend.app.core.errors import ApiError, not_found
 from backend.app.services import runtime
 

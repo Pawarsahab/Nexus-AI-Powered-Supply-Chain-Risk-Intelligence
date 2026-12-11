@@ -9,13 +9,13 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import pandas as pd  # noqa: E402
+import matplotlib.pyplot as plt
+import pandas as pd
 
-from backend.app.graph import algorithms as A  # noqa: E402
-from backend.app.graph.analysis import export_json  # noqa: E402
-from ml.supplier_risk.report import _md  # noqa: E402
-from pipelines.eda.charts import BLUE, GREEN, GRID, INK_2, ORANGE, YELLOW, _frame, _save  # noqa: E402
+from backend.app.graph import algorithms as A
+from backend.app.graph.analysis import export_json
+from ml.supplier_risk.report import _md
+from pipelines.eda.charts import BLUE, GREEN, GRID, INK_2, ORANGE, YELLOW, _frame, _save
 
 CRIT_COLOURS = {"none": "#c9c9c9", "low": "#9cc4ef", "medium": YELLOW, "high": ORANGE, "critical": "#d6336c"}
 TYPE_MARKERS = {"supplier": "^", "warehouse": "s", "dc": "D", "region": "o"}
@@ -35,7 +35,7 @@ def chart_map(G, out: Path) -> str:
         ax.scatter([d["lon"] for _, d in ns], [d["lat"] for _, d in ns], marker=m, s=46,
                    c=[CRIT_COLOURS[d.get("criticality", "none")] for _, d in ns], edgecolor="white", linewidth=1.2,
                    zorder=3, label=t)
-    for n, d in G.nodes(data=True):
+    for _n, d in G.nodes(data=True):
         if d["type"] in ("warehouse", "dc") and d.get("criticality") in ("high", "critical"):
             ax.annotate(d["label"], (d["lon"], d["lat"]), xytext=(5, 4), textcoords="offset points", fontsize=7, color=INK_2)
     handles = [plt.Line2D([], [], marker=m, linestyle="", color="#8a8a8a", label=t) for t, m in TYPE_MARKERS.items()]
@@ -290,6 +290,8 @@ def examples(G, cfg) -> dict:
     a = cfg["paths"]["combined_alpha"]
     src, dst = "P:365", "R:Western Europe"
     base = A.shortest_path(G, src, dst, "combined", a)
+    if base is None:
+        raise ValueError(f"no route from {src} to {dst}")
     avoid = base["nodes"][0]
     wh = base["nodes"][-2]
     return {"title": f"Product 365 (the largest seller) into {dst[2:]}, from any of its suppliers:",

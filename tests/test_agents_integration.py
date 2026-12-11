@@ -18,12 +18,12 @@ except Exception:
 
 pytestmark = pytest.mark.skipif(not _ready, reason="needs migration 0007 and the Phase 5-10 outputs")
 
-from backend.app.agents import report  # noqa: E402
-from backend.app.agents.evaluate import fingerprint  # noqa: E402
-from backend.app.agents.graph import NoLLM, run_agent  # noqa: E402
-from backend.app.agents.tools import REGISTRY, ToolError, ToolResult, run_tool  # noqa: E402
-from backend.app.rag.corpus import load_yaml  # noqa: E402
-from backend.app.rag.llm import Completion  # noqa: E402
+from backend.app.agents import report
+from backend.app.agents.evaluate import fingerprint
+from backend.app.agents.graph import NoLLM, run_agent
+from backend.app.agents.tools import REGISTRY, ToolError, ToolResult, run_tool
+from backend.app.rag.corpus import load_yaml
+from backend.app.rag.llm import Completion
 
 CFG = load_yaml("agents.yaml") if _ready else {}
 
@@ -55,12 +55,59 @@ def _cleanup(s):
 def test_every_read_tool_returns_validated_rows():
     args = {"supplier_performance": {"supplier_code": "S-115"}, "demand_forecast": {"product_name": "Toys"},
             "search_documents": {"question": "Who approves purchase-order proposals?"},
-            "simulate_scenario": {"shock": "demand_change", "pct": 20}}
+            "simulate_scenario": {"shock": "demand_change", "pct": 20}, "shipment_status": {"number": 45231}}
     for name, t in REGISTRY.items():
         if t.writes:
             continue
         r = run_tool(_engine, name, args.get(name, {}), {"role": "admin", "llm": NoLLM()})
         assert isinstance(r, ToolResult) and (r.rows or t.allow_empty), name
+
+
+def test_a_named_month_or_year_is_read_in_full():
+    r = run_tool(_engine, "kpi_trend", {"metric": "delayed_shipments", "month_from": "2017-06"}, {"role": "admin"})
+    with _engine.connect() as c:
+        late = c.execute(text("""SELECT count(*) FROM core.shipments JOIN core.orders USING (order_id)
+                                 WHERE is_late = 1 AND date_trunc('month', order_ts) = '2017-06-01'""")).scalar_one()
+    assert [(x["month"], x["value"]) for x in r.rows] == [("2017-06-01", late)]
+    year = run_tool(_engine, "supplier_performance", {"supplier_code": "S-103", "month_from": "2017-01", "month_to": "2017-12"}, {"role": "admin"})
+    with _engine.connect() as c:
+        n = c.execute(text("""SELECT count(*) FROM core.purchase_orders JOIN core.suppliers USING (supplier_id)
+                              WHERE code = 'S-103' AND extract(year FROM order_date) = 2017""")).scalar_one()
+    assert f"total purchase orders over the {len(year.rows)} months shown: {n}" in year.notes
+    with pytest.raises(ToolError, match="covers January 2015 to January 2018"):
+        run_tool(_engine, "kpi_trend", {"month_from": "2019-01"}, {"role": "admin"})
+
+
+def test_late_shipments_by_days_and_market_match_the_tables():
+    r = run_tool(_engine, "delivery_performance", {"group_by": "market", "month_from": "2018-01", "late_by_more_than_days": 2}, {"role": "admin"})
+    with _engine.connect() as c:
+        n, late = c.execute(text("""SELECT count(*) FILTER (WHERE s.actual_transit_days - s.promised_transit_days > 2 AND NOT s.is_cancelled), count(*) FILTER (WHERE s.is_late = 1)
+                                    FROM core.shipments s JOIN core.orders o USING (order_id) WHERE date_trunc('month', o.order_ts) = '2018-01-01'""")).one()
+    assert sum(x["late_by_more_than_the_days_asked"] for x in r.rows) == n and sum(x["late_shipments"] for x in r.rows) == late
+
+
+def test_a_plan_with_a_made_up_type_is_still_used():
+    c = FakeClient([json.dumps({"task_type": "kpi_trend", "steps": [{"tool": "kpi_trend", "args": {"metric": "delayed_shipments", "month_from": "2015"}}]}), "x"])
+    s = run_agent(_engine, "total late shipments in 2015", "admin", CFG, c)
+    _cleanup(s)
+    assert s["plan"][0]["args"]["month_from"] == "2015" and s["results"][0]["rows"][0]["month"] == "2015-01-01" and len(s["results"][0]["rows"]) == 12
+    assert '"month_from"' in c.seen[1][1]["content"]                      # the writer sees what the rows are about
+
+
+def test_a_long_series_reaches_the_writer_whole():
+    c = FakeClient([json.dumps({"task_type": "lookup", "steps": [{"tool": "kpi_trend", "args": {"metric": "otd_pct", "months": 37}}]}), "No answer."])
+    s = run_agent(_engine, "on-time rate in all months", "admin", CFG, c)
+    _cleanup(s)
+    assert len(s["results"][0]["rows"]) == s["results"][0]["rows_total"] == 37
+
+
+def test_things_that_do_not_exist_are_named_as_missing():
+    for tool, args, what in (("shipment_status", {"number": 99999999}, "no shipment or order 99999999"),
+                             ("inventory_risk", {"product_name": "Product X"}, "no product Product X")):
+        with pytest.raises(ToolError, match=what):
+            run_tool(_engine, tool, args, {"role": "admin"})
+    r = run_tool(_engine, "inventory_risk", {"product_name": "summer dresses", "warehouse_code": "WH-SYD"}, {"role": "admin"})
+    assert len(r.rows) == 1 and r.rows[0]["product"] == "Summer dresses"
 
 
 def test_bad_arguments_never_reach_sql():
@@ -175,3 +222,12 @@ def test_executive_report_without_llm(tmp_path):
     pdf = tmp_path / "r.pdf"
     report.write_pdf(rep, pdf)
     assert pdf.read_bytes()[:4] == b"%PDF"
+
+
+def test_products_in_the_singular_and_alerts_of_one_supplier():
+    ctx = {"role": "admin"}
+    assert {r["product"] for r in run_tool(_engine, "inventory_risk", {"product_name": "DVD"}, ctx).rows} == {"DVDs"}
+    with _engine.connect() as c:
+        code = c.execute(text("SELECT entity_id FROM app.alerts WHERE status <> 'resolved' AND entity_id LIKE 'S-%' LIMIT 1")).scalar()
+    rows = run_tool(_engine, "active_alerts", {"supplier_code": code}, ctx).rows
+    assert rows and {r["entity_id"] for r in rows} == {code}

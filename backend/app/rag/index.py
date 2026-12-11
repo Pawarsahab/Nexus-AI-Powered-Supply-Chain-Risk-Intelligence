@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import joblib
 import numpy as np
@@ -37,7 +38,8 @@ class Chunk:
 
 def _split_section(body: str, max_words: int) -> list[str]:
     """Split one section on paragraph boundaries; long tables are split by rows with the header repeated."""
-    out, cur = [], []
+    out: list[str] = []
+    cur: list[str] = []
 
     def flush():
         if cur:
@@ -48,7 +50,8 @@ def _split_section(body: str, max_words: int) -> list[str]:
         lines = block.splitlines()
         if lines[0].startswith("|") and len(block.split()) > max_words:
             flush()
-            head, rows, part = lines[:2], lines[2:], []
+            head, rows = lines[:2], lines[2:]
+            part: list[str] = []
             for r in rows:
                 if part and len(" ".join(head + part + [r]).split()) > max_words:
                     out.append("\n".join(head + part))
@@ -105,9 +108,9 @@ class LsaEmbedder:
 
     def __init__(self, dims: int, min_df: int = 1, seed: int = 42):
         self.dims, self.min_df, self.seed = dims, min_df, seed
-        self.pipe = None
+        self.pipe: Any = None            # a scikit-learn pipeline after fit()
 
-    def fit(self, texts: list[str]) -> "LsaEmbedder":
+    def fit(self, texts: list[str]) -> LsaEmbedder:
         k = min(self.dims, len(texts) - 1)
         self.pipe = make_pipeline(
             TfidfVectorizer(ngram_range=(1, 2), min_df=self.min_df, sublinear_tf=True, tokenizer=tokens,
@@ -128,7 +131,7 @@ class LsaEmbedder:
         joblib.dump({"dims": self.dims, "min_df": self.min_df, "seed": self.seed, "pipe": self.pipe}, path)
 
     @classmethod
-    def load(cls, path: Path) -> "LsaEmbedder":
+    def load(cls, path: Path) -> LsaEmbedder:
         d = joblib.load(path)
         e = cls(d["dims"], d["min_df"], d["seed"])
         e.pipe = d["pipe"]

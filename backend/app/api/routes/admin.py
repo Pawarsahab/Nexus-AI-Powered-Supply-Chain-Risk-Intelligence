@@ -5,7 +5,7 @@ from datetime import date
 from fastapi import APIRouter, Depends, Query
 
 from backend.app.api.deps import ADMIN, Principal, authorize, read_db, write_db
-from backend.app.api.query import Page, apply_filters, global_filters, GlobalFilters, order_by, page_params, paged
+from backend.app.api.query import GlobalFilters, Page, apply_filters, order_by, page_params, paged
 from backend.app.core.errors import ApiError
 from backend.app.schemas.api import UserCreateIn, UserOut, UserUpdateIn
 from backend.app.services import auth as svc

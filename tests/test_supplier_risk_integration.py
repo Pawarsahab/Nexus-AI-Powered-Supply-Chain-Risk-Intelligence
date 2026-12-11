@@ -14,8 +14,8 @@ except Exception:
 
 pytestmark = pytest.mark.skipif(not _ready, reason="no supplier risk scores (run scripts/score_suppliers.py)")
 
-from backend.app.analytics import supplier_risk as S  # noqa: E402
-from backend.app.analytics.kpis import supplier_risk_kpis  # noqa: E402
+from backend.app.analytics import supplier_risk as S
+from backend.app.analytics.kpis import supplier_risk_kpis
 
 
 def q(sql, **p):

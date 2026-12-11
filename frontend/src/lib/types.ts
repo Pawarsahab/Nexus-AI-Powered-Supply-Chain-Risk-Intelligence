@@ -499,9 +499,72 @@ export interface AgentAnswer {
   trace_id: number;
   model: string | null;
   review_requests: unknown[] | null;
+  tokens: number;
+  est_cost_usd: number | null;
   steps: { agent: string; tool: string; args: Record<string, unknown>; status: string; error: string | null }[];
   evidence: Evidence[];
 }
+export interface AgentProgress {
+  event: "progress";
+  step: string;
+  elapsed_ms: number;
+  lookups_done: number;
+  lookups_planned: number;
+  tools?: string[];
+  tool?: string;
+  status?: string;
+  rows?: number | null;
+}
+
+export type Health = "ok" | "watch" | "act" | "insufficient_data";
+export interface MonitorCheck {
+  model_name: string;
+  model_version: string;
+  check_type: "data_drift" | "performance" | "forecast_accuracy" | "score_validity";
+  period_start: string;
+  period_end: string;
+  n: number;
+  status: Health;
+  reasons: string[];
+  metrics: Record<string, unknown>;
+}
+export interface MonitorDecision {
+  model_name: string;
+  model_version: string;
+  as_of: string;
+  decision: "keep" | "investigate" | "retrain" | "stop_using";
+  reasons: string[];
+  evidence: Record<string, unknown>;
+  decided_at: string;
+}
+export interface ModelHealth {
+  decisions: MonitorDecision[];
+  checks: MonitorCheck[];
+  policy: { shipment_delay: { performance: { max_roc_auc_drop: number } } };
+}
+export interface AiUsage {
+  overall: Record<
+    "questions" | "written_by_llm" | "from_tables" | "failed" | "refused" | "llm_draft_rejected" | "with_llm_error" | "over_budget", number
+  > & Record<"llm_calls" | "tool_calls" | "prompt_tokens" | "completion_tokens" | "est_cost_usd" | "max_tokens_one_question" | "p50_ms" | "p95_ms", number | null>;
+  by_day: { day: string; questions: number; tokens: number | null; p95_ms: number | null; failed: number }[];
+  by_tool: { tool: string; calls: number; failed_calls: number; retries: number; p50_ms: number | null; p95_ms: number | null }[];
+  by_model: { model: string; questions: number; tokens: number | null; est_cost_usd: number | null; p50_ms: number | null; p95_ms: number | null }[];
+  tool_errors: { tool: string; error: string; times: number; last_seen: string }[];
+  documents: { status: string; questions: number; tokens: number | null; p50_ms: number | null; p95_ms: number | null }[];
+  last_24_hours: { model: string; tokens: number; requests: number }[];
+  limits: { max_tokens_per_question: number; max_cost_usd_per_question: number; free_tokens_per_day: number; free_requests_per_day: number };
+}
+export interface RequestStats {
+  since: string;
+  requests: number;
+  server_errors: number;
+  endpoints: { endpoint: string; requests: number; client_errors: number; server_errors: number; p50_ms: number; p95_ms: number; max_ms: number }[];
+}
+export interface EvaluationSummary {
+  generated_at: string;
+  areas: { area: string; result: "pass" | "partly" | "fail"; headline: string; detail: string }[];
+}
+
 export interface Trace {
   trace_id: number;
   created_at: string;

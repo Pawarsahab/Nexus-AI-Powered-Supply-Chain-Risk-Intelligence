@@ -16,16 +16,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import pandas as pd  # noqa: E402
-from sqlalchemy import text  # noqa: E402
+import pandas as pd
+from sqlalchemy import text
 
-from backend.app.database.session import get_engine  # noqa: E402
-from backend.app.rag import evaluate as E  # noqa: E402
-from backend.app.rag import report  # noqa: E402
-from backend.app.rag.answer import looks_like_injection  # noqa: E402
-from backend.app.rag.corpus import load_yaml  # noqa: E402
-from backend.app.rag.index import load_embedder  # noqa: E402
-from backend.app.rag.retrieve import search  # noqa: E402
+from backend.app.database.session import get_engine
+from backend.app.rag import evaluate as E
+from backend.app.rag import report
+from backend.app.rag.answer import looks_like_injection
+from backend.app.rag.corpus import load_yaml
+from backend.app.rag.index import load_embedder
+from backend.app.rag.retrieve import search
 
 
 def recs(df: pd.DataFrame) -> list[dict]:

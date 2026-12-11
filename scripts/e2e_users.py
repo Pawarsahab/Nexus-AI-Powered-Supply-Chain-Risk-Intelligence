@@ -12,10 +12,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sqlalchemy import text  # noqa: E402
+from sqlalchemy import text
 
-from backend.app.database.session import get_engine  # noqa: E402
-from backend.app.services import auth  # noqa: E402
+from backend.app.database.session import get_engine
+from backend.app.services import auth
 
 ROLES = ("admin", "analyst", "procurement_manager", "logistics_manager")
 
@@ -42,9 +42,8 @@ def delete(tag: str) -> int:
         c.execute(text("DELETE FROM app.approval_requests WHERE requested_by = ANY(:u) OR decided_by = ANY(:u)"), u)
         c.execute(text("UPDATE app.scenario_simulations SET created_by = NULL WHERE created_by = ANY(:u)"), u)
         c.execute(text("DELETE FROM app.alert_settings WHERE updated_by = ANY(:u)"), u)
-        # agent traces hold no user id: remove the one fixed question the tests ask, since this run began
-        c.execute(text("DELETE FROM app.agent_traces WHERE created_at >= :t AND question = :q"),
-                  {"t": min(r[1] for r in rows), "q": "Which products may run out of stock soon? (browser test)"})
+        # agent traces hold no user id: remove what this run's test server stored
+        c.execute(text("DELETE FROM app.agent_traces WHERE created_at >= :t AND source = 'test'"), {"t": min(r[1] for r in rows)})
         c.execute(text("DELETE FROM app.audit_logs WHERE user_id = ANY(:u)"), u)
         return c.execute(text("DELETE FROM app.users WHERE user_id = ANY(:u)"), u).rowcount
 

@@ -42,6 +42,7 @@ _SUPPLIER = re.compile(r"\bS-?(1\d\d)\b", re.I)
 _SITE = re.compile(r"\b((?:WH|DC)-[A-Z]{3})\b", re.I)
 _CARRIER = re.compile(r"\b(CR-[A-Z]{3,6})\b", re.I)
 _PRODUCT = re.compile(r"\bproduct\s+(\d{2,5})\b", re.I)
+_SHIPMENT = re.compile(r"\b(?:shipment|order)\s*(?:no\.?|number|id)?\s*#?\s*(\d{1,9})\b", re.I)
 _PCT = re.compile(r"(-|\+)?\s*(\d+(?:\.\d+)?)\s*(?:%|percent\b)", re.I)
 _DAYS = re.compile(r"(\d{1,3})\s*(?:more\s+)?days?\b", re.I)
 _ROUTE = re.compile(r"\broute\s+(\d{1,5})\b", re.I)
@@ -80,6 +81,19 @@ def shock_rules(q: str, e: dict) -> dict | None:
     return None
 
 
+_MONTHS = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december")
+_METRIC_WORDS = ((r"\bsales\b|revenue|turnover", "sales_net"), (r"on[- ]time", "otd_pct"), (r"average delay", "avg_delay_days_late"),
+                 (r"how many .*\b(late|delayed)\b(?! (more|over))", "delayed_shipments"), (r"how many (shipments|orders)(?!.*delay)", "total_shipments"))
+
+
+def _named_period(ql: str) -> dict:
+    """month_from and month_to for the months and years a question names ('August 2017', 'in 2016')."""
+    found = [f"{y}-{_MONTHS.index(m) + 1:02d}" for m, y in re.findall(rf"\b({'|'.join(_MONTHS)})\s+(20\d\d)\b", ql)]
+    if not found and (y := re.search(r"\b(20\d\d)\b", ql)):
+        found = [f"{y.group(1)}-01", f"{y.group(1)}-12"]
+    return {"month_from": min(found), "month_to": max(found)} if found else {}
+
+
 def classify_rules(q: str) -> str:
     for t, rx in _RULES:
         if rx.search(q):
@@ -112,6 +126,18 @@ def _entities(q: str, product_names: list[str]) -> dict:
 def plan_rules(q: str, task: str, product_names: list[str], cfg: dict) -> list[dict]:
     e, ql = _entities(q, product_names), q.lower()
     steps: list[dict] = []
+    ship = _SHIPMENT.search(q)
+    if ship and not re.search(r"purchase order", ql):
+        return [{"tool": "shipment_status", "args": {"number": int(ship.group(1))}}]
+    period = _named_period(ql)
+    late = re.search(r"\b(?:late|delayed)\b.*?\b(?:more than|over) (\d+) (days?|hours?)", ql)
+    by = next((g for k, g in (("market", "market"), ("europe|latam|usca|pacific asia|africa|region", "market"), ("shipping mode", "shipping_mode"),
+                              ("warehouse", "warehouse"), ("carrier", "carrier")) if re.search(k, ql)), None)
+    if late or (by and "supplier_code" not in e and re.search(r"\b(late|delay\w*|on[- ]time)\b", ql) and not re.search(r"predict|risk|alert", ql)):
+        n = None if not late else int(late.group(1)) // (24 if late.group(2).startswith("hour") else 1)
+        return [{"tool": "delivery_performance", "args": {**period, **({"group_by": by} if by else {}), **({"late_by_more_than_days": n} if n is not None else {})}}]
+    if period and "supplier_code" not in e and (metric := next((m for k, m in _METRIC_WORDS if re.search(k, ql)), None)):
+        return [{"tool": "kpi_trend", "args": {"metric": metric, **period}}]
     if re.search(r"\balerts?\b", ql) and task in ("lookup", "diagnosis", "prediction"):
         sev = next((s for s in ("critical", "high", "medium", "low") if s in ql), None)
         typ = next((t for k, t in (("stockout", "stockout_risk"), ("stock out", "stockout_risk"), ("capacity", "warehouse_capacity"),
@@ -189,7 +215,8 @@ def _fit_args(tool: str, args: dict) -> dict | None:
 
 
 def check_plan(raw: list, cfg: dict) -> tuple[list[dict], list[str]]:
-    steps, notes = [], []
+    steps: list[dict] = []
+    notes: list[str] = []
     for s in raw if isinstance(raw, list) else []:
         if not isinstance(s, dict):
             continue
@@ -197,15 +224,38 @@ def check_plan(raw: list, cfg: dict) -> tuple[list[dict], list[str]]:
         if tool not in REGISTRY or REGISTRY[tool].writes:
             notes.append(f"planner asked for unknown or write tool {tool!r}; dropped")
             continue
-        a = _fit_args(tool, s.get("args") if isinstance(s.get("args"), dict) else {})
+        given = s.get("args")
+        a = _fit_args(tool, given if isinstance(given, dict) else {})
         if a is None:
             notes.append(f"planner arguments for {tool} unusable; dropped")
             continue
-        if a != (s.get("args") or {}):
-            notes.append(f"planner arguments for {tool} repaired")
+        if a != (given or {}):
+            lost = {k: v for k, v in given.items() if k not in a and v is not None} if isinstance(given, dict) else given
+            notes.append(f"planner arguments for {tool} repaired" + (f"; the result does NOT take into account {json.dumps(lost, default=str)[:200]}" if lost else ""))
         if {"tool": tool, "args": a} not in steps:
             steps.append({"tool": tool, "args": a})
     return steps[: cfg["limits"]["max_plan_steps"]], notes
+
+
+def fit_question(plan: list[dict], q: str) -> tuple[list[dict], list[str]]:
+    """Correct what the planner often gets wrong: a month or year the question names but the plan lost, and a market
+    asked for with a tool that only knows all markets together."""
+    ql = q.lower()
+    period, market = _named_period(ql), re.search(r"\b(europe|latam|usca|africa|pacific asia)\b", ql)
+    out, notes = [], []
+    for s in plan:
+        tool, args = s["tool"], dict(s["args"])
+        if market and tool == "kpi_trend" and args.get("metric") in ("otd_pct", "delayed_shipments", "avg_delay_days", "total_shipments"):
+            tool, args = "delivery_performance", {**{k: v for k, v in args.items() if k.startswith("month_")}, "group_by": "market"}
+        if market and tool == "delivery_performance" and args.get("group_by", "none") in ("none", "region"):
+            args["group_by"] = "market"
+        if period and "month_from" in REGISTRY[tool].args.model_fields and not args.get("month_from"):
+            args = {**args, **period}
+        if args != s["args"] or tool != s["tool"]:
+            notes.append(f"plan fitted to the question: {tool} {json.dumps(args, default=str)}")
+        if {"tool": tool, "args": args} not in out:
+            out.append({"tool": tool, "args": args})
+    return out, notes
 
 
 ROUTER_SYSTEM = """You are the orchestrator of NEXUS, a supply chain risk assistant. Classify the user's question
@@ -216,6 +266,10 @@ Task types: lookup, diagnosis, prediction, forecast, graph, optimization, simula
 - graph: network criticality, dependencies, what fails if a node fails
 - simulation: what-if questions; run simulate_scenario with one shock (scenario_results lists stored ones)
 - open risk alerts: active_alerts
+- sales, late or on-time deliveries month by month: kpi_trend, with month_from and month_to when a month or year is named
+- late deliveries by market, region, mode, warehouse or carrier, or more than N days late: delivery_performance
+- one shipment or order by number: shipment_status
+- stock, reorder point or safety stock: inventory_risk, with product_name or product_id when a product is named
 - optimization: purchase/transfer plans, proposals, cost of plans
 
 Reply with JSON only, no prose:

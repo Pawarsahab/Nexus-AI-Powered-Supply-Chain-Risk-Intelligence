@@ -15,7 +15,7 @@ from sqlalchemy import Engine, text
 from ml.shipment_delay.registry import _setup, data_snapshot, next_version, promote
 
 os.environ.setdefault("MLFLOW_DISABLE_AGENT_HINT", "1")
-import mlflow  # noqa: E402
+import mlflow
 
 ROOT = Path(__file__).resolve().parents[2]
 MODEL_NAME = "demand_forecast"

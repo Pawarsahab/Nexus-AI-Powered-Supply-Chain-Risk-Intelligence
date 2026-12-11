@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChartPanel, Columns, Lines } from "@/components/charts";
 import { FilterBar } from "@/components/filters";
+import { ForecastWarning } from "@/components/monitoring";
 import { ServerTable, Table } from "@/components/table";
 import { Empty, Load, Note, PageHeader, Panel, Tabs, Tag } from "@/components/ui";
 import { day, dec, int, pct, share, words } from "@/lib/format";
@@ -25,6 +26,7 @@ export default function Forecasting() {
     <>
       <PageHeader title="Forecasting">Expected weekly demand for the next 13 weeks, with how far off each forecast tends to be.</PageHeader>
       <FilterBar use={["product_id"]} />
+      <ForecastWarning />
       <Load q={s} h={380}>
         {(d) => {
           const rows = joinSeries(d);

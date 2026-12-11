@@ -22,11 +22,11 @@ except Exception:
 
 pytestmark = pytest.mark.skipif(not _ready, reason="needs migration 0008 and the Phase 5-9 outputs")
 
-from backend.app import approvals as A  # noqa: E402
-from backend.app.alerts import engine as E  # noqa: E402
-from backend.app.alerts import lifecycle as L  # noqa: E402
-from backend.app.alerts import rules as RU  # noqa: E402
-from backend.app.simulation import run as S  # noqa: E402
+from backend.app import approvals as A
+from backend.app.alerts import engine as E
+from backend.app.alerts import lifecycle as L
+from backend.app.alerts import rules as RU
+from backend.app.simulation import run as S
 
 CFG = E.load_config() if _ready else {}
 TYPE = "route_disruption"

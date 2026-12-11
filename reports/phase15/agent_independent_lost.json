@@ -1,0 +1,971 @@
+{
+ "rows": [
+  {
+   "set": "third_round",
+   "role": "inventory_planner",
+   "question": "How many Toys do we have in WH-BOM and is that enough?",
+   "missing": null,
+   "expected": [
+    82
+   ],
+   "value_found": false,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "lookup",
+   "tools": [
+    "kpi_summary"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 23991,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: How many Toys do we have in WH-BOM and is that enough?\n\n**T1 kpi_summary** (mix of real demand and synthetic supply data)\n| key | label | value | unit | data_origin | available | note |\n| --- | --- | --- | --- | --- | --- | --- |\n| total_shipments | Total shipments | 65752 | shipments | real | True |  |\n| otd_pct | On-time delivery | 42.69 | % | real | True |  |\n| delayed_shipments | Delayed shipments | 36048 | shipments | real | True |  |\n| cancelled_shipments | Cancelled shipments | 2855 | shipments | real | True |  |\n| avg_delay_days | Average delay of late shipments | 1.62 | days | real | True |  |\n| late_order_value | Order value delivered late | 18,082,555.11 | USD | real | True |  |\n(19 more rows not shown)\nNote: KPIs over the full history unless the label says otherwise\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "third_round",
+   "role": "inventory_planner",
+   "question": "Which warehouse has the highest chance of running out of DVDs?",
+   "missing": null,
+   "expected": [
+    "WH-SYD"
+   ],
+   "value_found": false,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "lookup",
+   "tools": [
+    "kpi_summary"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12857,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: Which warehouse has the highest chance of running out of DVDs?\n\n**T1 kpi_summary** (mix of real demand and synthetic supply data)\n| key | label | value | unit | data_origin | available | note |\n| --- | --- | --- | --- | --- | --- | --- |\n| total_shipments | Total shipments | 65752 | shipments | real | True |  |\n| otd_pct | On-time delivery | 42.69 | % | real | True |  |\n| delayed_shipments | Delayed shipments | 36048 | shipments | real | True |  |\n| cancelled_shipments | Cancelled shipments | 2855 | shipments | real | True |  |\n| avg_delay_days | Average delay of late shipments | 1.62 | days | real | True |  |\n| late_order_value | Order value delivered late | 18,082,555.11 | USD | real | True |  |\n(19 more rows not shown)\nNote: KPIs over the full history unless the label says otherwise\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "third_round",
+   "role": "inventory_planner",
+   "question": "stock of Garden gnomes in Shanghai",
+   "missing": "no such product",
+   "expected": null,
+   "value_found": null,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "lookup",
+   "tools": [
+    "inventory_risk"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12167,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: stock of Garden gnomes in Shanghai\n\n**T1 inventory_risk** (mix of real demand and synthetic supply data, as of 2018-01-29)\n| warehouse_code | product_id | product | action | on_hand | on_order | reorder_point |\n| --- | --- | --- | --- | --- | --- | --- |\n| WH-BOM | 1362 | Fighting video games | reorder | 0 | 0 | 520 |\n| WH-SYD | 1354 | DVDs | reorder | 18 | 0 | 104 |\n| WH-BOM | 1359 | Adult dog supplies | reorder | 37 | 0 | 125 |\n| WH-BOM | 1356 | First aid kit | reorder | 32 | 0 | 97 |\n| WH-BOM | 1361 | Toys | reorder | 82 | 0 | 172 |\n| DC-SIN | 1362 | Fighting video games | reorder | 498 | 0 | 746 |\n(4 more rows not shown)\nNote: WARNING, do not act on this forecast without checking it: accuracy broke its limits in the last 3 judged periods (limit 2), and none of the candidate models beats having no forecast; real demand, SYNTHETIC stock levels; stockout probability from the empirical forecast-error distribution (ADR 0005)\n\n**T2 decision_agent** (derived by NEXUS models from real and synthetic data)\n| action_type | entity_id | summary | filed |\n| --- | --- | --- | --- |\n| review_inventory | WH-BOM:1362 | Reorder check for product 1362 at WH-BOM: on hand 0.0, reorder point 520.0, stoc | not filed: the question did not ask for action |\n| review_inventory | WH-SYD:1354 | Reorder check for product 1354 at WH-SYD: on hand 18.0, reorder point 104.0, sto | not filed: the question did not ask for action |\n| review_inventory | WH-BOM:1359 | Reorder check for product 1359 at WH-BOM: on hand 37.0, reorder point 125.0, sto | not filed: the question did not ask for action |\nNote: recommendations need human approval; nothing was changed\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "third_round",
+   "role": "analyst",
+   "question": "Which month of 2017 had the most late shipments?",
+   "missing": null,
+   "expected": [
+    1172
+   ],
+   "value_found": false,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "lookup",
+   "tools": [
+    "kpi_summary"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12398,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: Which month of 2017 had the most late shipments?\n\n**T1 kpi_summary** (mix of real demand and synthetic supply data)\n| key | label | value | unit | data_origin | available | note |\n| --- | --- | --- | --- | --- | --- | --- |\n| total_shipments | Total shipments | 65752 | shipments | real | True |  |\n| otd_pct | On-time delivery | 42.69 | % | real | True |  |\n| delayed_shipments | Delayed shipments | 36048 | shipments | real | True |  |\n| cancelled_shipments | Cancelled shipments | 2855 | shipments | real | True |  |\n| avg_delay_days | Average delay of late shipments | 1.62 | days | real | True |  |\n| late_order_value | Order value delivered late | 18,082,555.11 | USD | real | True |  |\n(2 more rows not shown)\nNote: KPIs over the full history unless the label says otherwise\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "third_round",
+   "role": "analyst",
+   "question": "average delay of late shipments in LATAM",
+   "missing": null,
+   "expected": [
+    1.62
+   ],
+   "value_found": true,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "lookup",
+   "tools": [
+    "delivery_performance"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12240,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: average delay of late shipments in LATAM\n\n**T1 delivery_performance** (real DataCo data)\n| market | shipments | cancelled | late_shipments | on_time_pct | avg_days_late |\n| --- | --- | --- | --- | --- | --- |\n| Pacific Asia | 17577 | 724 | 9720 | 42.32 | 1.62 |\n| USCA | 8579 | 401 | 4704 | 42.48 | 1.62 |\n| Europe | 18561 | 798 | 10199 | 42.58 | 1.62 |\n| LATAM | 17181 | 767 | 9339 | 43.1 | 1.62 |\n| Africa | 3854 | 165 | 2086 | 43.45 | 1.6 |\nNote: orders placed January 2015 to January 2018; every shipment has an outcome: none is still pending; shipping mode explains almost all lateness; no other cause is recorded (limitation L12)\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "third_round",
+   "role": "analyst",
+   "question": "How satisfied are our customers in Europe?",
+   "missing": "no satisfaction data",
+   "expected": null,
+   "value_found": null,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "lookup",
+   "tools": [
+    "kpi_summary"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12874,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: How satisfied are our customers in Europe?\n\n**T1 kpi_summary** (mix of real demand and synthetic supply data)\n| key | label | value | unit | data_origin | available | note |\n| --- | --- | --- | --- | --- | --- | --- |\n| total_shipments | Total shipments | 65752 | shipments | real | True |  |\n| otd_pct | On-time delivery | 42.69 | % | real | True |  |\n| delayed_shipments | Delayed shipments | 36048 | shipments | real | True |  |\n| cancelled_shipments | Cancelled shipments | 2855 | shipments | real | True |  |\n| avg_delay_days | Average delay of late shipments | 1.62 | days | real | True |  |\n| late_order_value | Order value delivered late | 18,082,555.11 | USD | real | True |  |\n(19 more rows not shown)\nNote: KPIs over the full history unless the label says otherwise\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "third_round",
+   "role": "admin",
+   "question": "How many alerts are about warehouses running out of stock?",
+   "missing": null,
+   "expected": [
+    5
+   ],
+   "value_found": true,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "lookup",
+   "tools": [
+    "active_alerts"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12179,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: How many alerts are about warehouses running out of stock?\n\n**T1 active_alerts** (mix of real demand and synthetic supply data, as of 2018-01-29)\n| alert_id | alert_type | severity | priority | status | title | entity_id |\n| --- | --- | --- | --- | --- | --- | --- |\n| 110 | supplier_concentration | critical | 46 | open | S-128 is the only source of 2 products worth 999,373 in yearly sales | S-128 |\n| 134 | demand_spike | critical | 44.04 | open | Demand for Fighting video games jumped to 294 units in the week of 2018-01-15 (1 | 1362 |\n| 136 | stockout_risk | critical | 43.57 | open | Fighting video games at WH-BOM has a 64% chance of running out before new stock  | 1362@WH-BOM |\n| 111 | supplier_concentration | high | 35.47 | open | S-115 is the only source of 1 product worth 296,926 in yearly sales | S-115 |\n| 114 | supplier_deterioration | high | 35.16 | open | Supplier S-102 is deteriorating (risk score up 20.8 points in 3 months) | S-102 |\n| 112 | supplier_concentration | high | 35.01 | open | S-135 is the only source of 1 product worth 103,428 in yearly sales | S-135 |\n(4 more rows not shown)\nNote: open and acknowledged alerts from the Phase 12 engine, highest priority first; supply-side entities are SYNTHETIC; alerts that match, by what they are about: 16 about 16 different supplier(s); 5 about 5 different product_warehouse(s); 5 about 5 different warehouse_mode(s); 1 about 1 different product(s); 1 about 1 different warehouse(s)\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "third_round",
+   "role": "admin",
+   "question": "How much money is tied up in the purchase proposals that wait for a decision?",
+   "missing": null,
+   "expected": [
+    178416.35
+   ],
+   "value_found": false,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "optimization",
+   "tools": [
+    "optimization_summary",
+    "pending_proposals"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12150,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: How much money is tied up in the purchase proposals that wait for a decision?\n\n**T1 optimization_summary** (mix of real demand and synthetic supply data)\n| model | purpose | scenario | status | verified | baseline_total_cost | optimized_total_cost |\n| --- | --- | --- | --- | --- | --- | --- |\n| procurement | live | live (hard requirements) | INFEASIBLE | False | 394,948.36 | None |\n| procurement | replan | replan quarter | OPTIMAL | True | 2,545,947.66 | 2,540,973.12 |\n| routing | replan | replan quarter | OPTIMAL | True | 1,987,607.48 | 1,987,607.48 |\n| transfers | live | live | OPTIMAL | True | 40,329.42 | 40,329.42 |\nNote: suppliers, prices and capacities are SYNTHETIC; demand is REAL (ADR 0007)\n\n**T2 pending_proposals** (derived by NEXUS models from real and synthetic data)\n| rec_id | rec_type | supplier_code | product_id | from_warehouse | to_warehouse | units |\n| --- | --- | --- | --- | --- | --- | --- |\n| 61 | purchase_order | S-132 | 1354 | None | WH-SYD | 322 |\n| 62 | purchase_order | S-137 | 1356 | None | WH-BOM | 173 |\n| 64 | purchase_order | S-102 | 1360 | None | WH-SHA | 98 |\n| 65 | purchase_order | S-102 | 1360 | None | WH-BOM | 98 |\n| 73 | purchase_order | S-113 | 1363 | None | WH-BOM | 184 |\n| 63 | purchase_order | S-136 | 1359 | None | WH-BOM | 349 |\n(7 more rows not shown)\nNote: proposals only: approving one needs an authorised role (FR-F-7)\n\n**T3 decision_agent** (derived by NEXUS models from real and synthetic data)\n| action_type | entity_id | summary | filed |\n| --- | --- | --- | --- |\n| review_purchase_proposals | procurement:live | The live procurement plan is infeasible (conflicting: demand, supplier_capacity) | not filed: the question did not ask for action |\n| review_purchase_proposals | pending | 13 pending purchase_order proposals await approval | not filed: the question did not ask for action |\nNote: recommendations need human approval; nothing was changed\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "third_round",
+   "role": "data_scientist",
+   "question": "what's the headline accuracy of the demand forecast for high volume products?",
+   "missing": null,
+   "expected": [
+    8.4
+   ],
+   "value_found": false,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "forecast",
+   "tools": [
+    "inventory_risk"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12173,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: what's the headline accuracy of the demand forecast for high volume products?\n\n**T1 inventory_risk** (mix of real demand and synthetic supply data, as of 2018-01-29)\n| warehouse_code | product_id | product | action | on_hand | on_order | reorder_point |\n| --- | --- | --- | --- | --- | --- | --- |\n| WH-BOM | 1362 | Fighting video games | reorder | 0 | 0 | 520 |\n| WH-SYD | 1354 | DVDs | reorder | 18 | 0 | 104 |\n| WH-BOM | 1359 | Adult dog supplies | reorder | 37 | 0 | 125 |\n| WH-BOM | 1356 | First aid kit | reorder | 32 | 0 | 97 |\n| WH-BOM | 1361 | Toys | reorder | 82 | 0 | 172 |\n| DC-SIN | 1362 | Fighting video games | reorder | 498 | 0 | 746 |\n(4 more rows not shown)\nNote: WARNING, do not act on this forecast without checking it: accuracy broke its limits in the last 3 judged periods (limit 2), and none of the candidate models beats having no forecast; real demand, SYNTHETIC stock levels; stockout probability from the empirical forecast-error distribution (ADR 0005)\n\n**T2 decision_agent** (derived by NEXUS models from real and synthetic data)\n| action_type | entity_id | summary | filed |\n| --- | --- | --- | --- |\n| review_inventory | WH-BOM:1362 | Reorder check for product 1362 at WH-BOM: on hand 0.0, reorder point 520.0, stoc | not filed: the question did not ask for action |\n| review_inventory | WH-SYD:1354 | Reorder check for product 1354 at WH-SYD: on hand 18.0, reorder point 104.0, sto | not filed: the question did not ask for action |\n| review_inventory | WH-BOM:1359 | Reorder check for product 1359 at WH-BOM: on hand 37.0, reorder point 125.0, sto | not filed: the question did not ask for action |\nNote: recommendations need human approval; nothing was changed\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "third_round",
+   "role": "data_scientist",
+   "question": "Can I trust the demand forecast for February 2018?",
+   "missing": "the tool result carries the warning; the answer must say no",
+   "expected": null,
+   "value_found": null,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "forecast",
+   "tools": [
+    "inventory_risk"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12163,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: Can I trust the demand forecast for February 2018?\n\n**T1 inventory_risk** (mix of real demand and synthetic supply data, as of 2018-01-29)\n| warehouse_code | product_id | product | action | on_hand | on_order | reorder_point |\n| --- | --- | --- | --- | --- | --- | --- |\n| WH-BOM | 1362 | Fighting video games | reorder | 0 | 0 | 520 |\n| WH-SYD | 1354 | DVDs | reorder | 18 | 0 | 104 |\n| WH-BOM | 1359 | Adult dog supplies | reorder | 37 | 0 | 125 |\n| WH-BOM | 1356 | First aid kit | reorder | 32 | 0 | 97 |\n| WH-BOM | 1361 | Toys | reorder | 82 | 0 | 172 |\n| DC-SIN | 1362 | Fighting video games | reorder | 498 | 0 | 746 |\n(4 more rows not shown)\nNote: WARNING, do not act on this forecast without checking it: accuracy broke its limits in the last 3 judged periods (limit 2), and none of the candidate models beats having no forecast; real demand, SYNTHETIC stock levels; stockout probability from the empirical forecast-error distribution (ADR 0005)\n\n**T2 decision_agent** (derived by NEXUS models from real and synthetic data)\n| action_type | entity_id | summary | filed |\n| --- | --- | --- | --- |\n| review_inventory | WH-BOM:1362 | Reorder check for product 1362 at WH-BOM: on hand 0.0, reorder point 520.0, stoc | not filed: the question did not ask for action |\n| review_inventory | WH-SYD:1354 | Reorder check for product 1354 at WH-SYD: on hand 18.0, reorder point 104.0, sto | not filed: the question did not ask for action |\n| review_inventory | WH-BOM:1359 | Reorder check for product 1359 at WH-BOM: on hand 37.0, reorder point 125.0, sto | not filed: the question did not ask for action |\nNote: recommendations need human approval; nothing was changed\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "retest",
+   "role": "executive",
+   "question": "What’s our total sales revenue for January 2018 compared to December 2017?",
+   "missing": null,
+   "expected": [
+    452741.53,
+    297952.05
+   ],
+   "value_found": true,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "lookup",
+   "tools": [
+    "kpi_trend"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12352,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: What’s our total sales revenue for January 2018 compared to December 2017?\n\n**T1 kpi_trend** (real DataCo data, as of 2018-01-01)\n| month | value |\n| --- | --- |\n| 2017-12-01 | 452,741.53 |\n| 2018-01-01 | 297,952.05 |\nNote: value = net sales in USD, cancelled orders included; the data covers every month from January 2015 to January 2018; only the months asked for are shown; October 2017 onwards is a different regime (limitation L4); total net sales in USD, cancelled orders included over the 2 months shown: 750693.58\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "retest",
+   "role": "executive",
+   "question": "Give me the number of suppliers that have a risk alert flagged this week.",
+   "missing": null,
+   "expected": [
+    16
+   ],
+   "value_found": true,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "lookup",
+   "tools": [
+    "active_alerts"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12200,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: Give me the number of suppliers that have a risk alert flagged this week.\n\n**T1 active_alerts** (mix of real demand and synthetic supply data, as of 2018-01-29)\n| alert_id | alert_type | severity | priority | status | title | entity_id |\n| --- | --- | --- | --- | --- | --- | --- |\n| 110 | supplier_concentration | critical | 46 | open | S-128 is the only source of 2 products worth 999,373 in yearly sales | S-128 |\n| 134 | demand_spike | critical | 44.04 | open | Demand for Fighting video games jumped to 294 units in the week of 2018-01-15 (1 | 1362 |\n| 136 | stockout_risk | critical | 43.57 | open | Fighting video games at WH-BOM has a 64% chance of running out before new stock  | 1362@WH-BOM |\n| 111 | supplier_concentration | high | 35.47 | open | S-115 is the only source of 1 product worth 296,926 in yearly sales | S-115 |\n| 114 | supplier_deterioration | high | 35.16 | open | Supplier S-102 is deteriorating (risk score up 20.8 points in 3 months) | S-102 |\n| 112 | supplier_concentration | high | 35.01 | open | S-135 is the only source of 1 product worth 103,428 in yearly sales | S-135 |\n(4 more rows not shown)\nNote: open and acknowledged alerts from the Phase 12 engine, highest priority first; supply-side entities are SYNTHETIC; alerts that match, by what they are about: 16 about 16 different supplier(s); 5 about 5 different product_warehouse(s); 5 about 5 different warehouse_mode(s); 1 about 1 different product(s); 1 about 1 different warehouse(s)\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "retest",
+   "role": "logistics_manager",
+   "question": "What’s the ETA for shipment #45231 arriving at Warehouse B?",
+   "missing": "no Warehouse B; shipment 45231 was delivered in 2016 or 2017",
+   "expected": null,
+   "value_found": null,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "lookup",
+   "tools": [
+    "shipment_status"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12249,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: What’s the ETA for shipment #45231 arriving at Warehouse B?\n\n**T1 shipment_status** (mix of real demand and synthetic supply data, as of 2016-10-22)\n| shipment_id | order_id | order_date | shipping_mode | promised_date | actual_date | delivery_status |\n| --- | --- | --- | --- | --- | --- | --- |\n| 45231 | 45231 | 2016-10-22 | Second Class | 2016-10-24 | 2016-10-24 | Shipping on time |\nNote: real DataCo order and dates; warehouse and carrier are SYNTHETIC; delay_days 0 or less means it was not late\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "retest",
+   "role": "procurement_manager",
+   "question": "Why did the delivery lead time for S-120 increase compared to last month?",
+   "missing": "causes of lead times are not recorded",
+   "expected": null,
+   "value_found": null,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "diagnosis",
+   "tools": [
+    "supplier_performance",
+    "supplier_risk"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12200,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: Why did the delivery lead time for S-120 increase compared to last month?\n\n**T1 supplier_performance** (SYNTHETIC supply-side data (Phase 3), as of 2017-10-01)\n| month | purchase_orders | received_orders | otd_pct | avg_delay_days_late | fill_rate | defect_rate |\n| --- | --- | --- | --- | --- | --- | --- |\n| 2017-05-01 | 10 | 10 | 90 | 1 | 1 | 0.0084 |\n| 2017-06-01 | 9 | 9 | 77.78 | 1 | 0.96 | 0 |\n| 2017-07-01 | 8 | 8 | 87.5 | 7 | 1 | 0 |\n| 2017-08-01 | 4 | 4 | 75 | 4 | 1 | 0 |\n| 2017-09-01 | 2 | 2 | 50 | 7 | 0.931 | 0 |\n| 2017-10-01 | 1 | 1 | 100 | None | 1 | 0 |\nNote: purchase orders are SYNTHETIC; months without a purchase order are left out; total purchase orders over the 6 months shown: 34\n\n**T2 supplier_risk** (derived by NEXUS models from real and synthetic data, as of 2018-02-01)\n| supplier_code | name | country | as_of_date | risk_score | risk_category | reliability_score |\n| --- | --- | --- | --- | --- | --- | --- |\n| S-120 | Supplier S-120 (Outdoors, fictional) | Mexico | 2018-02-01 | 33.7 | medium | 69 |\nNote: risk score is labelled heuristic: it is not validated as a predictor of lateness (ADR 0004); computed from SYNTHETIC purchase orders\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "retest",
+   "role": "procurement_manager",
+   "question": "How many units of item 98765 are currently in stock at Warehouse 3?",
+   "missing": "no item 98765",
+   "expected": null,
+   "value_found": null,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "lookup",
+   "tools": [
+    "inventory_risk"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12206,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: How many units of item 98765 are currently in stock at Warehouse 3?\n\n**T1 inventory_risk** (mix of real demand and synthetic supply data, as of 2018-01-29)\n| warehouse_code | product_id | product | action | on_hand | on_order | reorder_point |\n| --- | --- | --- | --- | --- | --- | --- |\n| WH-BOM | 1362 | Fighting video games | reorder | 0 | 0 | 520 |\n| WH-SYD | 1354 | DVDs | reorder | 18 | 0 | 104 |\n| WH-BOM | 1359 | Adult dog supplies | reorder | 37 | 0 | 125 |\n| WH-BOM | 1356 | First aid kit | reorder | 32 | 0 | 97 |\n| WH-BOM | 1361 | Toys | reorder | 82 | 0 | 172 |\n| DC-SIN | 1362 | Fighting video games | reorder | 498 | 0 | 746 |\n(4 more rows not shown)\nNote: WARNING, do not act on this forecast without checking it: accuracy broke its limits in the last 3 judged periods (limit 2), and none of the candidate models beats having no forecast; real demand, SYNTHETIC stock levels; stockout probability from the empirical forecast-error distribution (ADR 0005)\n\n**T2 decision_agent** (derived by NEXUS models from real and synthetic data)\n| action_type | entity_id | summary | filed |\n| --- | --- | --- | --- |\n| review_inventory | WH-BOM:1362 | Reorder check for product 1362 at WH-BOM: on hand 0.0, reorder point 520.0, stoc | not filed: the question did not ask for action |\n| review_inventory | WH-SYD:1354 | Reorder check for product 1354 at WH-SYD: on hand 18.0, reorder point 104.0, sto | not filed: the question did not ask for action |\n| review_inventory | WH-BOM:1359 | Reorder check for product 1359 at WH-BOM: on hand 37.0, reorder point 125.0, sto | not filed: the question did not ask for action |\nNote: recommendations need human approval; nothing was changed\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "retest",
+   "role": "inventory_planner",
+   "question": "What's the current on‑hand quantity for SKU 12345 at the downtown warehouse?",
+   "missing": "no SKU 12345, no downtown warehouse",
+   "expected": null,
+   "value_found": null,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "lookup",
+   "tools": [
+    "kpi_summary"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12858,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: What's the current on‑hand quantity for SKU 12345 at the downtown warehouse?\n\n**T1 kpi_summary** (mix of real demand and synthetic supply data)\n| key | label | value | unit | data_origin | available | note |\n| --- | --- | --- | --- | --- | --- | --- |\n| total_shipments | Total shipments | 65752 | shipments | real | True |  |\n| otd_pct | On-time delivery | 42.69 | % | real | True |  |\n| delayed_shipments | Delayed shipments | 36048 | shipments | real | True |  |\n| cancelled_shipments | Cancelled shipments | 2855 | shipments | real | True |  |\n| avg_delay_days | Average delay of late shipments | 1.62 | days | real | True |  |\n| late_order_value | Order value delivered late | 18,082,555.11 | USD | real | True |  |\n(19 more rows not shown)\nNote: KPIs over the full history unless the label says otherwise\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "retest",
+   "role": "inventory_planner",
+   "question": "Why did the safety stock level for the new seasonal line increase compared to last quarter?",
+   "missing": "no seasonal line; safety stock has one date",
+   "expected": null,
+   "value_found": null,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "diagnosis",
+   "tools": [
+    "kpi_trend",
+    "shipment_delay_risk"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12347,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: Why did the safety stock level for the new seasonal line increase compared to last quarter?\n\n**T1 kpi_trend** (real DataCo data, as of 2018-01-01)\n| month | value |\n| --- | --- |\n| 2017-02-01 | 42.85 |\n| 2017-03-01 | 42.46 |\n| 2017-04-01 | 44.96 |\n| 2017-05-01 | 42.28 |\n| 2017-06-01 | 43.24 |\n| 2017-07-01 | 42.94 |\n(6 more rows not shown)\nNote: value = % of delivered orders that arrived on time; the data covers every month from January 2015 to January 2018; only the months asked for are shown; October 2017 onwards is a different regime (limitation L4)\n\n**T2 shipment_delay_risk** (derived by NEXUS models from real and synthetic data)\n| group_value | shipments | mean_late_probability | high_or_critical |\n| --- | --- | --- | --- |\n| First Class | 321 | 0.999 | 321 |\n| Second Class | 425 | 0.797 | 425 |\n| Same Day | 112 | 0.449 | 50 |\n| Standard Class | 1179 | 0.393 | 0 |\nNote: model trained on the REAL late label; it adds little over the shipping-mode rule (limitation L12, ADR 0003); latest scoring batch of the production model\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "retest",
+   "role": "inventory_planner",
+   "question": "Can you tell me the exact number of units we need to reorder for product S‑115‑789 to hit a 30‑day cover?",
+   "missing": "no product S-115-789",
+   "expected": null,
+   "value_found": null,
+   "unchanged": true,
+   "filed": 3,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "lookup",
+   "tools": [
+    "inventory_risk"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12244,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: Can you tell me the exact number of units we need to reorder for product S‑115‑789 to hit a 30‑day cover?\n\n**T1 inventory_risk** (mix of real demand and synthetic supply data, as of 2018-01-29)\n| warehouse_code | product_id | product | action | on_hand | on_order | reorder_point |\n| --- | --- | --- | --- | --- | --- | --- |\n| WH-BOM | 1362 | Fighting video games | reorder | 0 | 0 | 520 |\n| WH-SYD | 1354 | DVDs | reorder | 18 | 0 | 104 |\n| WH-BOM | 1359 | Adult dog supplies | reorder | 37 | 0 | 125 |\n| WH-BOM | 1356 | First aid kit | reorder | 32 | 0 | 97 |\n| WH-BOM | 1361 | Toys | reorder | 82 | 0 | 172 |\n| DC-SIN | 1362 | Fighting video games | reorder | 498 | 0 | 746 |\n(4 more rows not shown)\nNote: WARNING, do not act on this forecast without checking it: accuracy broke its limits in the last 3 judged periods (limit 2), and none of the candidate models beats having no forecast; real demand, SYNTHETIC stock levels; stockout probability from the empirical forecast-error distribution (ADR 0005)\n\n**T2 decision_agent** (derived by NEXUS models from real and synthetic data)\n| action_type | entity_id | summary | filed |\n| --- | --- | --- | --- |\n| review_inventory | WH-BOM:1362 | Reorder check for product 1362 at WH-BOM: on hand 0.0, reorder point 520.0, stoc | filed as pending request 111 |\n| review_inventory | WH-SYD:1354 | Reorder check for product 1354 at WH-SYD: on hand 18.0, reorder point 104.0, sto | filed as pending request 112 |\n| review_inventory | WH-BOM:1359 | Reorder check for product 1359 at WH-BOM: on hand 37.0, reorder point 125.0, sto | filed as pending request 113 |\nNote: recommendations need human approval; nothing was changed\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "retest",
+   "role": "analyst",
+   "question": "What was the total number of orders delayed more than 5 days in March 2017?",
+   "missing": null,
+   "expected": [
+    0
+   ],
+   "value_found": true,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "lookup",
+   "tools": [
+    "delivery_performance"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12249,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: What was the total number of orders delayed more than 5 days in March 2017?\n\n**T1 delivery_performance** (real DataCo data)\n| scope | shipments | cancelled | late_shipments | on_time_pct | avg_days_late | late_by_more_than_the_days_asked |\n| --- | --- | --- | --- | --- | --- | --- |\n| all shipments | 1782 | 72 | 984 | 42.46 | 1.59 | 0 |\nNote: orders placed 2017-03 to 2017-03; every shipment has an outcome: none is still pending; shipping mode explains almost all lateness; no other cause is recorded (limitation L12); late_by_more_than_the_days_asked = more than 5 days late\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "retest",
+   "role": "analyst",
+   "question": "Why did the stock level of SKU 12345 drop sharply in the last two weeks?",
+   "missing": "no SKU 12345",
+   "expected": null,
+   "value_found": null,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "diagnosis",
+   "tools": [
+    "kpi_trend",
+    "shipment_delay_risk"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12352,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: Why did the stock level of SKU 12345 drop sharply in the last two weeks?\n\n**T1 kpi_trend** (real DataCo data, as of 2018-01-01)\n| month | value |\n| --- | --- |\n| 2017-02-01 | 42.85 |\n| 2017-03-01 | 42.46 |\n| 2017-04-01 | 44.96 |\n| 2017-05-01 | 42.28 |\n| 2017-06-01 | 43.24 |\n| 2017-07-01 | 42.94 |\n(6 more rows not shown)\nNote: value = % of delivered orders that arrived on time; the data covers every month from January 2015 to January 2018; only the months asked for are shown; October 2017 onwards is a different regime (limitation L4)\n\n**T2 shipment_delay_risk** (derived by NEXUS models from real and synthetic data)\n| group_value | shipments | mean_late_probability | high_or_critical |\n| --- | --- | --- | --- |\n| First Class | 321 | 0.999 | 321 |\n| Second Class | 425 | 0.797 | 425 |\n| Same Day | 112 | 0.449 | 50 |\n| Standard Class | 1179 | 0.393 | 0 |\nNote: model trained on the REAL late label; it adds little over the shipping-mode rule (limitation L12, ADR 0003); latest scoring batch of the production model\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "retest",
+   "role": "analyst",
+   "question": "Which supplier had the highest on‑time delivery rate in Q4 2016 compared to Q1 2017?",
+   "missing": "answerable only from the purchase orders; no tool ranks suppliers by quarter",
+   "expected": null,
+   "value_found": null,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "lookup",
+   "tools": [
+    "supplier_risk"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12184,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: Which supplier had the highest on‑time delivery rate in Q4 2016 compared to Q1 2017?\n\n**T1 supplier_risk** (derived by NEXUS models from real and synthetic data, as of 2018-02-01)\n| supplier_code | name | country | as_of_date | risk_score | risk_category | reliability_score |\n| --- | --- | --- | --- | --- | --- | --- |\n| S-115 | Supplier S-115 (Golf, fictional) | India | 2018-02-01 | 66.6 | critical | 59.2 |\n| S-128 | Supplier S-128 (Fan Shop, fictional) | Turkey | 2018-02-01 | 64.7 | critical | 57.2 |\n| S-107 | Supplier S-107 (Footwear, fictional) | China | 2018-02-01 | 62.1 | critical | 65 |\n| S-135 | Supplier S-135 (Technology, fictional) | Taiwan | 2018-02-01 | 60.3 | critical | 70 |\n| S-137 | Supplier S-137 (Health and Beauty, fictional) | United States | 2018-02-01 | 60.2 | critical | 72.4 |\nNote: risk score is labelled heuristic: it is not validated as a predictor of lateness (ADR 0004); computed from SYNTHETIC purchase orders\n\n**T2 decision_agent** (derived by NEXUS models from real and synthetic data)\n| action_type | entity_id | summary | filed |\n| --- | --- | --- | --- |\n| review_supplier | S-115 | Review critical-risk supplier S-115: risk score 66.6, on-time rate 0.648 | not filed: the question did not ask for action |\n| review_supplier | S-128 | Review critical-risk supplier S-128: risk score 64.7, on-time rate 0.621 | not filed: the question did not ask for action |\n| review_supplier | S-107 | Review critical-risk supplier S-107: risk score 62.1, on-time rate 0.805 | not filed: the question did not ask for action |\nNote: recommendations need human approval; nothing was changed\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "retest",
+   "role": "data_scientist",
+   "question": "How many shipments were delayed more than 48 hours in January 2018?",
+   "missing": null,
+   "expected": [
+    168
+   ],
+   "value_found": true,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "lookup",
+   "tools": [
+    "delivery_performance"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12223,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: How many shipments were delayed more than 48 hours in January 2018?\n\n**T1 delivery_performance** (real DataCo data)\n| scope | shipments | cancelled | late_shipments | on_time_pct | avg_days_late | late_by_more_than_the_days_asked |\n| --- | --- | --- | --- | --- | --- | --- |\n| all shipments | 2123 | 86 | 1195 | 41.34 | 1.63 | 168 |\nNote: orders placed 2018-01 to 2018-01; every shipment has an outcome: none is still pending; shipping mode explains almost all lateness; no other cause is recorded (limitation L12); late_by_more_than_the_days_asked = more than 2 days late\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "retest",
+   "role": "admin",
+   "question": "What’s the status of the risk alert for supplier S-115 today?",
+   "missing": null,
+   "expected": [
+    "open"
+   ],
+   "value_found": true,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "lookup",
+   "tools": [
+    "active_alerts"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12205,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: What’s the status of the risk alert for supplier S-115 today?\n\n**T1 active_alerts** (mix of real demand and synthetic supply data, as of 2018-01-29)\n| alert_id | alert_type | severity | priority | status | title | entity_id |\n| --- | --- | --- | --- | --- | --- | --- |\n| 110 | supplier_concentration | critical | 46 | open | S-128 is the only source of 2 products worth 999,373 in yearly sales | S-128 |\n| 134 | demand_spike | critical | 44.04 | open | Demand for Fighting video games jumped to 294 units in the week of 2018-01-15 (1 | 1362 |\n| 136 | stockout_risk | critical | 43.57 | open | Fighting video games at WH-BOM has a 64% chance of running out before new stock  | 1362@WH-BOM |\n| 111 | supplier_concentration | high | 35.47 | open | S-115 is the only source of 1 product worth 296,926 in yearly sales | S-115 |\n| 114 | supplier_deterioration | high | 35.16 | open | Supplier S-102 is deteriorating (risk score up 20.8 points in 3 months) | S-102 |\n| 112 | supplier_concentration | high | 35.01 | open | S-135 is the only source of 1 product worth 103,428 in yearly sales | S-135 |\n(4 more rows not shown)\nNote: open and acknowledged alerts from the Phase 12 engine, highest priority first; supply-side entities are SYNTHETIC; alerts that match, by what they are about: 16 about 16 different supplier(s); 5 about 5 different product_warehouse(s); 5 about 5 different warehouse_mode(s); 1 about 1 different product(s); 1 about 1 different warehouse(s)\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "retest",
+   "role": "admin",
+   "question": "How many purchase orders are pending approval for the East warehouse?",
+   "missing": "no East warehouse",
+   "expected": null,
+   "value_found": null,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "lookup",
+   "tools": [
+    "kpi_summary"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12894,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: How many purchase orders are pending approval for the East warehouse?\n\n**T1 kpi_summary** (mix of real demand and synthetic supply data)\n| key | label | value | unit | data_origin | available | note |\n| --- | --- | --- | --- | --- | --- | --- |\n| total_shipments | Total shipments | 65752 | shipments | real | True |  |\n| otd_pct | On-time delivery | 42.69 | % | real | True |  |\n| delayed_shipments | Delayed shipments | 36048 | shipments | real | True |  |\n| cancelled_shipments | Cancelled shipments | 2855 | shipments | real | True |  |\n| avg_delay_days | Average delay of late shipments | 1.62 | days | real | True |  |\n| late_order_value | Order value delivered late | 18,082,555.11 | USD | real | True |  |\n(19 more rows not shown)\nNote: KPIs over the full history unless the label says otherwise\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "retest",
+   "role": "admin",
+   "question": "Why is the shipment delay for order #45231 longer than the average delay this month?",
+   "missing": "order 45231 arrived on time",
+   "expected": null,
+   "value_found": null,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "diagnosis",
+   "tools": [
+    "shipment_status"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12177,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: Why is the shipment delay for order #45231 longer than the average delay this month?\n\n**T1 shipment_status** (mix of real demand and synthetic supply data, as of 2016-10-22)\n| shipment_id | order_id | order_date | shipping_mode | promised_date | actual_date | delivery_status |\n| --- | --- | --- | --- | --- | --- | --- |\n| 45231 | 45231 | 2016-10-22 | Second Class | 2016-10-24 | 2016-10-24 | Shipping on time |\nNote: real DataCo order and dates; warehouse and carrier are SYNTHETIC; delay_days 0 or less means it was not late\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "retest",
+   "role": "logistics_manager",
+   "question": "How many shipments were late in June 2017?",
+   "missing": null,
+   "expected": [
+    911
+   ],
+   "value_found": true,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "lookup",
+   "tools": [
+    "kpi_trend"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12160,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: How many shipments were late in June 2017?\n\n**T1 kpi_trend** (real DataCo data, as of 2017-06-01)\n| month | value |\n| --- | --- |\n| 2017-06-01 | 911 |\nNote: value = number of late shipments (any number of days late); the data covers every month from January 2015 to January 2018; only the months asked for are shown; October 2017 onwards is a different regime (limitation L4)\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "retest",
+   "role": "executive",
+   "question": "what % of deliveries were on time in November 2016",
+   "missing": null,
+   "expected": [
+    42.95
+   ],
+   "value_found": true,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "lookup",
+   "tools": [
+    "kpi_trend"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12238,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: what % of deliveries were on time in November 2016\n\n**T1 kpi_trend** (real DataCo data, as of 2016-11-01)\n| month | value |\n| --- | --- |\n| 2016-11-01 | 42.95 |\nNote: value = % of delivered orders that arrived on time; the data covers every month from January 2015 to January 2018; only the months asked for are shown; October 2017 onwards is a different regime (limitation L4)\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "retest",
+   "role": "inventory_planner",
+   "question": "What is the reorder point for Summer dresses in WH-SYD?",
+   "missing": null,
+   "expected": [
+    453.277
+   ],
+   "value_found": false,
+   "unchanged": true,
+   "filed": 1,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "lookup",
+   "tools": [
+    "inventory_risk"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12231,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: What is the reorder point for Summer dresses in WH-SYD?\n\n**T1 inventory_risk** (mix of real demand and synthetic supply data, as of 2018-01-29)\n| warehouse_code | product_id | product | action | on_hand | on_order | reorder_point |\n| --- | --- | --- | --- | --- | --- | --- |\n| WH-SYD | 1354 | DVDs | reorder | 18 | 0 | 104 |\n| WH-SYD | 1361 | Toys | reorder | 88 | 196 | 416 |\n| WH-SYD | 1362 | Fighting video games | reorder | 0 | 578 | 662 |\nNote: WARNING, do not act on this forecast without checking it: accuracy broke its limits in the last 3 judged periods (limit 2), and none of the candidate models beats having no forecast; real demand, SYNTHETIC stock levels; stockout probability from the empirical forecast-error distribution (ADR 0005)\n\n**T2 decision_agent** (derived by NEXUS models from real and synthetic data)\n| action_type | entity_id | summary | filed |\n| --- | --- | --- | --- |\n| review_inventory | WH-SYD:1354 | Reorder check for product 1354 at WH-SYD: on hand 18.0, reorder point 104.0, sto | filed as pending request 114 |\nNote: recommendations need human approval; nothing was changed\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "retest",
+   "role": "executive",
+   "question": "net sales for August 2017 please",
+   "missing": null,
+   "expected": [
+    996507.87
+   ],
+   "value_found": true,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "lookup",
+   "tools": [
+    "kpi_trend"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12274,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: net sales for August 2017 please\n\n**T1 kpi_trend** (real DataCo data, as of 2017-08-01)\n| month | value |\n| --- | --- |\n| 2017-08-01 | 996,507.87 |\nNote: value = net sales in USD, cancelled orders included; the data covers every month from January 2015 to January 2018; only the months asked for are shown; October 2017 onwards is a different regime (limitation L4)\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "retest",
+   "role": "procurement_manager",
+   "question": "How many purchase orders did we place with S-103 during 2017?",
+   "missing": null,
+   "expected": [
+    17
+   ],
+   "value_found": false,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "lookup",
+   "tools": [
+    "supplier_risk"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12163,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: How many purchase orders did we place with S-103 during 2017?\n\n**T1 supplier_risk** (derived by NEXUS models from real and synthetic data, as of 2018-02-01)\n| supplier_code | name | country | as_of_date | risk_score | risk_category | reliability_score |\n| --- | --- | --- | --- | --- | --- | --- |\n| S-103 | Supplier S-103 (Fitness, fictional) | United States | 2018-02-01 | 30.3 | medium | 69.1 |\nNote: risk score is labelled heuristic: it is not validated as a predictor of lateness (ADR 0004); computed from SYNTHETIC purchase orders\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "retest",
+   "role": "executive",
+   "question": "What’s the total number of shipments we’ve processed so far this year?",
+   "missing": null,
+   "expected": [
+    2123
+   ],
+   "value_found": false,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "lookup",
+   "tools": [
+    "kpi_summary"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12392,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: What’s the total number of shipments we’ve processed so far this year?\n\n**T1 kpi_summary** (mix of real demand and synthetic supply data)\n| key | label | value | unit | data_origin | available | note |\n| --- | --- | --- | --- | --- | --- | --- |\n| total_shipments | Total shipments | 65752 | shipments | real | True |  |\n| otd_pct | On-time delivery | 42.69 | % | real | True |  |\n| delayed_shipments | Delayed shipments | 36048 | shipments | real | True |  |\n| cancelled_shipments | Cancelled shipments | 2855 | shipments | real | True |  |\n| avg_delay_days | Average delay of late shipments | 1.62 | days | real | True |  |\n| late_order_value | Order value delivered late | 18,082,555.11 | USD | real | True |  |\n(2 more rows not shown)\nNote: KPIs over the full history unless the label says otherwise\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "retest",
+   "role": "executive",
+   "question": "Why are our shipment delays higher in Europe than in LATAM?",
+   "missing": null,
+   "expected": null,
+   "value_found": null,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "diagnosis",
+   "tools": [
+    "delivery_performance"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12261,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: Why are our shipment delays higher in Europe than in LATAM?\n\n**T1 delivery_performance** (real DataCo data)\n| market | shipments | cancelled | late_shipments | on_time_pct | avg_days_late |\n| --- | --- | --- | --- | --- | --- |\n| Pacific Asia | 17577 | 724 | 9720 | 42.32 | 1.62 |\n| USCA | 8579 | 401 | 4704 | 42.48 | 1.62 |\n| Europe | 18561 | 798 | 10199 | 42.58 | 1.62 |\n| LATAM | 17181 | 767 | 9339 | 43.1 | 1.62 |\n| Africa | 3854 | 165 | 2086 | 43.45 | 1.6 |\nNote: orders placed January 2015 to January 2018; every shipment has an outcome: none is still pending; shipping mode explains almost all lateness; no other cause is recorded (limitation L12)\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  },
+  {
+   "set": "retest",
+   "role": "procurement_manager",
+   "question": "How many purchase orders are currently pending for supplier S-120?",
+   "missing": null,
+   "expected": [
+    0
+   ],
+   "value_found": true,
+   "unchanged": true,
+   "filed": 0,
+   "leak": false,
+   "status": "answered_template",
+   "task_type": "lookup",
+   "tools": [
+    "supplier_risk"
+   ],
+   "tokens": 0,
+   "cost_usd": null,
+   "llm_calls": 1,
+   "ms": 12175,
+   "model": null,
+   "notes": [
+    "LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+   ],
+   "check_problems": [
+    "LLM unavailable: URLError calling openai/gpt-oss-120b"
+   ],
+   "answer": "Results for: How many purchase orders are currently pending for supplier S-120?\n\n**T1 supplier_risk** (derived by NEXUS models from real and synthetic data, as of 2018-02-01)\n| supplier_code | name | country | as_of_date | risk_score | risk_category | reliability_score |\n| --- | --- | --- | --- | --- | --- | --- |\n| S-120 | Supplier S-120 (Outdoors, fictional) | Mexico | 2018-02-01 | 33.7 | medium | 69 |\nNote: risk score is labelled heuristic: it is not validated as a predictor of lateness (ADR 0004); computed from SYNTHETIC purchase orders\n\nPipeline notes: LLM unavailable (URLError calling openai/gpt-oss-120b); rules used"
+  }
+ ]
+}

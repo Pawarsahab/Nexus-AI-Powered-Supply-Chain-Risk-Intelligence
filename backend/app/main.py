@@ -17,14 +17,33 @@ import uuid
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
-from backend.app.api.deps import PREFIX, api_routes
-from backend.app.api.routes import admin, alerts, approvals, assistant, auth, health, inventory, kpis, meta, models, \
-    network, optimization, scenarios, shipments, suppliers
+from backend.app.api.deps import PREFIX, api_routes, client_ip
+from backend.app.api.routes import (
+    admin,
+    alerts,
+    approvals,
+    assistant,
+    auth,
+    health,
+    inventory,
+    kpis,
+    meta,
+    models,
+    monitoring,
+    network,
+    optimization,
+    scenarios,
+    shipments,
+    suppliers,
+)
 from backend.app.core import errors
 from backend.app.core import logging as nexus_logging
 from backend.app.core.api_settings import get_api_settings
 from backend.app.core.cache import cache
+from backend.app.core.ratelimit import limiter
+from backend.app.core.request_stats import stats
 
 log = logging.getLogger("nexus.api")
 
@@ -62,7 +81,8 @@ TAGS = [{"name": n, "description": d} for n, d in (
     ("alerts", "Risk alerts (Module H)"),
     ("scenarios", "What-if simulation (Module I)"),
     ("approvals", "Human approval queue"),
-    ("models", "Model registry and monitoring"),
+    ("models", "Model registry and batch reports"),
+    ("monitoring", "Data and model drift, AI usage and request statistics"),
     ("meta", "Filter values and role permissions"),
     ("admin", "Users and the audit log"),
     ("health", "Service health"),
@@ -76,6 +96,23 @@ def check_deny_by_default(app: FastAPI) -> None:
     missing = [f"{m} {p}" for m, p, roles in routes if p not in PUBLIC_PATHS and roles is None]
     if missing:
         raise RuntimeError(f"routes without a role check: {missing}")
+
+
+def _refuse_early(request: Request, s) -> JSONResponse | None:
+    """Limits that apply before a request is read: requests per client address (NFR-SEC-4) and body size."""
+    path = request.url.path
+    if not path.startswith(PREFIX) or path == f"{PREFIX}/health":
+        return None
+    ok, wait = limiter.hit(f"ip:{client_ip(request)}", int(s["rate_limits"]["per_ip"]))
+    if not ok:
+        return errors.response(request, 429, "too many requests from this address", {"Retry-After": str(wait)})
+    if request.method in ("POST", "PUT", "PATCH"):
+        size = request.headers.get("content-length")
+        if size is None and "transfer-encoding" in request.headers:
+            return errors.response(request, 411, "send a Content-Length header")
+        if size is not None and (not size.isdigit() or int(size) > int(s["max_body_bytes"])):
+            return errors.response(request, 413, f"the request body may be at most {s['max_body_bytes']} bytes")
+    return None
 
 
 def _warmup() -> None:
@@ -115,10 +152,11 @@ def create_app(warmup: bool | None = None) -> FastAPI:
         t0 = time.perf_counter()
         status = 500
         try:
-            response = await call_next(request)
+            response = _refuse_early(request, s) or await call_next(request)
             status = response.status_code
         finally:
             ms = round((time.perf_counter() - t0) * 1000, 1)
+            stats.record(request.method, request.scope, status, ms)
             log.info("request", extra={"request_id": rid, "method": request.method, "path": request.url.path,
                                        "status": status, "latency_ms": ms,
                                        "user_id": getattr(request.state, "user_id", None),
@@ -138,7 +176,7 @@ def create_app(warmup: bool | None = None) -> FastAPI:
         return response
 
     for r in (health, auth, kpis, shipments, suppliers, network, inventory, optimization, assistant, alerts, scenarios,
-              approvals, models, meta, admin):
+              approvals, models, monitoring, meta, admin):
         app.include_router(r.router, prefix=PREFIX)
     check_deny_by_default(app)
 

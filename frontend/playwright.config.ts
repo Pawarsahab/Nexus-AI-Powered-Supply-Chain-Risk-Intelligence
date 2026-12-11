@@ -20,7 +20,7 @@ export default defineConfig({
   webServer: [
     {
       command: `"${python}" -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8011 --log-level warning`,
-      cwd: root, url: "http://127.0.0.1:8011/api/v1/health", timeout: 120_000, reuseExistingServer: true, env: { PYTHONPATH: root },
+      cwd: root, url: "http://127.0.0.1:8011/api/v1/health", timeout: 120_000, reuseExistingServer: true, env: { PYTHONPATH: root, NEXUS_TRACE_SOURCE: "test" },
     },
     {
       command: "npx next start -H 127.0.0.1 -p 3101",

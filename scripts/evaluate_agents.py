@@ -7,19 +7,18 @@
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import pandas as pd  # noqa: E402
+import pandas as pd
 
-from backend.app.agents import evaluate  # noqa: E402
-from backend.app.agents.agent_report import write  # noqa: E402
-from backend.app.database.session import get_engine  # noqa: E402
-from backend.app.rag.corpus import load_yaml  # noqa: E402
-from backend.app.rag.llm import GroqClient  # noqa: E402
+from backend.app.agents import evaluate
+from backend.app.agents.agent_report import write
+from backend.app.database.session import get_engine
+from backend.app.rag.corpus import load_yaml
+from backend.app.rag.llm import GroqClient
 
 
 def main() -> None:

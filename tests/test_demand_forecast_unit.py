@@ -120,3 +120,13 @@ def test_redistribution_moves_surplus_to_deficit(cfg):
     assert r.iloc[0]["from_warehouse_id"] == 3 and r.iloc[0]["units"] == 30             # cheapest lane first
     assert r["units"].sum() <= 45 and (r["units"] >= cfg["redistribution"]["min_units"]).all()
     assert r["faster_than_supplier"].all()
+
+
+def test_stl_finds_a_yearly_season_and_not_in_noise():
+    rng = np.random.default_rng(3)
+    t = np.arange(156)
+    season = 100 + 40 * np.sin(2 * np.pi * t / 52) + rng.normal(0, 3, 156)
+    M = pd.DataFrame([season, 100 + rng.normal(0, 20, 156)], index=[1, 2])
+    r = B.stl_strength(M, {}).set_index("product_id")
+    assert r.loc[1, "seasonal_strength"] > 0.9 and r.loc[1, "year_over_year_corr"] > 0.9
+    assert r.loc[2, "year_over_year_corr"] < 0.5 and r.loc[2, "seasonal_strength"] < r.loc[1, "seasonal_strength"]

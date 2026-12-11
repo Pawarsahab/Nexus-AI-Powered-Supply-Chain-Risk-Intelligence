@@ -31,5 +31,5 @@ export async function settled(page: Page) {
 export const PAGES: [path: string, title: string][] = [
   ["/", "Overview"], ["/shipments", "Shipments"], ["/shipments/77204", "Shipment 77204"], ["/suppliers", "Suppliers"], ["/suppliers/15", "S-115"],
   ["/network", "Network"], ["/forecasting", "Forecasting"], ["/inventory", "Inventory"], ["/optimization", "Optimization"], ["/scenarios?scenario=61", "Scenarios"],
-  ["/analyst", "AI analyst"], ["/alerts", "Alerts"], ["/approvals", "Approvals"], ["/models", "Models"], ["/settings", "Settings"],
+  ["/analyst", "AI analyst"], ["/alerts", "Alerts"], ["/approvals", "Approvals"], ["/models", "Models"], ["/monitoring", "Monitoring"], ["/settings", "Settings"],
 ];

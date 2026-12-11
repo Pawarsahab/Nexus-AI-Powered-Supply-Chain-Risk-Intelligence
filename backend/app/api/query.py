@@ -159,7 +159,7 @@ def paged(engine: Engine, select_sql: str, w: Where, page: Page, order: str, *, 
 
 def envelope(data, *, origin: str | dict, total: int | None = None, page: Page | None = None, sort: str | None = None,
              w: Where | None = None, notes: list[str] | None = None, as_of=None) -> dict:
-    meta = {"data_origin": origin}
+    meta: dict = {"data_origin": origin}
     if page is not None:
         meta.update({"total": total, "page": page.page, "page_size": page.page_size, "sort": sort,
                      "pages": -(-(total or 0) // page.page_size)})

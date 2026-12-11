@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 os.environ.setdefault("NEXUS_API_WARMUP", "0")
 
-from backend.app.api.deps import api_routes  # noqa: E402
-from backend.app.main import create_app  # noqa: E402
+from backend.app.api.deps import api_routes
+from backend.app.main import create_app
 
 
 def main() -> None:

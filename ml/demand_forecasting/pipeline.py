@@ -3,7 +3,6 @@ policy, redistribution candidates, storage."""
 
 from __future__ import annotations
 
-import numpy as np
 import pandas as pd
 from sqlalchemy import Engine
 

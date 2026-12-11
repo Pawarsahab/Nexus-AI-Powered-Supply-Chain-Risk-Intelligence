@@ -15,12 +15,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 os.environ.setdefault("MLFLOW_DISABLE_AGENT_HINT", "1")
 
-from sqlalchemy import text  # noqa: E402
+from sqlalchemy import text
 
-from backend.app.database.session import get_engine  # noqa: E402
-from ml.demand_forecasting import pipeline  # noqa: E402
-from ml.demand_forecasting.data import load_config  # noqa: E402
-from ml.demand_forecasting.report import write  # noqa: E402
+from backend.app.database.session import get_engine
+from ml.demand_forecasting import pipeline
+from ml.demand_forecasting.data import load_config
+from ml.demand_forecasting.report import write
 
 
 def main() -> None:

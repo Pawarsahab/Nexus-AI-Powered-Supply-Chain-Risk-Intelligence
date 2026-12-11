@@ -9,12 +9,12 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
 
-from ml.supplier_risk.report import _md  # noqa: E402
-from pipelines.eda.charts import BLUE, GRID, INK, INK_2, ORANGE, _frame, _save  # noqa: E402
+from ml.supplier_risk.report import _md
+from pipelines.eda.charts import BLUE, GRID, INK, INK_2, ORANGE, _frame, _save
 
 SEG_LABEL = {"high_volume": "High-volume", "long_tail": "Long tail", "insufficient_history": "Insufficient history"}
 

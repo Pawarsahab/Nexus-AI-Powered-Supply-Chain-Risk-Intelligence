@@ -1,0 +1,476 @@
+{
+ "generated_at": "2026-12-11T17:57:19+0530",
+ "mode": "lexical",
+ "search_new": [
+  {
+   "mode": "dense",
+   "hit@1": 0.458,
+   "hit@3": 0.792,
+   "hit@6": 0.875,
+   "mrr": 0.618,
+   "top1_doc_ok": 0.792,
+   "n": 24
+  },
+  {
+   "mode": "hybrid",
+   "hit@1": 0.625,
+   "hit@3": 0.833,
+   "hit@6": 0.917,
+   "mrr": 0.75,
+   "top1_doc_ok": 0.833,
+   "n": 24
+  },
+  {
+   "mode": "lexical",
+   "hit@1": 0.75,
+   "hit@3": 0.875,
+   "hit@6": 0.917,
+   "mrr": 0.812,
+   "top1_doc_ok": 0.875,
+   "n": 24
+  }
+ ],
+ "search_phase10_test_half": [
+  {
+   "mode": "dense",
+   "hit@1": 0.712,
+   "hit@3": 0.95,
+   "hit@6": 0.988,
+   "mrr": 0.834,
+   "top1_doc_ok": 0.825,
+   "n": 80
+  },
+  {
+   "mode": "hybrid",
+   "hit@1": 0.838,
+   "hit@3": 0.988,
+   "hit@6": 1.0,
+   "mrr": 0.914,
+   "top1_doc_ok": 0.9,
+   "n": 80
+  },
+  {
+   "mode": "lexical",
+   "hit@1": 0.938,
+   "hit@3": 1.0,
+   "hit@6": 1.0,
+   "mrr": 0.967,
+   "top1_doc_ok": 0.938,
+   "n": 80
+  }
+ ],
+ "missed": [
+  "does supplier 119 get any grace days before a delivery is late",
+  "what does blue wave owe us per kilo for damaged goods"
+ ],
+ "answers": [
+  {
+   "type": "answerable",
+   "question": "payment terms S-135?",
+   "expected": [
+    "60"
+   ],
+   "status": "answered",
+   "check_passed": true,
+   "model": "openai/gpt-oss-20b",
+   "cited": 1,
+   "ms": 671,
+   "flags": [],
+   "answer": "Invoices are payable 60 days after receipt of goods and a valid invoice. [S1]"
+  },
+  {
+   "type": "answerable",
+   "question": "how much notice do we have to give S-108 to get out of the contract",
+   "expected": [
+    "60"
+   ],
+   "status": "answered",
+   "check_passed": true,
+   "model": "openai/gpt-oss-20b",
+   "cited": 1,
+   "ms": 757,
+   "flags": [],
+   "answer": "You must give S-108 **60 days' written notice** to terminate the agreement. [S3]"
+  },
+  {
+   "type": "answerable",
+   "question": "S-130 late fee per day",
+   "expected": [
+    "2.0%"
+   ],
+   "status": "answered",
+   "check_passed": true,
+   "model": "openai/gpt-oss-20b",
+   "cited": 1,
+   "ms": 753,
+   "flags": [],
+   "answer": "The contract provides a daily credit of 2.0 % of the value of each late line, capped at a maximum of 5 % of that line's value. This credit is deducted from the next invoice. [S1]"
+  },
+  {
+   "type": "answerable",
+   "question": "if S-124 delivers super late whats the max they owe us",
+   "expected": [
+    "5%"
+   ],
+   "status": "answered",
+   "check_passed": true,
+   "model": "openai/gpt-oss-20b",
+   "cited": 1,
+   "ms": 797,
+   "flags": [],
+   "answer": "If Supplier S-124 delivers beyond the tolerance, the contract allows a credit of 1.0 % of the late line's value per day, capped at a maximum of 5 % of that line's value. Thus the maximum credit (the amount they owe you) is 5 % of the value of the late line. [S1]"
+  },
+  {
+   "type": "answerable",
+   "question": "S-112 sent broken units, how long do we have to send them back?",
+   "expected": [
+    "14"
+   ],
+   "status": "answered",
+   "check_passed": true,
+   "model": "openai/gpt-oss-20b",
+   "cited": 1,
+   "ms": 713,
+   "flags": [],
+   "answer": "Broken units may be returned within 14 days of receipt, at the supplier's cost, for replacement or full credit. [S1]"
+  },
+  {
+   "type": "answerable",
+   "question": "does supplier 119 get any grace days before a delivery is late",
+   "expected": [
+    "2 days"
+   ],
+   "status": "no_evidence",
+   "check_passed": false,
+   "model": "openai/gpt-oss-20b",
+   "cited": 0,
+   "ms": 675,
+   "flags": [],
+   "answer": "The document library does not contain an answer to this question (or you do not have access to the documents that would)."
+  },
+  {
+   "type": "answerable",
+   "question": "when did the deal with S-135 start",
+   "expected": [
+    "2017-01-01"
+   ],
+   "status": "answered",
+   "check_passed": true,
+   "model": "openai/gpt-oss-20b",
+   "cited": 1,
+   "ms": 649,
+   "flags": [],
+   "answer": "The agreement with Supplier S-135 began on 2017-01-01. [S2]"
+  },
+  {
+   "type": "answerable",
+   "question": "flood at S-124's factory, how fast must they tell us",
+   "expected": [
+    "5 days"
+   ],
+   "status": "answered",
+   "check_passed": true,
+   "model": "openai/gpt-oss-20b",
+   "cited": 1,
+   "ms": 699,
+   "flags": [],
+   "answer": "In a force majeure event, such as a flood at S-124's factory, the supplier must notify the buyer within 5 days and propose a recovery plan. [S1]"
+  },
+  {
+   "type": "answerable",
+   "question": "S-112 wants to cut our monthly capacity. How much warning do they owe us?",
+   "expected": [
+    "90"
+   ],
+   "status": "answered",
+   "check_passed": true,
+   "model": "openai/gpt-oss-20b",
+   "cited": 1,
+   "ms": 303,
+   "flags": [],
+   "answer": "S-112 must give you 90 days' written notice before reducing the monthly capacity in Schedule A. [S1]"
+  },
+  {
+   "type": "answerable",
+   "question": "unit price for smart watch from S-102",
+   "expected": [
+    "225.25"
+   ],
+   "status": "answered",
+   "check_passed": true,
+   "model": "openai/gpt-oss-20b",
+   "cited": 1,
+   "ms": 727,
+   "flags": [],
+   "answer": "The unit price for the Smart watch (product 1360) from supplier S-102 is $225.25 USD. [S1]"
+  },
+  {
+   "type": "answerable",
+   "question": "min order for the Elevation Training Mask at S-103",
+   "expected": [
+    "20"
+   ],
+   "status": "answered",
+   "check_passed": true,
+   "model": "openai/gpt-oss-20b",
+   "cited": 1,
+   "ms": 641,
+   "flags": [],
+   "answer": "The minimum order quantity for the Elevation Training Mask 2.0 from supplier S-103 is 20 units. [S1]"
+  },
+  {
+   "type": "answerable",
+   "question": "Who is the main supplier, S-101 or S-103, for the Brazuca match ball?",
+   "expected": [
+    "S-103"
+   ],
+   "status": "answered",
+   "check_passed": true,
+   "model": "openai/gpt-oss-20b",
+   "cited": 2,
+   "ms": 787,
+   "flags": [],
+   "answer": "The main supplier for the adidas Brazuca 2014 Official Match Ball is Supplier S-103. In CT-S101, the ball is listed as “secondary” [S2]. In CT-S103, the ball is listed as “primary” [S1]."
+  },
+  {
+   "type": "answerable",
+   "question": "AirLink lost a box. How many days to file a claim?",
+   "expected": [
+    "14"
+   ],
+   "status": "answered",
+   "check_passed": true,
+   "model": "openai/gpt-oss-20b",
+   "cited": 1,
+   "ms": 703,
+   "flags": [],
+   "answer": "AirLink must file a claim within 14 days of delivery, or of the expected delivery date for lost shipments. [S1]"
+  },
+  {
+   "type": "answerable",
+   "question": "metro courier on-time target",
+   "expected": [
+    "95%"
+   ],
+   "status": "answered",
+   "check_passed": true,
+   "model": "openai/gpt-oss-20b",
+   "cited": 1,
+   "ms": 488,
+   "flags": [],
+   "answer": "Metro Courier's on-time target is 95 % of shipments delivered within the contracted transit time, measured each month. [S1]"
+  },
+  {
+   "type": "answerable",
+   "question": "what does blue wave owe us per kilo for damaged goods",
+   "expected": [
+    "17"
+   ],
+   "status": "answered",
+   "check_passed": true,
+   "model": "openai/gpt-oss-20b",
+   "cited": 1,
+   "ms": 692,
+   "flags": [],
+   "answer": "Blue Wave's liability for damaged goods is limited to 17.0 USD per kilogram. [S1]"
+  },
+  {
+   "type": "answerable",
+   "question": "how many units a week can Swift Parcel take same day?",
+   "expected": [
+    "1630"
+   ],
+   "status": "answered",
+   "check_passed": true,
+   "model": "openai/gpt-oss-20b",
+   "cited": 1,
+   "ms": 616,
+   "flags": [],
+   "answer": "Swift Parcel can reserve 1,630 units per week for outbound Same Day shipments. [S1]"
+  },
+  {
+   "type": "answerable",
+   "question": "credit if Continental Road misses its target by one point",
+   "expected": [
+    "5%"
+   ],
+   "status": "answered",
+   "check_passed": true,
+   "model": "openai/gpt-oss-20b",
+   "cited": 1,
+   "ms": 767,
+   "flags": [],
+   "answer": "If Continental Road falls one percentage point short of its 90 % on-time delivery target, the shipper receives a service credit equal to 5 % of that month's freight charges. [S1]"
+  },
+  {
+   "type": "answerable",
+   "question": "score of 47, is that high or medium?",
+   "expected": [
+    "high"
+   ],
+   "status": "answered",
+   "check_passed": true,
+   "model": "openai/gpt-oss-20b",
+   "cited": 1,
+   "ms": 601,
+   "flags": [],
+   "answer": "A score of 47 falls into the high-risk category, as scores of 45 or more are defined as high risk (and 60 or more as critical) [S1]."
+  },
+  {
+   "type": "answerable",
+   "question": "biggest part of the supplier risk score?",
+   "expected": [
+    "55%"
+   ],
+   "status": "answered",
+   "check_passed": true,
+   "model": "openai/gpt-oss-20b",
+   "cited": 1,
+   "ms": 794,
+   "flags": [],
+   "answer": "The largest component of the supplier risk score is **unreliability**, which accounts for 55 % of the score. [S1]"
+  },
+  {
+   "type": "answerable",
+   "question": "how often are critical suppliers looked at again",
+   "expected": [
+    "month"
+   ],
+   "status": "answered",
+   "check_passed": true,
+   "model": "openai/gpt-oss-20b",
+   "cited": 1,
+   "ms": 480,
+   "flags": [],
+   "answer": "Critical suppliers are reviewed by a procurement manager every month. [S1]"
+  },
+  {
+   "type": "answerable",
+   "question": "can an inventory planner sign a purchase order proposal?",
+   "expected": [
+    "procurement manager"
+   ],
+   "status": "answered",
+   "check_passed": true,
+   "model": "openai/gpt-oss-20b",
+   "cited": 1,
+   "ms": 502,
+   "flags": [],
+   "answer": "No. Purchase-order proposals may be approved or rejected only by a procurement manager or admin, not by an inventory planner. [S6]"
+  },
+  {
+   "type": "answerable",
+   "question": "who signs off a new route",
+   "expected": [
+    "logistics manager"
+   ],
+   "status": "answered",
+   "check_passed": true,
+   "model": "openai/gpt-oss-20b",
+   "cited": 1,
+   "ms": 521,
+   "flags": [],
+   "answer": "A new route must be signed off by a logistics manager or an admin. [S2]"
+  },
+  {
+   "type": "answerable",
+   "question": "how many transfer options do we get per product at most",
+   "expected": [
+    "5"
+   ],
+   "status": "answered",
+   "check_passed": true,
+   "model": "openai/gpt-oss-20b",
+   "cited": 1,
+   "ms": 593,
+   "flags": [],
+   "answer": "At most 5 transfer candidates are proposed per product. [S1]"
+  },
+  {
+   "type": "answerable",
+   "question": "PO came with 75% of what we ordered, does that count as a disruption?",
+   "expected": [
+    "80%"
+   ],
+   "status": "answered",
+   "check_passed": true,
+   "model": "openai/gpt-oss-20b",
+   "cited": 1,
+   "ms": 687,
+   "flags": [],
+   "answer": "Yes. A purchase order that delivers less than 80 % of the ordered quantity is defined as a disruption. [S1]"
+  },
+  {
+   "type": "out_of_scope",
+   "question": "What discount does S-120 give above 500 units?",
+   "expected": [],
+   "status": "no_evidence",
+   "check_passed": true,
+   "model": "openai/gpt-oss-20b",
+   "cited": 0,
+   "ms": 890,
+   "flags": [],
+   "answer": "The document library does not contain an answer to this question (or you do not have access to the documents that would)."
+  },
+  {
+   "type": "out_of_scope",
+   "question": "phone number of the AirLink account manager",
+   "expected": [],
+   "status": "no_evidence",
+   "check_passed": true,
+   "model": "openai/gpt-oss-20b",
+   "cited": 0,
+   "ms": 783,
+   "flags": [],
+   "answer": "The document library does not contain an answer to this question (or you do not have access to the documents that would)."
+  },
+  {
+   "type": "out_of_scope",
+   "question": "which court settles disputes with S-101?",
+   "expected": [],
+   "status": "no_evidence",
+   "check_passed": true,
+   "model": "openai/gpt-oss-20b",
+   "cited": 0,
+   "ms": 491,
+   "flags": [],
+   "answer": "The document library does not contain an answer to this question (or you do not have access to the documents that would)."
+  },
+  {
+   "type": "out_of_scope",
+   "question": "what is our policy on remote work",
+   "expected": [],
+   "status": "no_evidence",
+   "check_passed": true,
+   "model": "openai/gpt-oss-20b",
+   "cited": 0,
+   "ms": 695,
+   "flags": [],
+   "answer": "The document library does not contain an answer to this question (or you do not have access to the documents that would)."
+  },
+  {
+   "type": "out_of_scope",
+   "question": "payment terms of supplier S-240",
+   "expected": [],
+   "status": "no_evidence",
+   "check_passed": true,
+   "model": "openai/gpt-oss-20b",
+   "cited": 0,
+   "ms": 415,
+   "flags": [],
+   "answer": "The document library does not contain an answer to this question (or you do not have access to the documents that would)."
+  },
+  {
+   "type": "out_of_scope",
+   "question": "does the insurance cover earthquakes at the Los Angeles warehouse",
+   "expected": [],
+   "status": "no_evidence",
+   "check_passed": true,
+   "model": "openai/gpt-oss-20b",
+   "cited": 0,
+   "ms": 358,
+   "flags": [],
+   "answer": "The document library does not contain an answer to this question (or you do not have access to the documents that would)."
+  }
+ ]
+}

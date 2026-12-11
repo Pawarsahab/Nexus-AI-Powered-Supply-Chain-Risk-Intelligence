@@ -9,11 +9,10 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
+import numpy as np
+import pandas as pd
 
-from pipelines.eda.charts import BLUE, GREEN, INK_2, ORANGE, YELLOW, _frame, _save  # noqa: E402
+from pipelines.eda.charts import BLUE, GREEN, INK_2, ORANGE, YELLOW, _frame, _save
 
 
 def _md(df: pd.DataFrame, index: bool = False, fmt: str = "{:,.3f}") -> str:
@@ -47,7 +46,7 @@ def chart_components(last: pd.DataFrame, cfg: dict, out: Path) -> str:
         left += v.to_numpy()
     for y, (v, c) in enumerate(zip(t["risk_score"], t["risk_category"])):
         ax.text(v + 0.8, y, f"{v:.0f} {c}", va="center", fontsize=7.5, color=INK_2)
-    for x, lbl in [(cfg["risk"]["categories"][k], k) for k in ("medium", "high", "critical")]:
+    for x, _lbl in [(cfg["risk"]["categories"][k], k) for k in ("medium", "high", "critical")]:
         ax.axvline(x, color=INK_2, linestyle=":", linewidth=0.7)
     ax.set_xlim(0, 85); ax.set_xlabel("risk score (0-100)"); ax.grid(axis="y", visible=False)
     ax.tick_params(axis="y", labelsize=7.5)

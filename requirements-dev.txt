@@ -1,0 +1,7 @@
+# Tools for the checks in scripts/check.py (Phase 15; versions as installed and tested, 2026-12-11).
+mypy==2.4.1
+pytest-cov==7.1.0
+ruff==0.17.7
+types-networkx==3.6.1.20261204
+types-PyYAML==6.0.12.20261206
+pip_audit==2.10.1

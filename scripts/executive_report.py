@@ -12,10 +12,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from backend.app.agents import report  # noqa: E402
-from backend.app.database.session import get_engine  # noqa: E402
-from backend.app.rag.corpus import load_yaml  # noqa: E402
-from backend.app.rag.llm import GroqClient  # noqa: E402
+from backend.app.agents import report
+from backend.app.database.session import get_engine
+from backend.app.rag.corpus import load_yaml
+from backend.app.rag.llm import GroqClient
 
 
 def main() -> None:

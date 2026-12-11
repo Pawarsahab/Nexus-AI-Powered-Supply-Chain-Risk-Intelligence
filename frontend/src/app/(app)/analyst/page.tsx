@@ -1,6 +1,6 @@
 "use client";
 
-import { Download } from "lucide-react";
+import { Check, Download, LoaderCircle } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { AnyRows, plain, Prose } from "@/components/data";
 import { ServerTable } from "@/components/table";
@@ -9,7 +9,8 @@ import { buildUrl, download, send } from "@/lib/api";
 import { dec, int, stamp, words } from "@/lib/format";
 import { refresh, useAction, useApi, useMe } from "@/lib/hooks";
 import { can, ROLE_LABEL } from "@/lib/roles";
-import type { AgentAnswer, Envelope, Evidence, KnowledgeAnswer, Report, Role, Trace } from "@/lib/types";
+import { askAgent, stepText } from "@/lib/stream";
+import type { AgentAnswer, AgentProgress, Envelope, Evidence, KnowledgeAnswer, Report, Role, Trace } from "@/lib/types";
 
 type View = "ask" | "documents" | "report" | "history";
 const EXAMPLES = [
@@ -92,14 +93,30 @@ function EvidenceList({ items }: { items: Evidence[] }) {
   );
 }
 
+function Progress({ steps }: { steps: AgentProgress[] }) {
+  const last = steps.at(-1);
+  const lines = steps.map(stepText).filter((x): x is string => x !== null);
+  const next = !last ? "Reading the question" : last.lookups_done < last.lookups_planned ? `Looking up data, ${last.lookups_done + 1} of ${last.lookups_planned}` : "Writing and checking the answer";
+  return (
+    <Panel>
+      <div role="status" aria-label="Progress" className="space-y-1.5 text-[13px]">
+        {lines.map((t, i) => <p key={i} className="flex items-start gap-2 text-ink-2"><Check size={15} aria-hidden className="mt-0.5 shrink-0 text-good-ink" />{t}</p>)}
+        <p className="flex items-start gap-2 font-medium"><LoaderCircle size={15} aria-hidden className="mt-0.5 shrink-0 animate-spin motion-reduce:animate-none" />{next}</p>
+      </div>
+    </Panel>
+  );
+}
+
 function Ask() {
   const act = useAction();
   const [llm, setLlm] = useState(true);
   const [a, setA] = useState<AgentAnswer | null>(null);
+  const [steps, setSteps] = useState<AgentProgress[]>([]);
   const ask = async (question: string) => {
     setA(null);
-    const r = await act.run(() => send<Envelope<AgentAnswer>>("POST", "/agents/ask", { question, use_llm: llm }));
-    if (r) { setA(r.data); void refresh("/agents/traces", "/approvals"); }
+    setSteps([]);
+    const r = await act.run(() => askAgent(question, llm, (p) => setSteps((s) => [...s, p])));
+    if (r) { setA(r); void refresh("/agents/traces", "/approvals"); }
   };
   return (
     <div className="space-y-4">
@@ -108,7 +125,7 @@ function Ask() {
         <span className="text-xs text-ink-3">Off means rules and templates only. Up to 10 questions a minute.</span>
       </Question>
       {act.error && <ErrorNote error={act.error} />}
-      {act.busy && <Skeleton h={200} />}
+      {act.busy && <Progress steps={steps} />}
       {a && (
         <>
           <Panel title={a.question}>
@@ -117,7 +134,7 @@ function Ask() {
               <Prose>{a.answer}</Prose>
               {a.notes?.map((n, i) => <Note key={i}>{n}</Note>)}
               {!!a.review_requests?.length && <Note tone="good">{a.review_requests.length} request(s) for human review were filed in Approvals.</Note>}
-              <p className="text-xs text-ink-3">{words(a.task_type)}, {a.tool_calls} data lookup{a.tool_calls !== 1 && "s"}, {a.llm_calls} model call{a.llm_calls !== 1 && "s"}{a.model && ` (${a.model})`}, {dec(a.latency_ms / 1000)} s. Trace {a.trace_id}.</p>
+              <p className="text-xs text-ink-3">{words(a.task_type)}, {a.tool_calls} data lookup{a.tool_calls !== 1 && "s"}, {a.llm_calls} model call{a.llm_calls !== 1 && "s"}{a.model && ` (${a.model})`}{a.tokens > 0 && `, ${int(a.tokens)} tokens`}, {dec(a.latency_ms / 1000)} s. Trace {a.trace_id}.</p>
             </div>
           </Panel>
           {a.evidence.length > 0 && <section><h2 className="mb-2 text-[15px] font-semibold">Evidence</h2><EvidenceList items={a.evidence} /></section>}

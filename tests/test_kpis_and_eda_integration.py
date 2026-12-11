@@ -6,7 +6,6 @@ SQL definition fails here rather than showing a wrong number on a dashboard.
 
 from datetime import date
 
-import numpy as np
 import pandas as pd
 import pytest
 from sqlalchemy import text
@@ -22,8 +21,8 @@ except Exception:  # no .env, database down, or not migrated
 
 pytestmark = pytest.mark.skipif(not _loaded, reason="database not reachable or ETL not run")
 
-from backend.app.analytics.kpis import KpiFilters, all_kpis, procurement_kpis, shipment_kpis  # noqa: E402
-from pipelines.eda import analysis as a  # noqa: E402
+from backend.app.analytics.kpis import KpiFilters, all_kpis, procurement_kpis, shipment_kpis
+from pipelines.eda import analysis as a
 
 
 @pytest.fixture(scope="module")

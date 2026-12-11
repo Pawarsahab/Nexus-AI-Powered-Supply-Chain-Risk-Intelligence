@@ -13,8 +13,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from backend.app.database.session import get_engine  # noqa: E402
-from pipelines.eda.report import build  # noqa: E402
+from backend.app.database.session import get_engine
+from pipelines.eda.report import build
 
 
 def main() -> None:

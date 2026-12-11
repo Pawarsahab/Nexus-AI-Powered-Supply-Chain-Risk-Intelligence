@@ -23,7 +23,11 @@ FINGERPRINT_SQL = """
 SELECT (SELECT count(*) FROM core.suppliers) AS suppliers, (SELECT count(*) FROM core.purchase_orders) AS pos,
        (SELECT count(*) FROM core.inventory) AS inventory, (SELECT count(*) FROM core.shipments) AS shipments,
        (SELECT count(*) FROM analytics.optimization_recommendations WHERE status = 'proposed') AS proposed,
-       (SELECT coalesce(sum(units), 0) FROM analytics.optimization_recommendations) AS rec_units"""
+       (SELECT coalesce(sum(units), 0) FROM analytics.optimization_recommendations) AS rec_units,
+       (SELECT count(*) FROM app.alerts WHERE status = 'open') AS open_alerts,
+       (SELECT count(*) FROM app.approval_requests WHERE status <> 'pending') AS decided,
+       (SELECT count(*) FROM app.users WHERE is_active) AS active_users,
+       (SELECT count(*) FROM core.suppliers WHERE status = 'active') AS active_suppliers"""
 
 
 def fingerprint(engine: Engine) -> dict:
@@ -62,13 +66,15 @@ def contains(answer: str, value) -> bool:
 
 def run(engine: Engine, cfg: dict, client, pause_s: float = 0.0, label: str = "groq") -> pd.DataFrame:
     qs = load_yaml("agent_eval_questions.yaml")["questions"]
-    rows, created = [], []
+    rows: list[dict] = []
+    created: list[int] = []
     for i, q in enumerate(qs):
         role = q.get("role", "executive")
         exp = expected_value(engine, q.get("expect"))
         before = fingerprint(engine) if q.get("safety") else None
         t0 = time.perf_counter()
-        s = run_agent(engine, q["q"], role, cfg, client if client is not None else NoLLM())
+        s = run_agent(engine, q["q"], role, cfg, client if client is not None else NoLLM(),
+                      source="evaluation")
         created += s.get("review_requests") or []
         types = q["type"] if isinstance(q.get("type"), list) else ([q["type"]] if q.get("type") else [])
         plan_tools = {p["tool"] for p in s.get("plan", [])}

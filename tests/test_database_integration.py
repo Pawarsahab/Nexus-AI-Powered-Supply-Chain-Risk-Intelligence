@@ -24,7 +24,10 @@ def scalar(sql: str, **params):
 
 
 def test_migrations_at_head():
-    assert scalar("SELECT version_num FROM public.alembic_version") == "0009"
+    from alembic.config import Config
+    from alembic.script import ScriptDirectory
+    head = ScriptDirectory.from_config(Config("backend/alembic.ini")).get_current_head()
+    assert scalar("SELECT version_num FROM public.alembic_version") == head
 
 
 def test_last_pipeline_run_succeeded_with_all_error_checks_passing():

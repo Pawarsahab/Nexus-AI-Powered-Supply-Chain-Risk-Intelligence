@@ -17,7 +17,7 @@ except Exception:
 
 pytestmark = pytest.mark.skipif(not _ready, reason="no inventory policy (run scripts/forecast_demand.py)")
 
-from backend.app.analytics.kpis import forecast_accuracy_kpi, stockout_risk_kpi  # noqa: E402
+from backend.app.analytics.kpis import forecast_accuracy_kpi, stockout_risk_kpi
 
 RESULTS = Path(__file__).resolve().parents[1] / "reports" / "phase7" / "demand_forecast_results.json"
 

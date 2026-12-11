@@ -143,7 +143,7 @@ def paired_bootstrap(y: np.ndarray, p_model: np.ndarray, p_rule: np.ndarray, thr
     """95% interval of (model - rule) for accuracy, ROC-AUC and Brier, resampling test shipments."""
     from sklearn.metrics import roc_auc_score
     rng = np.random.default_rng(seed)
-    d = {"accuracy": [], "roc_auc": [], "brier": []}
+    d: dict = {"accuracy": [], "roc_auc": [], "brier": []}
     for _ in range(n):
         i = rng.integers(0, len(y), len(y))
         yy, pm, pr = y[i], p_model[i], p_rule[i]

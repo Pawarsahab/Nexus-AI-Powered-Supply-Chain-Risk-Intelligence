@@ -13,10 +13,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from backend.app.database.session import get_engine  # noqa: E402
-from backend.app.rag.answer import ask  # noqa: E402
-from backend.app.rag.corpus import load_yaml  # noqa: E402
-from backend.app.rag.index import load_embedder  # noqa: E402
+from backend.app.database.session import get_engine
+from backend.app.rag.answer import ask
+from backend.app.rag.corpus import load_yaml
+from backend.app.rag.index import load_embedder
 
 
 def main() -> None:

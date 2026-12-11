@@ -13,10 +13,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from backend.app.analytics import supplier_risk as S  # noqa: E402
-from backend.app.database.session import get_engine  # noqa: E402
-from ml.supplier_risk import backtest as B  # noqa: E402
-from ml.supplier_risk.report import write  # noqa: E402
+from backend.app.analytics import supplier_risk as S
+from backend.app.database.session import get_engine
+from ml.supplier_risk import backtest as B
+from ml.supplier_risk.report import write
 
 
 def main() -> None:

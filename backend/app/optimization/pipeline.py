@@ -43,7 +43,7 @@ def procurement_case(net, req, late, risk, cfg, pcfg, budget_rule, max_hr=None, 
             v.cost = 1.0 if v.name.startswith("s|") else 0.0
         r1 = solve(stage1, cfg["solver"])
         model = P.build(opts, req, pcfg, budget, max_hr, drop, {})
-        if r1.ok:
+        if r1.ok and r1.objective is not None:
             model.add("shortfall_cap", "minimum shortfall from stage 1",
                       {k: 1.0 for k in model.vars if k.startswith("s|")}, ub=round(r1.objective) + 0.5)
         res = solve(model, cfg["solver"])
@@ -118,7 +118,7 @@ def run(engine: Engine, cfg: dict) -> dict:
     net = D.network(engine)
     pcfg, rp = cfg["procurement"], cfg["replan"]
     start, end = rp["start"], rp["end"]
-    out = {"config": cfg, "network": net}
+    out: dict = {"config": cfg, "network": net}
 
     # 1. historical replan of the quarter's purchase orders (baseline = orders as placed)
     orders = D.replan_orders(engine, start, end)

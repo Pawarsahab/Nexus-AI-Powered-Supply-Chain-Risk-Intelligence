@@ -1,0 +1,1093 @@
+{
+ "generated_at": "2026-12-11T11:32:06+00:00",
+ "policy_version": "mon-1.0",
+ "seconds": 23.5,
+ "models": [
+  {
+   "model": "shipment_delay",
+   "version": "v1",
+   "decision": "investigate",
+   "reasons": [
+    "the latest inputs differ from the training data",
+    "a model retrained every month changes ROC-AUC by -0.0005 on average (not worth it at a limit of 0.005)"
+   ],
+   "evidence": {
+    "reference_validation_period": {
+     "n": 9876.0,
+     "positive_rate": 0.56663,
+     "threshold": 0.42512,
+     "accuracy": 0.71831,
+     "precision": 0.87085,
+     "recall": 0.59042,
+     "f1": 0.70373,
+     "brier": 0.1767,
+     "ece": 0.00398,
+     "pr_auc": 0.85086,
+     "roc_auc": 0.76989,
+     "calibration_gap": -0.00028
+    },
+    "importance_share": {
+     "shipping_mode": 0.5919,
+     "same_day_after_noon": 0.2478,
+     "promised_transit_days": 0.0915,
+     "order_value": 0.0165,
+     "max_unit_price": 0.0104,
+     "customer_prior_orders": 0.0078,
+     "units": 0.0058,
+     "order_region": 0.0055,
+     "market": 0.0035,
+     "order_dow": 0.0034,
+     "main_department": 0.0029,
+     "payment_type": 0.0026,
+     "order_month": 0.0025,
+     "customer_prior_late_rate": 0.0023,
+     "order_lines": 0.002,
+     "avg_discount_rate": 0.0017,
+     "customer_segment": 0.0011,
+     "order_hour": 0.0007
+    },
+    "challenger_mean_gain_roc_auc": -0.00052,
+    "challenger_needed_gain": 0.005,
+    "retraining_would_help": false
+   },
+   "checks": {
+    "data_drift": [
+     {
+      "period_start": "2017-07-01",
+      "period_end": "2017-08-01",
+      "n": 1693,
+      "status": "act",
+      "reasons": [
+       "5 feature(s) above PSI 0.2: order_month, market, order_region, customer_prior_orders, customer_prior_late_rate",
+       "share of missing values changed: customer_prior_late_rate"
+      ],
+      "metrics": {
+       "psi": {
+        "order_hour": 0.0016,
+        "order_month": 8.6468,
+        "same_day_after_noon": 0.0,
+        "promised_transit_days": 0.0038,
+        "units": 0.0193,
+        "order_lines": 0.0045,
+        "order_value": 0.0089,
+        "avg_discount_rate": 0.0059,
+        "max_unit_price": 0.0253,
+        "customer_prior_orders": 1.8051,
+        "customer_prior_late_rate": 0.3735,
+        "shipping_mode": 0.0038,
+        "market": 7.0085,
+        "order_region": 6.212,
+        "customer_segment": 0.0005,
+        "payment_type": 0.0035,
+        "main_department": 0.0013,
+        "order_dow": 0.0119
+       },
+       "missing_share_change": {
+        "customer_prior_late_rate": -0.2852
+       },
+       "features_over_act": 5,
+       "max_psi": 8.6468,
+       "max_psi_feature": "order_month",
+       "model_weight_of_drifted_features": 0.0217,
+       "mean_score": 0.5761
+      }
+     },
+     {
+      "period_start": "2017-08-01",
+      "period_end": "2017-09-01",
+      "n": 1695,
+      "status": "act",
+      "reasons": [
+       "5 feature(s) above PSI 0.2: order_month, market, order_region, customer_prior_orders, customer_prior_late_rate",
+       "share of missing values changed: customer_prior_late_rate"
+      ],
+      "metrics": {
+       "psi": {
+        "order_hour": 0.0009,
+        "order_month": 8.6415,
+        "same_day_after_noon": 0.0,
+        "promised_transit_days": 0.0009,
+        "units": 0.0131,
+        "order_lines": 0.0004,
+        "order_value": 0.0173,
+        "avg_discount_rate": 0.0068,
+        "max_unit_price": 0.0285,
+        "customer_prior_orders": 1.9353,
+        "customer_prior_late_rate": 0.3697,
+        "shipping_mode": 0.0009,
+        "market": 7.0085,
+        "order_region": 6.2112,
+        "customer_segment": 0.0006,
+        "payment_type": 0.0028,
+        "main_department": 0.0039,
+        "order_dow": 0.0178
+       },
+       "missing_share_change": {
+        "customer_prior_late_rate": -0.2882
+       },
+       "features_over_act": 5,
+       "max_psi": 8.6415,
+       "max_psi_feature": "order_month",
+       "model_weight_of_drifted_features": 0.0217,
+       "mean_score": 0.5742
+      }
+     },
+     {
+      "period_start": "2017-09-01",
+      "period_end": "2017-10-01",
+      "n": 1640,
+      "status": "act",
+      "reasons": [
+       "5 feature(s) above PSI 0.2: order_month, market, order_region, customer_prior_orders, customer_prior_late_rate",
+       "share of missing values changed: customer_prior_late_rate"
+      ],
+      "metrics": {
+       "psi": {
+        "order_hour": 0.0015,
+        "order_month": 8.6829,
+        "same_day_after_noon": 0.0,
+        "promised_transit_days": 0.0008,
+        "units": 0.0213,
+        "order_lines": 0.0042,
+        "order_value": 0.0461,
+        "avg_discount_rate": 0.0051,
+        "max_unit_price": 0.0716,
+        "customer_prior_orders": 2.2133,
+        "customer_prior_late_rate": 0.4848,
+        "shipping_mode": 0.0008,
+        "market": 7.0085,
+        "order_region": 6.2103,
+        "customer_segment": 0.0016,
+        "payment_type": 0.0004,
+        "main_department": 0.0032,
+        "order_dow": 0.0107
+       },
+       "missing_share_change": {
+        "customer_prior_late_rate": -0.2956
+       },
+       "features_over_act": 5,
+       "max_psi": 8.6829,
+       "max_psi_feature": "order_month",
+       "model_weight_of_drifted_features": 0.0217,
+       "mean_score": 0.573
+      }
+     },
+     {
+      "period_start": "2017-10-01",
+      "period_end": "2017-11-01",
+      "n": 2019,
+      "status": "act",
+      "reasons": [
+       "11 feature(s) above PSI 0.2: order_month, main_department, market, order_region, units, order_lines, customer_prior_orders, order_value, max_unit_price, avg_discount_rate, customer_prior_late_rate",
+       "share of missing values changed: customer_prior_late_rate"
+      ],
+      "metrics": {
+       "psi": {
+        "order_hour": 0.0008,
+        "order_month": 8.6294,
+        "same_day_after_noon": 0.0,
+        "promised_transit_days": 0.0023,
+        "units": 3.9534,
+        "order_lines": 3.7327,
+        "order_value": 1.7921,
+        "avg_discount_rate": 0.7889,
+        "max_unit_price": 1.6998,
+        "customer_prior_orders": 3.3732,
+        "customer_prior_late_rate": 0.5572,
+        "shipping_mode": 0.0023,
+        "market": 7.0085,
+        "order_region": 6.2109,
+        "customer_segment": 0.0006,
+        "payment_type": 0.0006,
+        "main_department": 8.5625,
+        "order_dow": 0.0108
+       },
+       "missing_share_change": {
+        "customer_prior_late_rate": 0.6573
+       },
+       "features_over_act": 11,
+       "max_psi": 8.6294,
+       "max_psi_feature": "order_month",
+       "model_weight_of_drifted_features": 0.061,
+       "mean_score": 0.567
+      }
+     },
+     {
+      "period_start": "2017-11-01",
+      "period_end": "2017-12-01",
+      "n": 1956,
+      "status": "act",
+      "reasons": [
+       "11 feature(s) above PSI 0.2: main_department, order_lines, order_month, units, customer_prior_orders, market, order_region, order_value, max_unit_price, customer_prior_late_rate, avg_discount_rate",
+       "share of missing values changed: customer_prior_late_rate"
+      ],
+      "metrics": {
+       "psi": {
+        "order_hour": 0.001,
+        "order_month": 7.1836,
+        "same_day_after_noon": 0.0,
+        "promised_transit_days": 0.0005,
+        "units": 7.1067,
+        "order_lines": 7.3714,
+        "order_value": 3.2497,
+        "avg_discount_rate": 1.1201,
+        "max_unit_price": 2.4666,
+        "customer_prior_orders": 6.2402,
+        "customer_prior_late_rate": 1.4965,
+        "shipping_mode": 0.0005,
+        "market": 4.0504,
+        "order_region": 3.9958,
+        "customer_segment": 0.0028,
+        "payment_type": 0.0022,
+        "main_department": 12.9155,
+        "order_dow": 0.0085
+       },
+       "missing_share_change": {
+        "customer_prior_late_rate": 0.6959
+       },
+       "features_over_act": 11,
+       "max_psi": 12.9155,
+       "max_psi_feature": "main_department",
+       "model_weight_of_drifted_features": 0.061,
+       "mean_score": 0.5621
+      }
+     },
+     {
+      "period_start": "2017-12-01",
+      "period_end": "2018-01-01",
+      "n": 2031,
+      "status": "act",
+      "reasons": [
+       "11 feature(s) above PSI 0.2: main_department, order_lines, order_month, units, market, customer_prior_orders, order_region, order_value, customer_prior_late_rate, avg_discount_rate, max_unit_price",
+       "share of missing values changed: customer_prior_late_rate"
+      ],
+      "metrics": {
+       "psi": {
+        "order_hour": 0.0004,
+        "order_month": 7.1836,
+        "same_day_after_noon": 0.0,
+        "promised_transit_days": 0.0021,
+        "units": 7.1067,
+        "order_lines": 7.3714,
+        "order_value": 3.4807,
+        "avg_discount_rate": 1.1276,
+        "max_unit_price": 0.7034,
+        "customer_prior_orders": 6.2402,
+        "customer_prior_late_rate": 1.4965,
+        "shipping_mode": 0.0021,
+        "market": 6.3721,
+        "order_region": 5.9408,
+        "customer_segment": 0.0015,
+        "payment_type": 0.0004,
+        "main_department": 10.7482,
+        "order_dow": 0.0098
+       },
+       "missing_share_change": {
+        "customer_prior_late_rate": 0.6959
+       },
+       "features_over_act": 11,
+       "max_psi": 10.7482,
+       "max_psi_feature": "main_department",
+       "model_weight_of_drifted_features": 0.061,
+       "mean_score": 0.5714
+      }
+     },
+     {
+      "period_start": "2018-01-01",
+      "period_end": "2018-02-01",
+      "n": 2037,
+      "status": "act",
+      "reasons": [
+       "11 feature(s) above PSI 0.2: main_department, order_month, order_lines, units, market, customer_prior_orders, order_region, order_value, max_unit_price, customer_prior_late_rate, avg_discount_rate",
+       "share of missing values changed: customer_prior_late_rate"
+      ],
+      "metrics": {
+       "psi": {
+        "order_hour": 0.0012,
+        "order_month": 8.6205,
+        "same_day_after_noon": 0.0,
+        "promised_transit_days": 0.0017,
+        "units": 7.1067,
+        "order_lines": 7.3714,
+        "order_value": 4.2895,
+        "avg_discount_rate": 1.1342,
+        "max_unit_price": 2.0984,
+        "customer_prior_orders": 6.2402,
+        "customer_prior_late_rate": 1.4965,
+        "shipping_mode": 0.0017,
+        "market": 6.3721,
+        "order_region": 5.9241,
+        "customer_segment": 0.0049,
+        "payment_type": 0.0005,
+        "main_department": 11.4519,
+        "order_dow": 0.0142
+       },
+       "missing_share_change": {
+        "customer_prior_late_rate": 0.6959
+       },
+       "features_over_act": 11,
+       "max_psi": 11.4519,
+       "max_psi_feature": "main_department",
+       "model_weight_of_drifted_features": 0.061,
+       "mean_score": 0.5759
+      }
+     }
+    ],
+    "performance": [
+     {
+      "period_start": "2017-07-01",
+      "period_end": "2017-08-01",
+      "n": 1693,
+      "status": "ok",
+      "reasons": [],
+      "metrics": {
+       "n": 1693.0,
+       "positive_rate": 0.57058,
+       "threshold": 0.42512,
+       "accuracy": 0.73243,
+       "precision": 0.85774,
+       "recall": 0.63665,
+       "f1": 0.73084,
+       "brier": 0.16906,
+       "ece": 0.01406,
+       "pr_auc": 0.86578,
+       "roc_auc": 0.78995,
+       "calibration_gap": 0.00554,
+       "rule_roc_auc": 0.78708,
+       "challenger_roc_auc": 0.78957,
+       "challenger_brier": 0.16913,
+       "challenger_calibration_gap": 0.00339,
+       "challenger_gain": -0.00038,
+       "roc_auc_ci": [
+        0.7703,
+        0.8081
+       ],
+       "brier_ci": [
+        0.1616,
+        0.1764
+       ]
+      }
+     },
+     {
+      "period_start": "2017-08-01",
+      "period_end": "2017-09-01",
+      "n": 1695,
+      "status": "ok",
+      "reasons": [],
+      "metrics": {
+       "n": 1695.0,
+       "positive_rate": 0.57876,
+       "threshold": 0.42512,
+       "accuracy": 0.72153,
+       "precision": 0.85694,
+       "recall": 0.62283,
+       "f1": 0.72137,
+       "brier": 0.17334,
+       "ece": 0.00748,
+       "pr_auc": 0.8617,
+       "roc_auc": 0.783,
+       "calibration_gap": -0.0046,
+       "rule_roc_auc": 0.7773,
+       "challenger_roc_auc": 0.78281,
+       "challenger_brier": 0.17335,
+       "challenger_calibration_gap": -0.00593,
+       "challenger_gain": -0.00019,
+       "roc_auc_ci": [
+        0.7637,
+        0.8045
+       ],
+       "brier_ci": [
+        0.1653,
+        0.1805
+       ]
+      }
+     },
+     {
+      "period_start": "2017-09-01",
+      "period_end": "2017-10-01",
+      "n": 1640,
+      "status": "ok",
+      "reasons": [],
+      "metrics": {
+       "n": 1640.0,
+       "positive_rate": 0.57378,
+       "threshold": 0.42512,
+       "accuracy": 0.71585,
+       "precision": 0.85501,
+       "recall": 0.60786,
+       "f1": 0.71056,
+       "brier": 0.17556,
+       "ece": 0.01555,
+       "pr_auc": 0.85608,
+       "roc_auc": 0.77178,
+       "calibration_gap": -0.00075,
+       "rule_roc_auc": 0.77091,
+       "challenger_roc_auc": 0.77164,
+       "challenger_brier": 0.17562,
+       "challenger_calibration_gap": -0.00473,
+       "challenger_gain": -0.00014,
+       "roc_auc_ci": [
+        0.7478,
+        0.7897
+       ],
+       "brier_ci": [
+        0.1691,
+        0.1842
+       ]
+      }
+     },
+     {
+      "period_start": "2017-10-01",
+      "period_end": "2017-11-01",
+      "n": 2019,
+      "status": "ok",
+      "reasons": [],
+      "metrics": {
+       "n": 2019.0,
+       "positive_rate": 0.56315,
+       "threshold": 0.42512,
+       "accuracy": 0.71818,
+       "precision": 0.83255,
+       "recall": 0.62533,
+       "f1": 0.71421,
+       "brier": 0.17198,
+       "ece": 0.00904,
+       "pr_auc": 0.85956,
+       "roc_auc": 0.78668,
+       "calibration_gap": 0.00383,
+       "rule_roc_auc": 0.77895,
+       "challenger_roc_auc": 0.78435,
+       "challenger_brier": 0.17227,
+       "challenger_calibration_gap": 0.00764,
+       "challenger_gain": -0.00233,
+       "roc_auc_ci": [
+        0.7687,
+        0.8056
+       ],
+       "brier_ci": [
+        0.1654,
+        0.1789
+       ]
+      }
+     },
+     {
+      "period_start": "2017-11-01",
+      "period_end": "2017-12-01",
+      "n": 1956,
+      "status": "ok",
+      "reasons": [],
+      "metrics": {
+       "n": 1956.0,
+       "positive_rate": 0.57873,
+       "threshold": 0.42512,
+       "accuracy": 0.71933,
+       "precision": 0.88919,
+       "recall": 0.58834,
+       "f1": 0.70813,
+       "brier": 0.17562,
+       "ece": 0.01683,
+       "pr_auc": 0.85969,
+       "roc_auc": 0.7773,
+       "calibration_gap": -0.01663,
+       "rule_roc_auc": 0.77176,
+       "challenger_roc_auc": 0.77611,
+       "challenger_brier": 0.17551,
+       "challenger_calibration_gap": -0.01246,
+       "challenger_gain": -0.00119,
+       "roc_auc_ci": [
+        0.7587,
+        0.799
+       ],
+       "brier_ci": [
+        0.1673,
+        0.1821
+       ]
+      }
+     },
+     {
+      "period_start": "2017-12-01",
+      "period_end": "2018-01-01",
+      "n": 2031,
+      "status": "ok",
+      "reasons": [],
+      "metrics": {
+       "n": 2031.0,
+       "positive_rate": 0.57706,
+       "threshold": 0.42512,
+       "accuracy": 0.71344,
+       "precision": 0.84302,
+       "recall": 0.6186,
+       "f1": 0.71358,
+       "brier": 0.1753,
+       "ece": 0.01397,
+       "pr_auc": 0.85615,
+       "roc_auc": 0.7702,
+       "calibration_gap": -0.00568,
+       "rule_roc_auc": 0.77373,
+       "challenger_roc_auc": 0.76985,
+       "challenger_brier": 0.17543,
+       "challenger_calibration_gap": -0.00079,
+       "challenger_gain": -0.00035,
+       "roc_auc_ci": [
+        0.7474,
+        0.7895
+       ],
+       "brier_ci": [
+        0.1684,
+        0.1836
+       ]
+      }
+     },
+     {
+      "period_start": "2018-01-01",
+      "period_end": "2018-02-01",
+      "n": 2037,
+      "status": "ok",
+      "reasons": [],
+      "metrics": {
+       "n": 2037.0,
+       "positive_rate": 0.58665,
+       "threshold": 0.42512,
+       "accuracy": 0.7133,
+       "precision": 0.84211,
+       "recall": 0.62929,
+       "f1": 0.72031,
+       "brier": 0.17263,
+       "ece": 0.01671,
+       "pr_auc": 0.86435,
+       "roc_auc": 0.7802,
+       "calibration_gap": -0.01072,
+       "rule_roc_auc": 0.77999,
+       "challenger_roc_auc": 0.78115,
+       "challenger_brier": 0.17261,
+       "challenger_calibration_gap": -0.00577,
+       "challenger_gain": 0.00096,
+       "roc_auc_ci": [
+        0.7624,
+        0.8001
+       ],
+       "brier_ci": [
+        0.1657,
+        0.1791
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "model": "demand_forecast",
+   "version": "v4",
+   "decision": "stop_using",
+   "reasons": [
+    "accuracy broke its limits in the last 3 judged periods (limit 2), and none of the candidate models beats having no forecast"
+   ],
+   "evidence": {
+    "chosen": {
+     "long_tail": "lightgbm",
+     "high_volume": "moving_average",
+     "insufficient_history": "moving_average"
+    }
+   },
+   "checks": {
+    "forecast_accuracy": [
+     {
+      "period_start": "2017-10-30",
+      "period_end": "2017-11-27",
+      "n": 18,
+      "status": "act",
+      "reasons": [
+       "only 5% of the units sold were of products that had a forecast",
+       "WAPE 37.789 is more than 0.25 above the backtest's 0.610",
+       "WAPE 37.789 is not better than the naive forecast's 19.966"
+      ],
+      "metrics": {
+       "wape": 37.7893,
+       "naive_wape": 19.9655,
+       "bias": 37.7893,
+       "backtest_wape": 0.6102,
+       "share_of_units_forecast": 0.0475,
+       "candidate_wape": {
+        "moving_average": 37.7893,
+        "naive": 19.9655
+       },
+       "by_segment": {
+        "insufficient_history": {
+         "model": "moving_average",
+         "products": 18,
+         "units": 87.0,
+         "wape": 37.7893,
+         "naive_wape": 19.9655,
+         "backtest_wape": 0.6102
+        }
+       }
+      }
+     },
+     {
+      "period_start": "2017-11-27",
+      "period_end": "2017-12-25",
+      "n": 25,
+      "status": "act",
+      "reasons": [
+       "only 40% of the units sold were of products that had a forecast",
+       "WAPE 6.131 is more than 0.25 above the backtest's 0.610",
+       "WAPE 6.131 is not better than the naive forecast's 3.105"
+      ],
+      "metrics": {
+       "wape": 6.131,
+       "naive_wape": 3.1053,
+       "bias": 5.2229,
+       "backtest_wape": 0.6102,
+       "share_of_units_forecast": 0.4036,
+       "candidate_wape": {
+        "moving_average": 6.131,
+        "naive": 3.1053
+       },
+       "by_segment": {
+        "insufficient_history": {
+         "model": "moving_average",
+         "products": 25,
+         "units": 741.0,
+         "wape": 6.131,
+         "naive_wape": 3.1053,
+         "backtest_wape": 0.6102
+        }
+       }
+      }
+     },
+     {
+      "period_start": "2017-12-25",
+      "period_end": "2018-01-22",
+      "n": 18,
+      "status": "act",
+      "reasons": [
+       "WAPE 1.915 is more than 0.25 above the backtest's 0.610"
+      ],
+      "metrics": {
+       "wape": 1.9147,
+       "naive_wape": 1.9738,
+       "bias": 0.669,
+       "backtest_wape": 0.6102,
+       "share_of_units_forecast": 1.0,
+       "candidate_wape": {
+        "moving_average": 1.9147,
+        "naive": 1.9738
+       },
+       "by_segment": {
+        "insufficient_history": {
+         "model": "moving_average",
+         "products": 18,
+         "units": 1834.0,
+         "wape": 1.9147,
+         "naive_wape": 1.9738,
+         "backtest_wape": 0.6102
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "model": "supplier_risk_score",
+   "version": "srs-1.0",
+   "decision": "investigate",
+   "reasons": [
+    "the score did not rank suppliers by later lateness in 16 of 27 periods; it is labelled heuristic for this reason (ADR 0004) and is not retrained"
+   ],
+   "evidence": {
+    "data_origin": "synthetic purchase orders"
+   },
+   "checks": {
+    "score_validity": [
+     {
+      "period_start": "2015-07-01",
+      "period_end": "2015-10-01",
+      "n": 22,
+      "status": "ok",
+      "reasons": [],
+      "metrics": {
+       "spearman_risk": 0.349,
+       "spearman_unreliability": 0.6658,
+       "mean_late_rate": 0.1542
+      }
+     },
+     {
+      "period_start": "2015-08-01",
+      "period_end": "2015-11-01",
+      "n": 21,
+      "status": "act",
+      "reasons": [
+       "rank correlation 0.02 is below 0.2"
+      ],
+      "metrics": {
+       "spearman_risk": 0.0171,
+       "spearman_unreliability": 0.6205,
+       "mean_late_rate": 0.183
+      }
+     },
+     {
+      "period_start": "2015-09-01",
+      "period_end": "2015-12-01",
+      "n": 20,
+      "status": "act",
+      "reasons": [
+       "rank correlation 0.04 is below 0.2"
+      ],
+      "metrics": {
+       "spearman_risk": 0.0393,
+       "spearman_unreliability": 0.6294,
+       "mean_late_rate": 0.1649
+      }
+     },
+     {
+      "period_start": "2015-10-01",
+      "period_end": "2016-01-01",
+      "n": 24,
+      "status": "act",
+      "reasons": [
+       "rank correlation 0.13 is below 0.2"
+      ],
+      "metrics": {
+       "spearman_risk": 0.1344,
+       "spearman_unreliability": 0.5912,
+       "mean_late_rate": 0.1207
+      }
+     },
+     {
+      "period_start": "2015-11-01",
+      "period_end": "2016-02-01",
+      "n": 25,
+      "status": "ok",
+      "reasons": [],
+      "metrics": {
+       "spearman_risk": 0.2312,
+       "spearman_unreliability": 0.3729,
+       "mean_late_rate": 0.098
+      }
+     },
+     {
+      "period_start": "2015-12-01",
+      "period_end": "2016-03-01",
+      "n": 24,
+      "status": "ok",
+      "reasons": [],
+      "metrics": {
+       "spearman_risk": 0.2487,
+       "spearman_unreliability": 0.2509,
+       "mean_late_rate": 0.1113
+      }
+     },
+     {
+      "period_start": "2016-01-01",
+      "period_end": "2016-04-01",
+      "n": 21,
+      "status": "act",
+      "reasons": [
+       "rank correlation -0.04 is below 0.2"
+      ],
+      "metrics": {
+       "spearman_risk": -0.0438,
+       "spearman_unreliability": -0.0124,
+       "mean_late_rate": 0.1415
+      }
+     },
+     {
+      "period_start": "2016-02-01",
+      "period_end": "2016-05-01",
+      "n": 18,
+      "status": "ok",
+      "reasons": [],
+      "metrics": {
+       "spearman_risk": 0.4803,
+       "spearman_unreliability": 0.3849,
+       "mean_late_rate": 0.1573
+      }
+     },
+     {
+      "period_start": "2016-03-01",
+      "period_end": "2016-06-01",
+      "n": 24,
+      "status": "act",
+      "reasons": [
+       "rank correlation 0.10 is below 0.2"
+      ],
+      "metrics": {
+       "spearman_risk": 0.1031,
+       "spearman_unreliability": 0.4465,
+       "mean_late_rate": 0.1386
+      }
+     },
+     {
+      "period_start": "2016-04-01",
+      "period_end": "2016-07-01",
+      "n": 24,
+      "status": "act",
+      "reasons": [
+       "rank correlation -0.01 is below 0.2"
+      ],
+      "metrics": {
+       "spearman_risk": -0.0095,
+       "spearman_unreliability": 0.2635,
+       "mean_late_rate": 0.1286
+      }
+     },
+     {
+      "period_start": "2016-05-01",
+      "period_end": "2016-08-01",
+      "n": 23,
+      "status": "ok",
+      "reasons": [],
+      "metrics": {
+       "spearman_risk": 0.2368,
+       "spearman_unreliability": 0.3474,
+       "mean_late_rate": 0.1377
+      }
+     },
+     {
+      "period_start": "2016-06-01",
+      "period_end": "2016-09-01",
+      "n": 22,
+      "status": "act",
+      "reasons": [
+       "rank correlation 0.08 is below 0.2"
+      ],
+      "metrics": {
+       "spearman_risk": 0.078,
+       "spearman_unreliability": 0.2549,
+       "mean_late_rate": 0.1823
+      }
+     },
+     {
+      "period_start": "2016-07-01",
+      "period_end": "2016-10-01",
+      "n": 22,
+      "status": "act",
+      "reasons": [
+       "rank correlation -0.10 is below 0.2"
+      ],
+      "metrics": {
+       "spearman_risk": -0.0994,
+       "spearman_unreliability": 0.1499,
+       "mean_late_rate": 0.1667
+      }
+     },
+     {
+      "period_start": "2016-08-01",
+      "period_end": "2016-11-01",
+      "n": 24,
+      "status": "act",
+      "reasons": [
+       "rank correlation -0.12 is below 0.2"
+      ],
+      "metrics": {
+       "spearman_risk": -0.1174,
+       "spearman_unreliability": 0.236,
+       "mean_late_rate": 0.1472
+      }
+     },
+     {
+      "period_start": "2016-09-01",
+      "period_end": "2016-12-01",
+      "n": 24,
+      "status": "ok",
+      "reasons": [],
+      "metrics": {
+       "spearman_risk": 0.2212,
+       "spearman_unreliability": 0.5755,
+       "mean_late_rate": 0.1389
+      }
+     },
+     {
+      "period_start": "2016-10-01",
+      "period_end": "2017-01-01",
+      "n": 23,
+      "status": "ok",
+      "reasons": [],
+      "metrics": {
+       "spearman_risk": 0.288,
+       "spearman_unreliability": 0.4889,
+       "mean_late_rate": 0.1381
+      }
+     },
+     {
+      "period_start": "2016-11-01",
+      "period_end": "2017-02-01",
+      "n": 21,
+      "status": "ok",
+      "reasons": [],
+      "metrics": {
+       "spearman_risk": 0.3903,
+       "spearman_unreliability": 0.695,
+       "mean_late_rate": 0.1585
+      }
+     },
+     {
+      "period_start": "2016-12-01",
+      "period_end": "2017-03-01",
+      "n": 21,
+      "status": "act",
+      "reasons": [
+       "rank correlation 0.05 is below 0.2"
+      ],
+      "metrics": {
+       "spearman_risk": 0.0486,
+       "spearman_unreliability": 0.0802,
+       "mean_late_rate": 0.1695
+      }
+     },
+     {
+      "period_start": "2017-01-01",
+      "period_end": "2017-04-01",
+      "n": 20,
+      "status": "ok",
+      "reasons": [],
+      "metrics": {
+       "spearman_risk": 0.3141,
+       "spearman_unreliability": 0.1801,
+       "mean_late_rate": 0.1757
+      }
+     },
+     {
+      "period_start": "2017-02-01",
+      "period_end": "2017-05-01",
+      "n": 18,
+      "status": "act",
+      "reasons": [
+       "rank correlation -0.22 is below 0.2"
+      ],
+      "metrics": {
+       "spearman_risk": -0.2172,
+       "spearman_unreliability": 0.0777,
+       "mean_late_rate": 0.1989
+      }
+     },
+     {
+      "period_start": "2017-03-01",
+      "period_end": "2017-06-01",
+      "n": 22,
+      "status": "act",
+      "reasons": [
+       "rank correlation 0.18 is below 0.2"
+      ],
+      "metrics": {
+       "spearman_risk": 0.1765,
+       "spearman_unreliability": 0.3975,
+       "mean_late_rate": 0.2271
+      }
+     },
+     {
+      "period_start": "2017-04-01",
+      "period_end": "2017-07-01",
+      "n": 24,
+      "status": "act",
+      "reasons": [
+       "rank correlation -0.06 is below 0.2"
+      ],
+      "metrics": {
+       "spearman_risk": -0.0615,
+       "spearman_unreliability": 0.3956,
+       "mean_late_rate": 0.2525
+      }
+     },
+     {
+      "period_start": "2017-05-01",
+      "period_end": "2017-08-01",
+      "n": 22,
+      "status": "act",
+      "reasons": [
+       "rank correlation 0.11 is below 0.2"
+      ],
+      "metrics": {
+       "spearman_risk": 0.1085,
+       "spearman_unreliability": 0.5058,
+       "mean_late_rate": 0.273
+      }
+     },
+     {
+      "period_start": "2017-06-01",
+      "period_end": "2017-09-01",
+      "n": 19,
+      "status": "ok",
+      "reasons": [],
+      "metrics": {
+       "spearman_risk": 0.218,
+       "spearman_unreliability": 0.444,
+       "mean_late_rate": 0.2216
+      }
+     },
+     {
+      "period_start": "2017-07-01",
+      "period_end": "2017-10-01",
+      "n": 19,
+      "status": "act",
+      "reasons": [
+       "rank correlation 0.16 is below 0.2"
+      ],
+      "metrics": {
+       "spearman_risk": 0.1578,
+       "spearman_unreliability": 0.5386,
+       "mean_late_rate": 0.1794
+      }
+     },
+     {
+      "period_start": "2017-08-01",
+      "period_end": "2017-11-01",
+      "n": 17,
+      "status": "act",
+      "reasons": [
+       "rank correlation 0.07 is below 0.2"
+      ],
+      "metrics": {
+       "spearman_risk": 0.0675,
+       "spearman_unreliability": 0.227,
+       "mean_late_rate": 0.1695
+      }
+     },
+     {
+      "period_start": "2017-09-01",
+      "period_end": "2017-12-01",
+      "n": 12,
+      "status": "ok",
+      "reasons": [],
+      "metrics": {
+       "spearman_risk": 0.4797,
+       "spearman_unreliability": 0.254,
+       "mean_late_rate": 0.1677
+      }
+     },
+     {
+      "period_start": "2017-10-01",
+      "period_end": "2018-01-01",
+      "n": 7,
+      "status": "insufficient_data",
+      "reasons": [
+       "too few suppliers with orders"
+      ],
+      "metrics": {}
+     },
+     {
+      "period_start": "2017-11-01",
+      "period_end": "2018-02-01",
+      "n": 4,
+      "status": "insufficient_data",
+      "reasons": [
+       "too few suppliers with orders"
+      ],
+      "metrics": {}
+     },
+     {
+      "period_start": "2017-12-01",
+      "period_end": "2018-03-01",
+      "n": 5,
+      "status": "insufficient_data",
+      "reasons": [
+       "too few suppliers with orders"
+      ],
+      "metrics": {}
+     }
+    ]
+   }
+  }
+ ]
+}

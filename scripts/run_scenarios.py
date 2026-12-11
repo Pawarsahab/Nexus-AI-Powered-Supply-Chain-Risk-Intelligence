@@ -13,9 +13,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from backend.app.database.session import get_engine  # noqa: E402
-from backend.app.simulation import model as M  # noqa: E402
-from backend.app.simulation import run as S  # noqa: E402
+from backend.app.database.session import get_engine
+from backend.app.simulation import model as M
+from backend.app.simulation import run as S
 
 
 def main() -> None:

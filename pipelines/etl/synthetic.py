@@ -89,7 +89,7 @@ def build_suppliers(cfg: dict, departments: pd.DataFrame, rng: np.random.Generat
     rows, sid = [], 1
     for dept in departments.sort_values("department_id").itertuples(index=False):
         n = int(scfg["per_department"].get(dept.name.strip(), 1))
-        for k in range(n):
+        for _k in range(n):
             country, region, lat, lon = countries[rng.integers(len(countries))]
             rows.append(dict(
                 supplier_id=sid, code=f"S-{100 + sid}",
@@ -104,7 +104,7 @@ def build_suppliers(cfg: dict, departments: pd.DataFrame, rng: np.random.Generat
 def build_supplier_profiles(cfg: dict, suppliers: pd.DataFrame, rng: np.random.Generator,
                             calendar_start: pd.Timestamp, calendar_end: pd.Timestamp) -> pd.DataFrame:
     p = cfg["suppliers"]["profiles"]
-    u = lambda lo_hi: float(rng.uniform(*lo_hi))  # noqa: E731
+    u = lambda lo_hi: float(rng.uniform(*lo_hi))
     rows = [dict(supplier_id=int(s), late_prob=round(u(p["late_prob"]), 4),
                  mean_delay_days=round(u(p["mean_delay_days"]), 2),
                  short_ship_prob=round(u(p["short_ship_prob"]), 4), defect_rate=round(u(p["defect_rate"]), 4),
@@ -300,7 +300,6 @@ def simulate_inventory(cfg: dict, weekly_demand: pd.DataFrame, supplier_products
     icfg = cfg["inventory"]
     z, extra, review = icfg["service_z"], icfg["order_up_to_extra_weeks"], icfg["review_period_weeks"]
     sim_end = weeks[-1] + pd.Timedelta(days=6)
-    week_pos = {w: i for i, w in enumerate(weeks)}
     sp = supplier_products.copy()
     sp_by_prod = {p: g.sort_values(["is_primary", "unit_cost"], ascending=[False, True]).to_dict("records")
                   for p, g in sp.groupby("product_id")}

@@ -108,3 +108,14 @@ Each limitation lists what was measured, what it means for NEXUS, and how later 
   scale. Shipments outside that batch have no stored score until one is asked for. Approving a proposal records a
   decision; it does not send an order to any other system.
 - **Handling.** The pages say each of these where it matters, and every panel carries its data-source label.
+
+## L19. What the evaluation does and does not prove (Phase 15)
+
+- **Measured.** Results and sample sizes are in `reports/phase15/evaluation_report.md`, built from stored results. The analyst
+  was asked three sets of questions with fixes between them, and the document search one set of 30.
+- **Meaning.** The samples are small, so a few answers more or less change a share by several points. Claude graded the answers
+  and also built the analyst; the last set was written by Claude too. The number check confirms that a figure exists in the
+  tool result, not that the sentence around it is true: an answer can give the overall figure for a question about one market.
+  Load was measured on one computer with the database beside the API. Groq can change or withdraw its models.
+- **Handling.** Every answer, grade and reason is stored so that a person can check them. The demand forecast carries a warning
+  wherever it is used after October 2017. Nothing the analyst says changes data without a person's approval.

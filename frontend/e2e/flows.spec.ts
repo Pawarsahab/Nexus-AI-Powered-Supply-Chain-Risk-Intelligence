@@ -156,3 +156,43 @@ test("a page says so when the API is down, and recovers", async ({ page }) => {
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("cell", { name: "S-115 Golf, fictional" })).toBeVisible();
 });
+
+test("an answer shows its progress while it is being worked out", async ({ page }) => {
+  await login(page, "analyst");
+  await page.goto("/analyst");
+  const step = (o: object) => JSON.stringify({ event: "progress", elapsed_ms: 1, lookups_done: 0, lookups_planned: 1, ...o });
+  let finish = () => {};
+  const held = new Promise<void>((r) => { finish = r; });
+  await page.route("**/api/nexus/agents/ask/stream", async (r) => {
+    await held;
+    await r.fulfill({ contentType: "application/x-ndjson", body: `${step({ step: "orchestrator", tools: ["supplier_risk"] })}\n${JSON.stringify({ event: "error", request_id: "e2e-request", error: { code: "internal_error", message: "The question could not be answered." } })}\n` });
+  });
+  await page.getByRole("textbox").fill("Which suppliers are riskiest?");
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
+  await expect(page.getByRole("status", { name: "Progress" })).toContainText("Reading the question");
+  finish();
+  await expect(page.getByText("The question could not be answered.")).toBeVisible();
+  await expect(page.getByText("Request e2e-request")).toBeVisible();
+});
+
+test("monitoring shows model health, a forecast warning, and is kept from other roles", async ({ page }) => {
+  await login(page, "admin");
+  await page.goto("/models");
+  await expect(page.getByRole("heading", { name: "Delay model month by month" })).toBeVisible();
+  await page.getByRole("button", { name: "Demand forecast" }).click();
+  await expect(page.getByRole("heading", { name: "Forecast error after October 2017" })).toBeVisible();
+  for (const path of ["/forecasting", "/inventory", "/optimization"]) {
+    await page.goto(path);
+    await expect(page.getByText("Do not rely on the demand forecast for decisions.")).toBeVisible();
+  }
+  await page.goto("/monitoring");
+  await expect(page.getByRole("heading", { name: "Questions to the analyst" })).toBeVisible();
+  await page.getByRole("button", { name: "API", exact: true }).click();
+  await expect(page.getByRole("cell", { name: "GET /monitoring/ai" })).toBeVisible();
+  await page.getByRole("button", { name: "Log out" }).click();
+  await page.waitForURL(/\/login/);
+  await login(page, "logistics_manager");
+  await expect(page.getByRole("link", { name: "Monitoring" })).toHaveCount(0);
+  await page.goto("/monitoring");
+  await expect(page.getByText("Monitoring is for analysts, data scientists and admins.")).toBeVisible();
+});

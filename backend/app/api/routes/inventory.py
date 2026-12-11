@@ -3,9 +3,8 @@
 from fastapi import APIRouter, Depends, Query
 
 from backend.app.api.deps import ALL, Principal, authorize, read_db
+from backend.app.api.query import GlobalFilters, Page, apply_filters, envelope, fetch, global_filters, order_by, page_params, paged
 from backend.app.core.errors import not_found
-from backend.app.api.query import GlobalFilters, Page, apply_filters, envelope, fetch, global_filters, order_by, \
-    page_params, paged
 
 router = APIRouter(tags=["forecasting and inventory"])
 

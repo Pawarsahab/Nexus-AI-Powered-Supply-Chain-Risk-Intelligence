@@ -50,7 +50,7 @@ export function Tag({ tone = "plain", children, title }: { tone?: ToneName; chil
 const STATUS_TONE: Record<string, ToneName> = {
   OPTIMAL: "good", FEASIBLE: "good", INFEASIBLE: "bad", production: "good", approved: "good", resolved: "good", ok: "good",
   answered: "good", open: "warn", pending: "warn", proposed: "warn", reorder: "warn", rejected: "bad", failed: "bad", error: "bad",
-  acknowledged: "accent",
+  acknowledged: "accent", keep: "good", investigate: "warn", retrain: "bad", stop_using: "bad", watch: "warn", act: "bad", pass: "good", partly: "warn", fail: "bad",
 };
 export const Status = ({ value }: { value: string | null | undefined }) =>
   value ? <Tag tone={STATUS_TONE[value] ?? "plain"}>{value === value.toUpperCase() ? value.charAt(0) + value.slice(1).toLowerCase() : words(value)}</Tag> : <>–</>;

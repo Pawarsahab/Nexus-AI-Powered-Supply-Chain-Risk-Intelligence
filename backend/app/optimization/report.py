@@ -8,13 +8,13 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import pandas as pd  # noqa: E402
+import matplotlib.pyplot as plt
+import pandas as pd
 
-from backend.app.optimization.pipeline import scenario_summary  # noqa: E402
-from backend.app.optimization.store import _js  # noqa: E402
-from ml.supplier_risk.report import _md  # noqa: E402
-from pipelines.eda.charts import BLUE, GRID, INK_2, ORANGE, _frame, _save  # noqa: E402
+from backend.app.optimization.pipeline import scenario_summary
+from backend.app.optimization.store import _js
+from ml.supplier_risk.report import _md
+from pipelines.eda.charts import BLUE, GRID, INK_2, ORANGE, _frame, _save
 
 
 def chart_frontier(rep: dict, frontier: dict, out: Path) -> str:

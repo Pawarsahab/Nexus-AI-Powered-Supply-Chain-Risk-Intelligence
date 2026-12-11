@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { plain } from "@/components/data";
+import { ForecastWarning } from "@/components/monitoring";
 import { ServerTable, Table, type Column } from "@/components/table";
 import { Drawer, Empty, ErrorNote, Facts, Labeled, Load, Note, PageHeader, Status, Tabs, Tag, useToast } from "@/components/ui";
 import { send } from "@/lib/api";
@@ -15,6 +16,7 @@ export default function Optimization() {
   return (
     <>
       <PageHeader title="Optimization">Cheapest feasible orders, transfers and routes, worked out by a solver. Nothing happens until someone approves it.</PageHeader>
+      <ForecastWarning />
       <div className="mb-4"><Tabs label="Optimization views" value={view} onChange={setView} items={[{ id: "proposals", label: "Proposals" }, { id: "runs", label: "Solver runs" }]} /></div>
       {view === "proposals" ? <Proposals /> : <Runs />}
     </>

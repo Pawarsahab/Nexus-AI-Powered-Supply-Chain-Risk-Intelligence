@@ -1,7 +1,6 @@
 """Integration tests for Phase 10 (skipped until scripts/build_knowledge_base.py has run)."""
 
 import json
-from pathlib import Path
 
 import pytest
 from sqlalchemy import text
@@ -17,11 +16,11 @@ except Exception:
 
 pytestmark = pytest.mark.skipif(not _ready, reason="no document library (run scripts/build_knowledge_base.py)")
 
-from backend.app.rag import answer as A  # noqa: E402
-from backend.app.rag.corpus import ROOT, load_yaml  # noqa: E402
-from backend.app.rag.index import load_embedder, vec_literal  # noqa: E402
-from backend.app.rag.llm import Completion  # noqa: E402
-from backend.app.rag.retrieve import search  # noqa: E402
+from backend.app.rag import answer as A
+from backend.app.rag.corpus import ROOT, load_yaml
+from backend.app.rag.index import load_embedder, vec_literal
+from backend.app.rag.llm import Completion
+from backend.app.rag.retrieve import search
 
 CFG = load_yaml("rag.yaml") if _ready else {}
 

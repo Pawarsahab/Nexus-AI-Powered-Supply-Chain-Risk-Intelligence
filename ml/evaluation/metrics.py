@@ -3,8 +3,16 @@
 from __future__ import annotations
 
 import numpy as np
-from sklearn.metrics import (accuracy_score, average_precision_score, brier_score_loss, f1_score,
-                             precision_recall_curve, precision_score, recall_score, roc_auc_score)
+from sklearn.metrics import (
+    accuracy_score,
+    average_precision_score,
+    brier_score_loss,
+    f1_score,
+    precision_recall_curve,
+    precision_score,
+    recall_score,
+    roc_auc_score,
+)
 
 
 def expected_calibration_error(y: np.ndarray, p: np.ndarray, bins: int = 10) -> float:
@@ -38,7 +46,7 @@ def average_precision_random_ties(y, p, repeats: int = 5) -> float:
 def binary_metrics(y, p, threshold: float) -> dict:
     y, p = np.asarray(y, int), np.asarray(p, float)
     pred = (p >= threshold).astype(int)
-    out = {"n": int(len(y)), "positive_rate": float(y.mean()), "threshold": float(threshold),
+    out: dict = {"n": int(len(y)), "positive_rate": float(y.mean()), "threshold": float(threshold),
            "accuracy": float(accuracy_score(y, pred)),
            "precision": float(precision_score(y, pred, zero_division=0)),
            "recall": float(recall_score(y, pred, zero_division=0)),

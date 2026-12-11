@@ -1,0 +1,34 @@
+# Phase 15 questions for the document search, in the short and untidy way people type. None was used to choose or tune
+# the search. `doc` and `section` name the passage that holds the answer; `expected` lists what the answer must contain
+# (copied by hand from documents/). Questions without an answer in the library must be declined.
+questions:
+  - {q: "payment terms S-135?", doc: CT-S135, section: "7.", expected: ["60"]}
+  - {q: "how much notice do we have to give S-108 to get out of the contract", doc: CT-S108, section: "8.", expected: ["60"]}
+  - {q: "S-130 late fee per day", doc: CT-S130, section: "4.", expected: ["2.0%"]}
+  - {q: "if S-124 delivers super late whats the max they owe us", doc: CT-S124, section: "4.", expected: ["5%"]}
+  - {q: "S-112 sent broken units, how long do we have to send them back?", doc: CT-S112, section: "5.", expected: ["14"]}
+  - {q: "does supplier 119 get any grace days before a delivery is late", doc: CT-S119, section: "3.", expected: ["2 days"]}
+  - {q: "when did the deal with S-135 start", doc: CT-S135, section: "1.", expected: ["2017-01-01"]}
+  - {q: "flood at S-124's factory, how fast must they tell us", doc: CT-S124, section: "6.", expected: ["5 days"]}
+  - {q: "S-112 wants to cut our monthly capacity. How much warning do they owe us?", doc: CT-S112, section: "6.", expected: ["90"]}
+  - {q: "unit price for smart watch from S-102", doc: CT-S102, section: "2.", expected: ["225.25"]}
+  - {q: "min order for the Elevation Training Mask at S-103", doc: CT-S103, section: "2.", expected: ["20"]}
+  - {q: "Who is the main supplier, S-101 or S-103, for the Brazuca match ball?", doc: CT-S103, section: "2.", expected: ["S-103"]}
+  - {q: "AirLink lost a box. How many days to file a claim?", doc: CA-AIRLK, section: "3.", expected: ["14"]}
+  - {q: "metro courier on-time target", doc: CA-METRO, section: "2.", expected: ["95%"]}
+  - {q: "what does blue wave owe us per kilo for damaged goods", doc: CA-OCEAN, section: "3.", expected: ["17"]}
+  - {q: "how many units a week can Swift Parcel take same day?", doc: CA-SWIFT, section: "1.", expected: ["1630"]}
+  - {q: "credit if Continental Road misses its target by one point", doc: CA-CONTI, section: "2.", expected: ["5%"]}
+  - {q: "score of 47, is that high or medium?", doc: POL-RISK-01, section: "1.", expected: ["high"]}
+  - {q: "biggest part of the supplier risk score?", doc: POL-RISK-01, section: "1.", expected: ["55%"]}
+  - {q: "how often are critical suppliers looked at again", doc: POL-RISK-01, section: "4.", expected: ["month"]}
+  - {q: "can an inventory planner sign a purchase order proposal?", doc: POL-PROC-01, section: "4.", expected: ["procurement manager"]}
+  - {q: "who signs off a new route", doc: POL-LOG-01, section: "3.", expected: ["logistics manager"]}
+  - {q: "how many transfer options do we get per product at most", doc: POL-TRF-01, section: "2.", expected: ["5"]}
+  - {q: "PO came with 75% of what we ordered, does that count as a disruption?", doc: POL-RISK-01, section: "2.", expected: ["80%"]}
+  - {q: "What discount does S-120 give above 500 units?", out_of_scope: true}
+  - {q: "phone number of the AirLink account manager", out_of_scope: true}
+  - {q: "which court settles disputes with S-101?", out_of_scope: true}
+  - {q: "what is our policy on remote work", out_of_scope: true}
+  - {q: "payment terms of supplier S-240", out_of_scope: true}
+  - {q: "does the insurance cover earthquakes at the Los Angeles warehouse", out_of_scope: true}

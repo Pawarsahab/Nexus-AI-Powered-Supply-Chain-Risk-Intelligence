@@ -6,7 +6,7 @@ profile dict, so re-running the profiler on a new file regenerates the report.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pandas as pd
 
@@ -51,7 +51,7 @@ def quality_report(p: dict) -> str:
     failing_rules = [r for r in p["business_rules"] if r["failures"]]
     broken_fd = [f for f in rel["functional_dependencies"] if not f["holds"]]
     out = [HEADER, "# DataCo data quality report (Phase 2)\n",
-           f"Generated {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC from "
+           f"Generated {datetime.now(UTC):%Y-%m-%d %H:%M} UTC from "
            "`data/raw/dataco/DataCoSupplyChainDataset.csv` (DataCo v5, CC BY 4.0). "
            "Data origin: **real (public)**. No values were changed for this report.\n"]
 
@@ -61,8 +61,8 @@ def quality_report(p: dict) -> str:
         f"{card['orders']:,} orders, {card['customers']:,} customers, {card['products']} products, "
         f"{card['categories']} categories, {card['departments']} departments.",
         f"Order dates run {tmp['order_date_min'][:10]} to {tmp['order_date_max'][:10]} ({tmp['months']} months).",
-        f"No exact duplicate rows; `order_item_id` is unique. "
-        f"Every order-level field is constant within an order, so **one order = one shipment**.",
+        "No exact duplicate rows; `order_item_id` is unique. "
+        "Every order-level field is constant within an order, so **one order = one shipment**.",
         f"Order-level late rate is {_pct(tgt['late_rate'])}. The late flag equals "
         f"`days_real > days_scheduled` on every non-cancelled row; cancelled shipments are always 0.",
         f"Scheduled days are fixed by shipping mode, and real days look uniformly random within each mode "

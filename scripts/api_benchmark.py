@@ -14,7 +14,6 @@ import argparse
 import json
 import os
 import secrets
-import statistics
 import sys
 import time
 import uuid
@@ -25,14 +24,14 @@ sys.path.insert(0, str(ROOT))
 os.environ.setdefault("NEXUS_API_WARMUP", "0")
 os.environ.setdefault("NEXUS_LOG_LEVEL", "WARNING")
 
-from fastapi.testclient import TestClient  # noqa: E402
-from sqlalchemy import text  # noqa: E402
+from fastapi.testclient import TestClient
+from sqlalchemy import text
 
-from backend.app.core.cache import cache  # noqa: E402
-from backend.app.core.ratelimit import limiter  # noqa: E402
-from backend.app.database.session import get_engine  # noqa: E402
-from backend.app.main import _warmup, create_app  # noqa: E402
-from backend.app.services.auth import create_user  # noqa: E402
+from backend.app.core.cache import cache
+from backend.app.core.ratelimit import limiter
+from backend.app.database.session import get_engine
+from backend.app.main import _warmup, create_app
+from backend.app.services.auth import create_user
 
 P = "/api/v1"
 OUT = ROOT / "reports" / "phase13"

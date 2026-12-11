@@ -75,23 +75,25 @@ erDiagram
 | `analytics.v_supplier_po_performance` | view | 878 |  | Monthly supplier delivery KPIs from synthetic purchase orders. |
 | `ml.inventory_forecasts` | table | 741 |  |  |
 | `ml.model_registry` | table | 6 |  |  |
+| `ml.monitoring_decisions` | table | 3 |  |  |
+| `ml.monitoring_results` | table | 47 | derived 47 |  |
 | `ml.risk_predictions` | table | 6,105 |  |  |
-| `app.agent_traces` | table | 58 |  |  |
+| `app.agent_traces` | table | 138 |  |  |
 | `app.alert_events` | table | 91 |  |  |
 | `app.alert_runs` | table | 4 |  |  |
 | `app.alert_settings` | table | 0 |  |  |
 | `app.alerts` | table | 32 |  |  |
 | `app.approval_requests` | table | 0 |  |  |
-| `app.audit_logs` | table | 34 |  |  |
-| `app.refresh_tokens` | table | 0 |  |  |
+| `app.audit_logs` | table | 255 |  |  |
+| `app.refresh_tokens` | table | 3 |  |  |
 | `app.scenario_simulations` | table | 17 |  |  |
-| `app.users` | table | 0 |  |  |
+| `app.users` | table | 1 |  |  |
 | `etl.data_quality_results` | table | 252 |  | Result of every validation check per run; severity=error failures stop the pipeline. |
 | `etl.load_runs` | table | 34 |  | One row per ETL step execution; every core row points to the run that wrote it. |
 | `synthetic_truth.supplier_profiles` | table | 37 |  | Hidden generator parameters. Used only to evaluate Module C backtests; scoring code must never read this table. |
 | `rag.chunks` | table | 451 |  |  |
 | `rag.documents` | table | 50 | synthetic 50 |  |
-| `rag.queries` | table | 76 |  |  |
+| `rag.queries` | table | 201 |  |  |
 
 ## Table details
 
@@ -910,6 +912,46 @@ Constraints: `model_registry_stage_check` CHECK ((stage = ANY (ARRAY['candidate'
 
 Indexes: `model_registry_name_version_key`, `model_registry_pkey`, `ux_model_one_production`
 
+### `ml.monitoring_decisions` (table)
+
+| column | type | null | comment |
+| --- | --- | --- | --- |
+| `decision_id` | bigint | no |  |
+| `model_name` | text | no |  |
+| `model_version` | text | no |  |
+| `as_of` | date | no |  |
+| `decision` | text | no |  |
+| `reasons` | jsonb | no |  |
+| `evidence` | jsonb | no |  |
+| `policy_version` | text | no |  |
+| `decided_at` | timestamp with time zone | no |  |
+
+Constraints: `monitoring_decisions_decision_check` CHECK ((decision = ANY (ARRAY['keep'::text, 'investigate'::text, 'retrain'::text, 'stop_using'::text]))); `monitoring_decisions_pkey` PRIMARY KEY (decision_id); `ux_monitoring_decision` UNIQUE (model_name, model_version, as_of)
+
+Indexes: `monitoring_decisions_pkey`, `ux_monitoring_decision`
+
+### `ml.monitoring_results` (table)
+
+| column | type | null | comment |
+| --- | --- | --- | --- |
+| `result_id` | bigint | no |  |
+| `model_name` | text | no |  |
+| `model_version` | text | no |  |
+| `check_type` | text | no |  |
+| `period_start` | date | no |  |
+| `period_end` | date | no |  |
+| `n` | integer | no |  |
+| `status` | text | no |  |
+| `reasons` | jsonb | no |  |
+| `metrics` | jsonb | no |  |
+| `policy_version` | text | no |  |
+| `data_origin` | text | no |  |
+| `checked_at` | timestamp with time zone | no |  |
+
+Constraints: `ck_monitoring_period` CHECK ((period_end > period_start)); `monitoring_results_check_type_check` CHECK ((check_type = ANY (ARRAY['data_drift'::text, 'performance'::text, 'forecast_accuracy'::text, 'score_validity'::text]))); `monitoring_results_data_origin_check` CHECK ((data_origin = 'derived'::text)); `monitoring_results_n_check` CHECK ((n >= 0)); `monitoring_results_status_check` CHECK ((status = ANY (ARRAY['ok'::text, 'watch'::text, 'act'::text, 'insufficient_data'::text]))); `monitoring_results_pkey` PRIMARY KEY (result_id); `ux_monitoring_period` UNIQUE (model_name, model_version, check_type, period_start)
+
+Indexes: `ix_monitoring_model`, `monitoring_results_pkey`, `ux_monitoring_period`
+
 ### `ml.risk_predictions` (table)
 
 | column | type | null | comment |
@@ -947,8 +989,14 @@ Indexes: `ix_predictions_shipment`, `risk_predictions_pkey`, `risk_predictions_s
 | `tool_calls` | integer | no |  |
 | `latency_ms` | integer | yes |  |
 | `model` | text | yes |  |
+| `prompt_tokens` | integer | yes |  |
+| `completion_tokens` | integer | yes |  |
+| `est_cost_usd` | numeric(12,6) | yes |  |
+| `llm_errors` | integer | no |  |
+| `budget_exceeded` | boolean | no |  |
+| `source` | text | no |  |
 
-Constraints: `agent_traces_status_check` CHECK ((status = ANY (ARRAY['answered'::text, 'answered_template'::text, 'partial'::text, 'failed'::text, 'refused'::text]))); `agent_traces_pkey` PRIMARY KEY (trace_id)
+Constraints: `agent_traces_completion_tokens_check` CHECK ((completion_tokens >= 0)); `agent_traces_est_cost_usd_check` CHECK ((est_cost_usd >= (0)::numeric)); `agent_traces_prompt_tokens_check` CHECK ((prompt_tokens >= 0)); `agent_traces_source_check` CHECK ((source = ANY (ARRAY['user'::text, 'evaluation'::text, 'test'::text, 'unlabelled'::text]))); `agent_traces_status_check` CHECK ((status = ANY (ARRAY['answered'::text, 'answered_template'::text, 'partial'::text, 'failed'::text, 'refused'::text]))); `agent_traces_pkey` PRIMARY KEY (trace_id)
 
 Indexes: `agent_traces_pkey`, `ix_agent_traces_created`
 
@@ -1251,7 +1299,11 @@ Indexes: `documents_pkey`
 | `citations` | jsonb | no |  |
 | `flags` | jsonb | no |  |
 | `latency_ms` | integer | yes |  |
+| `prompt_tokens` | integer | yes |  |
+| `completion_tokens` | integer | yes |  |
+| `est_cost_usd` | numeric(12,6) | yes |  |
+| `source` | text | no |  |
 
-Constraints: `queries_status_check` CHECK ((status = ANY (ARRAY['answered'::text, 'no_evidence'::text, 'refused_access'::text, 'citation_check_failed'::text, 'llm_unavailable'::text, 'extractive'::text]))); `queries_pkey` PRIMARY KEY (query_id)
+Constraints: `queries_completion_tokens_check` CHECK ((completion_tokens >= 0)); `queries_est_cost_usd_check` CHECK ((est_cost_usd >= (0)::numeric)); `queries_prompt_tokens_check` CHECK ((prompt_tokens >= 0)); `queries_source_check` CHECK ((source = ANY (ARRAY['user'::text, 'agent'::text, 'evaluation'::text, 'test'::text, 'unlabelled'::text]))); `queries_status_check` CHECK ((status = ANY (ARRAY['answered'::text, 'no_evidence'::text, 'refused_access'::text, 'citation_check_failed'::text, 'llm_unavailable'::text, 'extractive'::text]))); `queries_pkey` PRIMARY KEY (query_id)
 
 Indexes: `queries_pkey`

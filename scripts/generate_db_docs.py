@@ -13,9 +13,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from sqlalchemy import text  # noqa: E402
+from sqlalchemy import text
 
-from backend.app.database.session import get_engine  # noqa: E402
+from backend.app.database.session import get_engine
 
 SCHEMAS = ["raw", "staging", "core", "analytics", "ml", "app", "etl", "synthetic_truth", "rag"]
 

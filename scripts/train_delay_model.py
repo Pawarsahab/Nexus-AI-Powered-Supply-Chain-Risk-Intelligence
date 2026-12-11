@@ -17,12 +17,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from backend.app.database.session import get_engine  # noqa: E402
-from ml.shipment_delay import registry  # noqa: E402
-from ml.shipment_delay.features import build_dataset, feature_lists, load_config, split  # noqa: E402
-from ml.shipment_delay.report import write  # noqa: E402
-from ml.shipment_delay.scoring import run_batch  # noqa: E402
-from ml.shipment_delay.train import LABEL, global_importance, train_and_evaluate  # noqa: E402
+from backend.app.database.session import get_engine
+from ml.shipment_delay import registry
+from ml.shipment_delay.features import build_dataset, feature_lists, load_config, split
+from ml.shipment_delay.report import write
+from ml.shipment_delay.scoring import run_batch
+from ml.shipment_delay.train import LABEL, global_importance, train_and_evaluate
 
 
 def main() -> None:

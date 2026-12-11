@@ -18,9 +18,9 @@ except Exception:
 
 pytestmark = pytest.mark.skipif(not _ready, reason="no network metrics (run scripts/analyse_network.py)")
 
-from backend.app.analytics.kpis import network_kpis  # noqa: E402
-from backend.app.graph import algorithms as A  # noqa: E402
-from backend.app.graph.network import build_graph, flow_graph, load_config, load_inputs  # noqa: E402
+from backend.app.analytics.kpis import network_kpis
+from backend.app.graph import algorithms as A
+from backend.app.graph.network import build_graph, flow_graph, load_config, load_inputs
 
 OUT = Path(__file__).resolve().parents[1] / "reports" / "phase8"
 

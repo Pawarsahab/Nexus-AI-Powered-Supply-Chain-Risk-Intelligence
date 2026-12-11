@@ -12,8 +12,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from backend.app.database.session import get_engine  # noqa: E402
-from backend.app.simulation.report import write  # noqa: E402
+from backend.app.database.session import get_engine
+from backend.app.simulation.report import write
 
 if __name__ == "__main__":
     print(write(get_engine(), Path(__file__).resolve().parents[1] / "reports" / "phase12"))

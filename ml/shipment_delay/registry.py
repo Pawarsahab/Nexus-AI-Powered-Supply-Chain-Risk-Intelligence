@@ -13,11 +13,12 @@ from pathlib import Path
 import joblib
 from sqlalchemy import Engine, text
 
+from backend.app.services.audit import audit
 from ml.shipment_delay.model import DelayModelBundle
 
 os.environ.setdefault("MLFLOW_DISABLE_AGENT_HINT", "1")
-import mlflow  # noqa: E402
-from mlflow.tracking import MlflowClient  # noqa: E402
+import mlflow
+from mlflow.tracking import MlflowClient
 
 ROOT = Path(__file__).resolve().parents[2]
 ARTIFACT_DIR = ROOT / "artifacts" / "models"
@@ -140,8 +141,9 @@ def promote(engine: Engine, name: str, version: str) -> None:
                              WHERE name = :n AND stage = 'production' AND version <> :v"""), {"n": name, "v": version})
         n = conn.execute(text("""UPDATE ml.model_registry SET stage = 'production'
                                  WHERE name = :n AND version = :v"""), {"n": name, "v": version}).rowcount
-    if n != 1:
-        raise ValueError(f"{name} {version} not found in ml.model_registry")
+        if n != 1:      # inside the transaction, so the current production model is not archived
+            raise ValueError(f"{name} {version} not found in ml.model_registry")
+        audit(conn, None, "model_promoted", "model", f"{name} {version}")
     with engine.connect() as conn:
         mv = conn.execute(text("SELECT metrics->>'mlflow_model_version' FROM ml.model_registry WHERE name=:n AND version=:v"),
                           {"n": name, "v": version}).scalar_one()

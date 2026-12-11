@@ -60,10 +60,10 @@ def generated_questions(engine: Engine, cfg: dict) -> pd.DataFrame:
             rows.append(dict(source="generated", qtype=f"contract_line_{name}", doc_id=doc_id,
                              question=tpl.format(p=ln["product"], s=s), expected=str(ln[key]),
                              gold=gold_by(doc_id, ln["contract_ref"] + " |")))
-    by_product = {}
-    for doc_id, s, ln in lines:
+    by_product: dict = {}
+    for doc_id, _s, ln in lines:
         by_product.setdefault((ln["product_id"], ln["product"]), []).append((doc_id, ln["contract_ref"]))
-    for (pid, p), refs in rng.sample(sorted(by_product.items()), n):
+    for (_pid, p), refs in rng.sample(sorted(by_product.items()), n):
         gold = sorted(g for d, ref in refs for g in gold_by(d, ref + " |"))
         rows.append(dict(source="generated", qtype="product_only", doc_id=",".join(sorted({d for d, _ in refs})),
                          question=f"Which suppliers have contracts for {p}?", expected="",
@@ -112,7 +112,7 @@ def assign_split(q: pd.DataFrame) -> pd.DataFrame:
     """Half the questions (by a hash of their text) are 'dev', used to choose the retrieval mode; the other
     half are 'test' and are only reported."""
     q = q.copy()
-    q["split"] = ["dev" if int(hashlib.sha1(x.encode()).hexdigest(), 16) % 2 == 0 else "test" for x in q["question"]]
+    q["split"] = ["dev" if int(hashlib.sha1(x.encode(), usedforsecurity=False).hexdigest(), 16) % 2 == 0 else "test" for x in q["question"]]
     return q
 
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { FilterBar } from "@/components/filters";
+import { ForecastWarning } from "@/components/monitoring";
 import { KpiGroup } from "@/components/kpi";
 import { ServerTable, Table, type Column } from "@/components/table";
 import { Drawer, Facts, Load, Meter, Note, PageHeader, Panel, Status, Tabs, Tag } from "@/components/ui";
@@ -34,6 +35,7 @@ export default function Inventory() {
     <>
       <PageHeader title="Inventory">What to reorder, what is likely to run out, and what could be moved between warehouses.</PageHeader>
       <FilterBar use={["warehouse_id", "product_id"]} />
+      <ForecastWarning />
       <div className="mb-4">
         <Load q={kpis} h={90}>{(d) => <KpiGroup title="Stock health" kpis={d} keys={["stockout_risk", "inventory_availability_pct", "median_days_of_supply", "historical_stockout_units_pct"]} />}</Load>
       </div>

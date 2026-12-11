@@ -47,11 +47,12 @@ def _act(engine: Engine, alert_id: int, user_id: int, cfg: dict, action: str, no
         else:
             if a["status"] == "resolved":
                 raise AlertError(f"alert {alert_id} is already resolved")
-            if not (note or "").strip():
+            note = (note or "").strip()
+            if not note:
                 raise AlertError("resolving an alert needs a note saying what was done")
             conn.execute(text("""UPDATE app.alerts SET status = 'resolved', resolved_at = now(), resolved_by = :u,
                                         resolution_note = :n, updated_at = now() WHERE alert_id = :a"""),
-                         {"u": user_id, "n": note.strip(), "a": alert_id})
+                         {"u": user_id, "n": note, "a": alert_id})
         details = {"role": u["role"], "from": a["status"], "note": note}
         conn.execute(text("""INSERT INTO app.alert_events (alert_id, event, user_id, details)
                              VALUES (:a, :e, :u, CAST(:d AS jsonb))"""), {"a": alert_id, "e": action, "u": user_id, "d": _js(details)})
@@ -120,7 +121,8 @@ def set_threshold(engine: Engine, user_id: int, rule: str, key: str, value: floa
 
 def list_alerts(engine: Engine, status: str | None = "unresolved", alert_type: str | None = None,
                 severity: str | None = None, limit: int = 50) -> list[dict]:
-    where, p = [], {"n": limit}
+    where: list[str] = []
+    p: dict = {"n": limit}
     if status == "unresolved":
         where.append("status <> 'resolved'")
     elif status:

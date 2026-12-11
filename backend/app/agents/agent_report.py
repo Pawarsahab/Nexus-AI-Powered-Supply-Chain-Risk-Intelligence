@@ -8,10 +8,10 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import pandas as pd  # noqa: E402
+import pandas as pd
 
-from ml.supplier_risk.report import _md  # noqa: E402
-from pipelines.eda.charts import BLUE, GRID, INK_2, _frame, _save  # noqa: E402
+from ml.supplier_risk.report import _md
+from pipelines.eda.charts import BLUE, GRID, INK_2, _frame, _save
 
 GREY = "#b8b8b8"
 METRICS = [("task_type_correct", "task type correct"), ("expected_tool_used", "expected tool in plan"),
@@ -32,7 +32,7 @@ def chart(summ: pd.DataFrame, out: Path) -> str | None:
                      "Hand-written evaluation questions; rules-only run (template answers) vs Groq run",
                      size=(7.2, 3.6))
     h = 0.8 / len(runs)
-    for i, (key, label) in enumerate(METRICS):
+    for i, (key, _label) in enumerate(METRICS):
         for j, r in enumerate(runs):
             val = g.loc[r, key]
             if val is None or pd.isna(val):
@@ -84,7 +84,7 @@ def write(out_dir: Path, df: pd.DataFrame, summ: pd.DataFrame, cfg: dict) -> Pat
            "arguments are validated by each tool's typed model and repaired or dropped (FR-G-2).",
            "- Every tool result is checked for rows and value ranges before an agent sees it; every figure in an "
            "LLM answer must be a rounding of a tool value and cite its result as [T#], or the answer is rewritten "
-           f"once and then replaced by a template answer (FR-G-3, FR-G-4).",
+           "once and then replaced by a template answer (FR-G-3, FR-G-4).",
            f"- At most {lim['max_review_requests']} review requests per question, only for roles in "
            f"{', '.join(cfg['review_roles'])}, only when the question asks for action, never duplicating a pending "
            "request (FR-G-8). Review requests created by this evaluation were deleted afterwards.",

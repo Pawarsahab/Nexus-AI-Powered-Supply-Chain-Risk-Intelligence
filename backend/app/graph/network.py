@@ -84,7 +84,7 @@ def _dest(r) -> str:
 
 
 def build_graph(inp: dict[str, pd.DataFrame]) -> nx.MultiDiGraph:
-    G = nx.MultiDiGraph(name="nexus_supply_network")
+    G: nx.MultiDiGraph = nx.MultiDiGraph(name="nexus_supply_network")
     for r in inp["suppliers"].itertuples(index=False):
         G.add_node(f"S:{r.supplier_id}", type="supplier", label=r.code, name=r.name, country=r.country,
                    lat=float(r.lat), lon=float(r.lon), tier=int(r.tier), data_origin="synthetic")
@@ -131,7 +131,7 @@ def build_graph(inp: dict[str, pd.DataFrame]) -> nx.MultiDiGraph:
 def flow_graph(G: nx.MultiDiGraph, drop_nodes=(), drop_routes=(), drop_carriers=()) -> nx.MultiDiGraph:
     """Flow subgraph (suppliers, warehouses, regions and lanes) with optional removals."""
     drop_nodes, drop_routes, drop_carriers = set(drop_nodes), set(drop_routes), set(drop_carriers)
-    F = nx.MultiDiGraph()
+    F: nx.MultiDiGraph = nx.MultiDiGraph()
     F.add_nodes_from((n, d) for n, d in G.nodes(data=True)
                      if d["type"] in ("supplier", "warehouse", "dc", "region") and n not in drop_nodes)
     for u, v, k, d in G.edges(keys=True, data=True):
@@ -142,7 +142,7 @@ def flow_graph(G: nx.MultiDiGraph, drop_nodes=(), drop_routes=(), drop_carriers=
 
 def collapse(F: nx.MultiDiGraph, weight: str | None = None) -> nx.DiGraph:
     """One edge per node pair: units summed, the cheapest lane under `weight` kept as `best_route`."""
-    D = nx.DiGraph()
+    D: nx.DiGraph = nx.DiGraph()
     D.add_nodes_from(F.nodes(data=True))
     for u, v, k, d in F.edges(keys=True, data=True):
         w = d.get(weight, 0.0) if weight else 0.0

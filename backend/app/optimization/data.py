@@ -143,7 +143,7 @@ def live_requirements(state: dict, as_of) -> pd.DataFrame:
     m0 = pd.Timestamp(as_of).strftime("%Y-%m")
     m1 = (pd.Timestamp(as_of) + pd.offsets.MonthBegin(1)).strftime("%Y-%m")
     rows = []
-    for k, x in r.assign(urgent=urgent.astype(int), cycle=(total - urgent).astype(int)).iterrows():
+    for _k, x in r.assign(urgent=urgent.astype(int), cycle=(total - urgent).astype(int)).iterrows():
         if x["urgent"] > 0:
             rows.append({"product_id": int(x["product_id"]), "warehouse_id": int(x["warehouse_id"]), "month": m0,
                          "required": int(x["urgent"]), "bucket": "urgent"})

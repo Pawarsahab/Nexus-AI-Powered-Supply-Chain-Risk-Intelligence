@@ -7,6 +7,10 @@ their documented ranges. The LLM never writes SQL. The only tool that writes, `r
 app.approval_requests (a request for a person to look at something); no tool changes an operational table.
 `simulate_scenario` (Phase 12) stores its result in app.scenario_simulations, an analysis record that is reused
 when the same scenario is asked again.
+
+`run_tool` gives every other tool an engine that connects as the nexus_readonly role (NFR-SEC-3), so a tool
+cannot write, or read user accounts, even if its SQL were wrong. The document search uses the caller's engine
+only to log the question.
 """
 
 from __future__ import annotations
@@ -14,13 +18,16 @@ from __future__ import annotations
 import json
 import math
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Callable, Literal
+from typing import Literal
 
 from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
 from sqlalchemy import Engine, text
+
+from backend.app.database.session import get_agent_engine
 
 ORIGIN_NOTE = {
     "real": "real DataCo data",
@@ -56,6 +63,7 @@ class Tool:
     ranges: dict[str, tuple[float, float]] = field(default_factory=dict)
     allow_empty: bool = False
     writes: bool = False
+    needs_write_engine: bool = False            # stores a record of its own (a scenario run or a review request)
 
     def schema(self) -> dict:
         s = self.args.model_json_schema()
@@ -102,6 +110,45 @@ def validate(tool: Tool, res: ToolResult) -> list[str]:
 
 
 # ----------------------------------------------------------------------------------------------- arguments
+_MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
+
+
+def _month(v, last: bool):
+    """'2016-03', '2016-03-01', 'March 2016' and '2016' as YYYY-MM; anything else is refused."""
+    s = str(v).strip().lower()
+    if m := re.fullmatch(r"(20\d\d)-(0?[1-9]|1[0-2])(-\d\d)?", s):
+        return f"{m[1]}-{int(m[2]):02d}"
+    if m := re.fullmatch(r"([a-z]{3})[a-z]*[\s.,/_-]+(20\d\d)", s):
+        if m[1] in _MONTHS:
+            return f"{m[2]}-{_MONTHS.index(m[1]) + 1:02d}"
+    if re.fullmatch(r"20\d\d", s):
+        return f"{s}-{'12' if last else '01'}"
+    raise ValueError("use YYYY-MM")
+
+
+class Period(BaseModel):
+    """A named month or year, e.g. month_from 2017-06 for June 2017, or 2017-01 and 2017-12 for the year."""
+    model_config = {"extra": "forbid"}
+    month_from: str | None = Field(None, description="first month, YYYY-MM, when the question names a month or year")
+    month_to: str | None = Field(None, description="last month, YYYY-MM; omit for one month")
+
+    @model_validator(mode="before")
+    @classmethod
+    def _only_a_year(cls, v):
+        year = re.fullmatch(r"20\d\d", str(v.get("month_from") or "").strip()) if isinstance(v, dict) else None
+        return {**v, "month_to": v["month_from"]} if year and not v.get("month_to") else v
+
+    @field_validator("month_from", mode="before")
+    @classmethod
+    def _first(cls, v):
+        return None if v in (None, "") else _month(v, False)
+
+    @field_validator("month_to", mode="before")
+    @classmethod
+    def _last(cls, v):
+        return None if v in (None, "") else _month(v, True)
+
+
 _CODE = re.compile(r"^[A-Z]{1,3}-[A-Z0-9]{2,6}$")
 
 
@@ -114,10 +161,14 @@ class KpiArgs(BaseModel):
     group: Literal["all", "delivery", "procurement", "inventory", "risk", "network", "optimization"] = "all"
 
 
-class TrendArgs(BaseModel):
-    model_config = {"extra": "forbid"}
+class TrendArgs(Period):
     metric: Literal["otd_pct", "delayed_shipments", "avg_delay_days_late", "sales_net", "total_shipments"] = "otd_pct"
     months: int = Field(12, ge=1, le=48)
+
+
+class ShipmentArgs(BaseModel):
+    model_config = {"extra": "forbid"}
+    number: int = Field(..., ge=1, le=10**9, description="shipment or order number; both are the same in this data")
 
 
 class SupplierRiskArgs(BaseModel):
@@ -134,8 +185,7 @@ class SupplierRiskArgs(BaseModel):
         return v.strip().upper() if v else v
 
 
-class SupplierPerfArgs(BaseModel):
-    model_config = {"extra": "forbid"}
+class SupplierPerfArgs(Period):
     supplier_code: str = Field(..., description="e.g. S-115")
     months: int = Field(6, ge=1, le=36)
 
@@ -147,9 +197,24 @@ class SupplierPerfArgs(BaseModel):
         return v.strip().upper()
 
 
+class DeliveryArgs(Period):
+    group_by: Literal["none", "market", "region", "shipping_mode", "warehouse", "carrier"] = "none"
+    late_by_more_than_days: int | None = Field(None, ge=0, le=60, description="also count shipments later than this; 48 hours = 2")
+
+    @field_validator("group_by", mode="before")
+    @classmethod
+    def _alias(cls, v):
+        return {"country": "region", "mode": "shipping_mode", None: "none"}.get(v, v)
+
+
 class DelayRiskArgs(BaseModel):
     model_config = {"extra": "forbid"}
     group_by: Literal["risk_band", "shipping_mode", "market", "warehouse"] = "risk_band"
+
+    @field_validator("group_by", mode="before")
+    @classmethod
+    def _alias(cls, v):
+        return {"region": "market", "mode": "shipping_mode"}.get(v, v)
 
 
 class ForecastArgs(BaseModel):
@@ -162,6 +227,8 @@ class ForecastArgs(BaseModel):
 
 class InventoryRiskArgs(BaseModel):
     model_config = {"extra": "forbid"}
+    product_id: int | None = Field(None, ge=1)
+    product_name: str | None = Field(None, max_length=80, description="when the question names a product")
     warehouse_code: str | None = None
     action: Literal["reorder", "ok", "not_served"] | None = "reorder"
     top_n: int = Field(10, ge=1, le=50)
@@ -189,6 +256,7 @@ class AlertArgs(BaseModel):
     alert_type: Literal["shipment_delay", "supplier_deterioration", "demand_spike", "stockout_risk",
                         "warehouse_capacity", "route_disruption", "supplier_concentration"] | None = None
     severity: Literal["low", "medium", "high", "critical"] | None = None
+    supplier_code: str | None = Field(None, pattern=r"^S-\d{3}$", description="only alerts about this supplier")
     top_n: int = Field(10, ge=1, le=50)
 
 
@@ -229,9 +297,14 @@ class ReviewArgs(BaseModel):
 
 
 # ----------------------------------------------------------------------------------------------- tools
+_METRIC = {"otd_pct": "% of delivered orders that arrived on time", "delayed_shipments": "number of late shipments (any number of days late)",
+           "avg_delay_days_late": "average days late of the late shipments", "sales_net": "net sales in USD, cancelled orders included",
+           "total_shipments": "number of shipments"}
+
+
 def kpi_summary(engine: Engine, a: KpiArgs, ctx: dict) -> ToolResult:
     from backend.app.analytics import kpis as K
-    groups = {"delivery": K.shipment_kpis, "procurement": K.procurement_kpis, "inventory": K.inventory_kpis,
+    groups: dict[str, Callable] = {"delivery": K.shipment_kpis, "procurement": K.procurement_kpis, "inventory": K.inventory_kpis,
               "risk": K.supplier_risk_kpis, "network": K.network_kpis, "optimization": K.optimization_kpis}
     ks = K.all_kpis(engine) if a.group == "all" else groups[a.group](engine)
     rows = [{"key": k.key, "label": k.label, "value": _clean(k.value), "unit": k.unit, "data_origin": k.data_origin,
@@ -241,14 +314,70 @@ def kpi_summary(engine: Engine, a: KpiArgs, ctx: dict) -> ToolResult:
                       ["KPIs over the full history unless the label says otherwise"])
 
 
+def _period(month_from: str | None, month_to: str | None, months: int) -> dict:
+    """Named months win over "the last n months"; one named month means that month only."""
+    first, last = month_from or month_to, month_to or month_from
+    if first and last and first > last:
+        first, last = last, first
+    return {"lo": f"{first}-01" if first else None, "hi": f"{last}-01" if last else None, "n": 48 if first else months}
+
+
+def _total(rows: list[dict], col: str, what: str) -> list[str]:
+    """The sum over the months shown, worked out here because the writer may not calculate."""
+    vals = [r[col] for r in rows if r[col] is not None]
+    return [f"total {what} over the {len(rows)} months shown: {round(sum(vals), 2):g}" if col != "sales_net"
+            else f"total {what} over the {len(rows)} months shown: {sum(vals):.2f}"] if len(rows) > 1 else []
+
+
 def kpi_trend(engine: Engine, a: TrendArgs, ctx: dict) -> ToolResult:
     col = a.metric                                         # whitelisted by the Literal type
     rows = _rows(engine, f"""SELECT order_month AS month, {col} AS value FROM analytics.v_kpi_monthly
-                             ORDER BY order_month DESC LIMIT :n""", n=a.months)
+                             WHERE (CAST(:lo AS date) IS NULL OR order_month BETWEEN CAST(:lo AS date) AND CAST(:hi AS date))
+                             ORDER BY order_month DESC LIMIT :n""", **_period(a.month_from, a.month_to, a.months))
+    if not rows:
+        raise ToolError("no orders in those months; the data covers January 2015 to January 2018")
     rows.reverse()
-    notes = ["DataCo orders end in January 2018; October 2017 onwards is a different regime (limitation L4)"]
+    notes = [f"value = {_METRIC[col]}", "the data covers every month from January 2015 to January 2018; only the months asked for are shown",
+             "October 2017 onwards is a different regime (limitation L4)"]
+    if col in ("delayed_shipments", "sales_net", "total_shipments"):
+        notes += _total([{col: r["value"]} for r in rows], col, _METRIC[col])
     return ToolResult("kpi_trend", rows, "real" if col != "transportation_cost_synthetic" else "synthetic", notes,
                       rows[-1]["month"] if rows else None)
+
+
+def delivery_performance(engine: Engine, a: DeliveryArgs, ctx: dict) -> ToolResult:
+    col = {"none": "'all shipments'", "market": "market", "region": "order_region", "shipping_mode": "shipping_mode",
+           "warehouse": "warehouse_code", "carrier": "carrier_code"}[a.group_by]          # whitelisted by the Literal type
+    days = a.late_by_more_than_days
+    extra = ", count(*) FILTER (WHERE NOT is_cancelled AND delay_days > :d) AS late_by_more_than_the_days_asked" if days is not None else ""
+    p = _period(a.month_from, a.month_to, 48)
+    p.pop("n")
+    rows = _rows(engine, f"""
+        SELECT {col} AS {a.group_by if a.group_by != 'none' else 'scope'}, count(*) AS shipments, count(*) FILTER (WHERE is_cancelled) AS cancelled,
+               count(*) FILTER (WHERE is_late = 1) AS late_shipments,
+               round(100.0 * count(*) FILTER (WHERE NOT is_cancelled AND is_late = 0) / nullif(count(*) FILTER (WHERE NOT is_cancelled), 0), 2) AS on_time_pct,
+               round(avg(delay_days) FILTER (WHERE is_late = 1), 2) AS avg_days_late{extra}
+        FROM analytics.v_shipments
+        WHERE (CAST(:lo AS date) IS NULL OR order_month BETWEEN CAST(:lo AS date) AND CAST(:hi AS date))
+        GROUP BY 1 ORDER BY on_time_pct NULLS LAST, 1""", **p, **({"d": days} if days is not None else {}))
+    if not rows or not rows[0]["shipments"]:
+        raise ToolError("no orders in those months; the data covers January 2015 to January 2018")
+    when = f"orders placed {p['lo'][:7]} to {p['hi'][:7]}" if p["lo"] else "orders placed January 2015 to January 2018"
+    return ToolResult("delivery_performance", rows, "mixed" if a.group_by in ("warehouse", "carrier") else "real",
+                      [when, "every shipment has an outcome: none is still pending", "shipping mode explains almost all lateness; no other cause is recorded (limitation L12)",
+                       *([f"late_by_more_than_the_days_asked = more than {days} days late"] if days is not None else [])])
+
+
+def shipment_status(engine: Engine, a: ShipmentArgs, ctx: dict) -> ToolResult:
+    rows = _rows(engine, """
+        SELECT shipment_id, order_id, order_date, shipping_mode, promised_date, actual_date, delivery_status, delay_days,
+               is_cancelled, market, dest_country, warehouse_code, carrier_code
+        FROM analytics.v_shipments WHERE shipment_id = :n OR order_id = :n ORDER BY shipment_id LIMIT 5""", n=a.number)
+    if not rows:
+        raise ToolError(f"there is no shipment or order {a.number}")
+    return ToolResult("shipment_status", rows, "mixed",
+                      ["real DataCo order and dates; warehouse and carrier are SYNTHETIC", "delay_days 0 or less means it was not late"],
+                      rows[0]["order_date"])
 
 
 def supplier_risk(engine: Engine, a: SupplierRiskArgs, ctx: dict) -> ToolResult:
@@ -275,9 +404,12 @@ def supplier_performance(engine: Engine, a: SupplierPerfArgs, ctx: dict) -> Tool
                                    round(fill_rate::numeric, 4) AS fill_rate, round(defect_rate::numeric, 4) AS defect_rate,
                                    round(spend::numeric, 2) AS spend
                             FROM analytics.v_supplier_po_performance WHERE supplier_code = :c
-                            ORDER BY po_month DESC LIMIT :n""", c=a.supplier_code, n=a.months)
+                              AND (CAST(:lo AS date) IS NULL OR po_month BETWEEN CAST(:lo AS date) AND CAST(:hi AS date))
+                            ORDER BY po_month DESC LIMIT :n""", c=a.supplier_code, **_period(a.month_from, a.month_to, a.months))
     rows.reverse()
-    return ToolResult("supplier_performance", rows, "synthetic", ["purchase orders are SYNTHETIC"],
+    return ToolResult("supplier_performance", rows, "synthetic",
+                      ["purchase orders are SYNTHETIC", "months without a purchase order are left out",
+                       *_total(rows, "purchase_orders", "purchase orders")],
                       rows[-1]["month"] if rows else None)
 
 
@@ -297,6 +429,15 @@ def shipment_delay_risk(engine: Engine, a: DelayRiskArgs, ctx: dict) -> ToolResu
     return ToolResult("shipment_delay_risk", rows, "derived",
                       ["model trained on the REAL late label; it adds little over the shipping-mode rule "
                        "(limitation L12, ADR 0003)", "latest scoring batch of the production model"])
+
+
+def _forecast_warning(engine: Engine) -> list[str]:
+    """What monitoring last concluded about the demand forecast, if it found a problem (Phase 15)."""
+    r = _rows(engine, """SELECT decision, reasons FROM ml.monitoring_decisions WHERE model_name = 'demand_forecast'
+                         ORDER BY as_of DESC, decided_at DESC LIMIT 1""")
+    if not r or r[0]["decision"] not in ("stop_using", "retrain"):
+        return []
+    return ["WARNING, do not act on this forecast without checking it: " + "; ".join(r[0]["reasons"])]
 
 
 def demand_forecast(engine: Engine, a: ForecastArgs, ctx: dict) -> ToolResult:
@@ -326,13 +467,17 @@ def demand_forecast(engine: Engine, a: ForecastArgs, ctx: dict) -> ToolResult:
             have = c.execute(text("SELECT DISTINCT product_id FROM ml.inventory_forecasts ORDER BY 1")).scalars().all()
         if whs:
             raise ToolError(f"product {pid} has no forecast at {a.warehouse_code}; it is forecast at {list(whs)}")
-        raise ToolError(f"no forecast for product {pid}; forecasts exist for products {list(have)}")
+        raise ToolError(f"there is no forecast for product {pid}; {len(have)} products have one")
     return ToolResult("demand_forecast", rows, "derived",
-                      ["forecast_units = total units over the horizon (sum of weekly forecasts) of REAL demand, post-break regime; warehouse split is SYNTHETIC "
+                      [*_forecast_warning(engine), "forecast_units = total units over the horizon (sum of weekly forecasts) of REAL demand, post-break regime; warehouse split is SYNTHETIC "
                        "allocation (ADR 0005)"], rows[0]["forecast_origin"] if rows else None)
 
 
 def inventory_risk(engine: Engine, a: InventoryRiskArgs, ctx: dict) -> ToolResult:
+    named = a.product_id is not None or a.product_name
+    if named and not _rows(engine, """SELECT 1 FROM core.products WHERE product_id = :p OR rtrim(lower(name), 's') = rtrim(lower(CAST(:n AS text)), 's') LIMIT 1""",
+                           p=a.product_id, n=(a.product_name or "").strip() or None):
+        raise ToolError(f"there is no product {a.product_name or a.product_id}")
     rows = _rows(engine, """
         SELECT w.code AS warehouse_code, i.product_id, p.name AS product, i.action, round(i.on_hand::numeric) AS on_hand,
                round(i.on_order::numeric) AS on_order, round(i.reorder_point::numeric) AS reorder_point,
@@ -341,10 +486,12 @@ def inventory_risk(engine: Engine, a: InventoryRiskArgs, ctx: dict) -> ToolResul
         FROM analytics.inventory_policy i JOIN core.warehouses w USING (warehouse_id) JOIN core.products p USING (product_id)
         WHERE i.as_of_date = (SELECT max(as_of_date) FROM analytics.inventory_policy)
           AND (CAST(:wh AS text) IS NULL OR w.code = :wh) AND (CAST(:act AS text) IS NULL OR i.action = :act)
+          AND (CAST(:p AS int) IS NULL OR i.product_id = :p) AND (CAST(:pn AS text) IS NULL OR rtrim(lower(p.name), 's') = rtrim(lower(CAST(:pn AS text)), 's'))
         ORDER BY i.stockout_probability DESC NULLS LAST, w.code, i.product_id LIMIT :n""",
-        wh=a.warehouse_code.upper() if a.warehouse_code else None, act=a.action, n=a.top_n)
+        wh=a.warehouse_code.upper() if a.warehouse_code else None, act=None if named else a.action, n=a.top_n,
+        p=a.product_id, pn=None if a.product_id else (a.product_name or "").strip() or None)
     return ToolResult("inventory_risk", rows, "mixed",
-                      ["real demand, SYNTHETIC stock levels", "stockout probability from the empirical forecast-error "
+                      [*_forecast_warning(engine), "real demand, SYNTHETIC stock levels", "stockout probability from the empirical forecast-error "
                        "distribution (ADR 0005)"], rows[0]["as_of_date"] if rows else None)
 
 
@@ -409,14 +556,20 @@ def scenario_results(engine: Engine, a: ScenarioArgs, ctx: dict) -> ToolResult:
 def active_alerts(engine: Engine, a: AlertArgs, ctx: dict) -> ToolResult:
     rows = _rows(engine, """
         SELECT alert_id, alert_type, severity, round(priority, 2) AS priority, status, title, entity_id,
-               recommended_action, as_of_date, occurrences, count(*) OVER () AS total_matching
+               recommended_action, as_of_date, occurrences, entity_type, count(*) OVER () AS total_matching
         FROM app.alerts
         WHERE status <> 'resolved' AND (CAST(:t AS text) IS NULL OR alert_type = :t)
-          AND (CAST(:s AS text) IS NULL OR severity = :s)
-        ORDER BY priority DESC, alert_id LIMIT :n""", t=a.alert_type, s=a.severity, n=a.top_n)
+          AND (CAST(:s AS text) IS NULL OR severity = :s) AND (CAST(:e AS text) IS NULL OR entity_id = :e)
+        ORDER BY priority DESC, alert_id LIMIT :n""", t=a.alert_type, s=a.severity, e=a.supplier_code, n=a.top_n)
+    by = _rows(engine, """SELECT entity_type, count(*) AS alerts, count(DISTINCT entity_id) AS entities FROM app.alerts
+                          WHERE status <> 'resolved' AND (CAST(:t AS text) IS NULL OR alert_type = :t)
+                            AND (CAST(:s AS text) IS NULL OR severity = :s) AND (CAST(:e AS text) IS NULL OR entity_id = :e)
+                          GROUP BY 1 ORDER BY 2 DESC""", t=a.alert_type, s=a.severity, e=a.supplier_code)
     return ToolResult("active_alerts", rows, "mixed",
                       ["open and acknowledged alerts from the Phase 12 engine, highest priority first; supply-side "
-                       "entities are SYNTHETIC"], as_of=str(rows[0]["as_of_date"]) if rows else None)
+                       "entities are SYNTHETIC", "alerts that match, by what they are about: "
+                       + ("; ".join(f"{x['alerts']} about {x['entities']} different {x['entity_type']}(s)" for x in by) or "none")],
+                      as_of=str(rows[0]["as_of_date"]) if rows else None)
 
 
 _SHOCK_NAME = {"supplier_unavailable": "{supplier_code} unavailable", "demand_change": "Demand {pct:+g}%",
@@ -426,7 +579,7 @@ _SHOCK_NAME = {"supplier_unavailable": "{supplier_code} unavailable", "demand_ch
 
 def simulate_scenario(engine: Engine, a: SimulateArgs, ctx: dict) -> ToolResult:
     from backend.app.simulation.run import ScenarioError, simulate
-    shock = {"type": a.shock}
+    shock: dict = {"type": a.shock}
     if a.shock == "supplier_unavailable":
         shock["supplier"] = a.supplier_code
     elif a.shock in ("demand_change", "transport_cost_change"):
@@ -455,7 +608,8 @@ def search_documents(engine: Engine, a: DocArgs, ctx: dict) -> ToolResult:
     from backend.app.rag.index import load_embedder
     cfg = ctx.setdefault("_rag_cfg", load_yaml("rag.yaml"))
     emb = ctx.setdefault("_rag_emb", load_embedder(cfg))
-    ans = ask(engine, a.question, ctx["role"], cfg, emb, client=ctx.get("llm"))
+    ans = ask(engine, a.question, ctx["role"], cfg, emb, client=ctx.get("llm"), log_engine=ctx.get("_write_engine"),
+              log=ctx.get("source", "user") == "user", source="agent")
     rows = [{"status": ans.status, "answer": ans.answer,
              "citations": [f"{c['doc_id']} §{c['section']}" for c in ans.citations]}]
     if ans.status in ("no_evidence", "refused_access"):
@@ -478,8 +632,14 @@ def request_review(engine: Engine, a: ReviewArgs, ctx: dict) -> ToolResult:
 REGISTRY: dict[str, Tool] = {t.name: t for t in [
     Tool("kpi_summary", "Current business KPIs (delivery, procurement, inventory, supplier risk, network, "
          "optimisation) with definitions and data origin.", KpiArgs, kpi_summary),
-    Tool("kpi_trend", "Monthly trend of one delivery KPI from real orders.", TrendArgs, kpi_trend,
+    Tool("kpi_trend", "Monthly sales, shipments, late shipments, on-time % or average delay from real orders, January 2015 to "
+         "January 2018. Use month_from/month_to for a named month or year.", TrendArgs, kpi_trend,
          {"value": (0, 1e12)}),
+    Tool("delivery_performance", "Shipments, late shipments, on-time % and average days late in any period, in total or by market, region, "
+         "shipping mode, warehouse or carrier; can count shipments more than N days late.", DeliveryArgs, delivery_performance,
+         {"on_time_pct": (0, 100), "avg_days_late": (0, 100)}),
+    Tool("shipment_status", "One shipment or order by its number: dates, delivery status, days late, carrier, warehouse.", ShipmentArgs,
+         shipment_status),
     Tool("supplier_risk", "Latest supplier risk and reliability scores (0-100), riskiest first, or one supplier.",
          SupplierRiskArgs, supplier_risk, {"risk_score": (0, 100), "reliability_score": (0, 100),
                                            "on_time_rate": (0, 1), "department_spend_share": (0, 1)}),
@@ -490,7 +650,7 @@ REGISTRY: dict[str, Tool] = {t.name: t for t in [
          "market or warehouse.", DelayRiskArgs, shipment_delay_risk, {"mean_late_probability": (0, 1)}),
     Tool("demand_forecast", "Latest demand forecast for a product (units over the horizon), per warehouse.",
          ForecastArgs, demand_forecast, {"forecast_units": (0, 1e9), "weeks": (1, 13)}),
-    Tool("inventory_risk", "Product-warehouse pairs ranked by stockout probability, with reorder points. action: reorder = below "
+    Tool("inventory_risk", "Stock on hand, reorder point, safety stock and stockout probability per product and warehouse, riskiest first. action: reorder = below "
          "reorder point (default), ok = stocked enough, not_served = the site does not stock the product.",
          InventoryRiskArgs, inventory_risk, {"stockout_probability": (0, 1), "on_hand": (0, 1e9)}),
     Tool("network_critical_nodes", "Most critical network nodes (suppliers, warehouses, DCs, carriers, regions) by "
@@ -507,17 +667,19 @@ REGISTRY: dict[str, Tool] = {t.name: t for t in [
          {"priority": (0, 50), "occurrences": (1, 1e6)}, allow_empty=True),
     Tool("simulate_scenario", "Run a what-if: a supplier unavailable, demand or transport cost change by pct, a "
          "carrier or route unavailable, or lead time change by days. Returns cost, delivery time, service, inventory, "
-         "dependency and risk: baseline vs plan unchanged vs re-optimised.", SimulateArgs, simulate_scenario),
+         "dependency and risk: baseline vs plan unchanged vs re-optimised.", SimulateArgs, simulate_scenario,
+         needs_write_engine=True),
     Tool("search_documents", "Answer a question about supplier contracts, carrier agreements or policies from "
          "the document library, with citations.", DocArgs, search_documents),
     Tool("request_review", "Ask a person to review something (e.g. pending purchase proposals or a risky "
          "supplier). Creates a pending approval request; changes nothing else.", ReviewArgs, request_review,
-         writes=True),
+         writes=True, needs_write_engine=True),
 ]}
 
 
 def run_tool(engine: Engine, name: str, args: dict, ctx: dict) -> ToolResult:
-    """Validate arguments, run, validate the result. Raises ToolError with a reason the planner can read."""
+    """Validate arguments, run, validate the result. Raises ToolError with a reason the planner can read.
+    `engine` is used only by tools that store a record; the others read through the nexus_readonly role."""
     tool = REGISTRY.get(name)
     if tool is None:
         raise ToolError(f"unknown tool {name}")
@@ -526,7 +688,8 @@ def run_tool(engine: Engine, name: str, args: dict, ctx: dict) -> ToolResult:
     except ValidationError as e:
         raise ToolError("invalid arguments: " + "; ".join(f"{'.'.join(map(str, x['loc']))}: {x['msg']}"
                                                           for x in e.errors())) from e
-    res = tool.fn(engine, a, ctx)
+    ctx["_write_engine"] = engine
+    res = tool.fn(engine if tool.needs_write_engine else get_agent_engine(), a, ctx)
     probs = validate(tool, res)
     if probs:
         raise ToolError("result failed validation: " + "; ".join(probs[:5]))

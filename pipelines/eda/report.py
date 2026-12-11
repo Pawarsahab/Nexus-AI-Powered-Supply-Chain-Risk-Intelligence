@@ -6,7 +6,7 @@ time; the text around the numbers is a template, so rerunning after an ETL chang
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
@@ -81,7 +81,7 @@ def build(engine: Engine, out_dir: Path) -> dict:
     ]
 
     results = {
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "kpis": kpis,
         "shipments": {"univariate_numeric": uni["numeric"], "univariate_categorical": uni["categorical"],
                       "late_associations": assoc, "late_by_mode": by_mode, "baseline_rules": base,
@@ -102,7 +102,6 @@ def build(engine: Engine, out_dir: Path) -> dict:
 
 def _render(r: dict, s: pd.DataFrame) -> str:
     sh, sup, lg, dm, inv = r["shipments"], r["suppliers_synthetic"], r["logistics"], r["demand_derived"], r["inventory_synthetic"]
-    k = {x["key"]: x for x in r["kpis"]}
     bm, assoc, base = sh["late_by_mode"], sh["late_associations"], sh["baseline_rules"]
     sd = sh["same_day_by_hour"]
     sd_am, sd_pm = sd.loc[sd.index < 12, "late_rate"], sd.loc[sd.index >= 12, "late_rate"]

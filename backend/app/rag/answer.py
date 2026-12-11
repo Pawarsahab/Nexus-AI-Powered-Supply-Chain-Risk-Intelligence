@@ -12,12 +12,14 @@ import json
 import re
 import time
 from dataclasses import dataclass, field
+from typing import Any
 
 from sqlalchemy import Engine, text
 
 from backend.app.rag.index import LsaEmbedder
 from backend.app.rag.llm import GroqClient, LLMUnavailable
 from backend.app.rag.retrieve import Hit, search
+from backend.app.rag.usage import Metered, default_source
 
 ROLES = {"executive", "logistics_manager", "procurement_manager", "inventory_planner", "analyst",
          "data_scientist", "admin"}
@@ -52,6 +54,7 @@ class Answer:
     model: str | None = None
     hits: list[Hit] = field(default_factory=list)
     latency_ms: int = 0
+    tokens: int = 0
 
 
 def looks_like_injection(s: str) -> bool:
@@ -125,24 +128,30 @@ def extractive(question: str, hits: list[Hit], n: int = 2) -> tuple[str, list[in
     return "\n".join(out), sorted(set(used))
 
 
-def _log(engine: Engine, a: Answer, mode: str) -> None:
+def _log(engine: Engine, a: Answer, mode: str, source: str, usage: dict) -> None:
     with engine.begin() as c:
         c.execute(text("""INSERT INTO rag.queries (user_role, question, mode, chunk_ids, model, status, answer,
-                                                   citations, flags, latency_ms)
-                          VALUES (:r, :q, :m, :ids, :model, :s, :a, CAST(:c AS jsonb), CAST(:f AS jsonb), :l)"""),
+                                                   citations, flags, latency_ms, source, prompt_tokens,
+                                                   completion_tokens, est_cost_usd)
+                          VALUES (:r, :q, :m, :ids, :model, :s, :a, CAST(:c AS jsonb), CAST(:f AS jsonb), :l, :src,
+                                  :prompt_tokens, :completion_tokens, :est_cost_usd)"""),
                   dict(r=a.role, q=a.question, m=mode, ids=[h.chunk_id for h in a.hits], model=a.model,
-                       s=a.status, a=a.answer, c=json.dumps(a.citations), f=json.dumps(a.flags), l=a.latency_ms))
+                       s=a.status, a=a.answer, c=json.dumps(a.citations), f=json.dumps(a.flags), l=a.latency_ms,
+                       src=source, **usage))
 
 
 def ask(engine: Engine, question: str, role: str, cfg: dict, emb: LsaEmbedder,
-        client: GroqClient | None = None, log: bool = True) -> Answer:
+        client: Any = None, log: bool = True, log_engine: Engine | None = None, source: str | None = None) -> Answer:
+    """`log_engine` stores the question when `engine` is read-only. Tokens are counted per question."""
     t0 = time.time()
+    source = source or default_source()
+    meter = Metered(client or GroqClient(cfg))
     mode = cfg["retrieval"]["mode"]
     if role not in ROLES:
         a = Answer(question, role, "refused_access", f"Unknown role '{role}'.")
         a.latency_ms = int(1000 * (time.time() - t0))
         if log:
-            _log(engine, a, mode)
+            _log(log_engine or engine, a, mode, source, meter.columns())
         return a
     hits = search(engine, question, role, cfg, emb)
     flags = [f"dropped chunk {h.chunk_id} ({h.doc_id}): looks like an instruction to the assistant"
@@ -159,13 +168,12 @@ def ask(engine: Engine, question: str, role: str, cfg: dict, emb: LsaEmbedder,
     a = Answer(question, role, "no_evidence", "The document library does not contain an answer to this question "
                "(or you do not have access to the documents that would).", flags=flags, hits=hits)
     if strong:
-        client = client or GroqClient(cfg)
         cites = lambda ids: [{"tag": f"S{i}", "chunk_id": hits[i - 1].chunk_id, "doc_id": hits[i - 1].doc_id,
                               "section": hits[i - 1].section} for i in sorted(set(ids))]
         try:
             src = "\n\n".join(f"[S{i}] {h.title} | {h.section}\n<<<\n{h.content}\n>>>" for i, h in enumerate(hits, 1))
-            c = client.chat([{"role": "system", "content": SYSTEM},
-                             {"role": "user", "content": f"Sources:\n\n{src}\n\nQuestion: {question}"}])
+            c = meter.chat([{"role": "system", "content": SYSTEM},
+                            {"role": "user", "content": f"Sources:\n\n{src}\n\nQuestion: {question}"}])
             a.model = c.model
             if c.text.strip() == NO_ANSWER or NO_ANSWER in c.text:
                 a.status = "no_evidence"
@@ -187,6 +195,7 @@ def ask(engine: Engine, question: str, role: str, cfg: dict, emb: LsaEmbedder,
             else:
                 a.answer = "No answer: no passage in the documents you can read matches the question."
     a.latency_ms = int(1000 * (time.time() - t0))
+    a.tokens = meter.tokens
     if log:
-        _log(engine, a, mode)
+        _log(log_engine or engine, a, mode, source, meter.columns())
     return a

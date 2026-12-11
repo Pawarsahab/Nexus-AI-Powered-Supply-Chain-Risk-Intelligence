@@ -8,7 +8,7 @@ method_version: opt-1.0
 solver:
   milp: SCIP                 # bundled with OR-Tools
   lp: GLOP
-  time_limit_s: 120
+  time_limit_s: 60            # NFR-PERF-3; a run that stops here is stored as FEASIBLE, not OPTIMAL
   diagnosis_time_limit_s: 20 # elastic pass of an infeasible model; if it stops early the slack shown is
                              # valid but may not be the smallest (the conflicting groups are exact either way)
   relative_gap: 0.0001       # MILP stops within 0.01% of the best bound; the status says OPTIMAL or FEASIBLE

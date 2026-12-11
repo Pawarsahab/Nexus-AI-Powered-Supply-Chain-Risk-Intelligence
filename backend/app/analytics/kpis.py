@@ -54,7 +54,8 @@ _SHIPMENT_FILTERS = {
 
 
 def _shipment_where(f: KpiFilters) -> tuple[str, dict]:
-    clauses, params = ["TRUE"], {}
+    clauses = ["TRUE"]
+    params: dict = {}
     if f.date_from:
         clauses.append("order_date >= :date_from"); params["date_from"] = f.date_from
     if f.date_to:
@@ -292,7 +293,8 @@ def forecast_accuracy_kpi(engine: Engine) -> Kpi:
 def supplier_risk_kpis(engine: Engine, f: KpiFilters = KpiFilters(), method_version: str = "srs-1.0") -> list[Kpi]:
     """Spend-weighted mean of the latest supplier risk scores (Phase 6). Spend = last 6 months of POs
     before the score date, taken from the score components."""
-    clauses, params = ["r.method_version = :v"], {"v": method_version}
+    clauses = ["r.method_version = :v"]
+    params: dict = {"v": method_version}
     if f.supplier_id is not None:
         clauses.append("r.supplier_id = :supplier_id"); params["supplier_id"] = f.supplier_id
     if f.date_to:

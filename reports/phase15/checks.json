@@ -1,0 +1,157 @@
+{
+ "checks": {
+  "ruff": {
+   "ok": true,
+   "result": "All checks passed!",
+   "seconds": 0,
+   "at": "2026-12-11T13:29:43+00:00"
+  },
+  "mypy": {
+   "ok": true,
+   "result": "Success: no issues found in 113 source files",
+   "seconds": 2,
+   "at": "2026-12-11T13:29:45+00:00"
+  },
+  "requirements": {
+   "ok": true,
+   "result": "101 requirements, every one has an existing test or is marked for a later phase",
+   "seconds": 0,
+   "at": "2026-12-11T13:29:45+00:00"
+  },
+  "backend tests": {
+   "ok": true,
+   "result": "324 passed in 5309.70s (1:28:29)",
+   "seconds": 5316,
+   "at": "2026-12-11T14:58:11+00:00"
+  },
+  "website tests": {
+   "ok": true,
+   "result": "Tests  40 passed (40)",
+   "seconds": 7,
+   "at": "2026-12-11T14:58:19+00:00"
+  },
+  "website types": {
+   "ok": true,
+   "result": "\u2713 Types generated successfully",
+   "seconds": 6,
+   "at": "2026-12-11T14:58:25+00:00"
+  },
+  "website lint": {
+   "ok": true,
+   "result": "> eslint",
+   "seconds": 15,
+   "at": "2026-12-11T14:58:40+00:00"
+  },
+  "python packages": {
+   "ok": true,
+   "result": "No known vulnerabilities found, 4 ignored",
+   "seconds": 11,
+   "at": "2026-12-11T14:58:51+00:00"
+  },
+  "website packages": {
+   "ok": true,
+   "result": "found 0 vulnerabilities",
+   "seconds": 3,
+   "at": "2026-12-11T14:58:54+00:00"
+  },
+  "website build": {
+   "ok": true,
+   "result": "\u0192  (Dynamic)  server-rendered on demand",
+   "seconds": 11,
+   "at": "2026-12-11T14:59:05+00:00"
+  },
+  "browser tests": {
+   "ok": true,
+   "result": "17 passed (3.2m)",
+   "seconds": 195,
+   "at": "2026-12-11T15:02:19+00:00"
+  }
+ },
+ "coverage": {
+  "services_and_analytics_pct": 77.7,
+  "ml_pct": 43.9,
+  "target_pct": 70,
+  "packages": {
+   "backend/app/agents": {
+    "lines": 1245,
+    "covered_pct": 82.6
+   },
+   "backend/app/alerts": {
+    "lines": 382,
+    "covered_pct": 82.5
+   },
+   "backend/app/analytics": {
+    "lines": 323,
+    "covered_pct": 86.7
+   },
+   "backend/app/api": {
+    "lines": 972,
+    "covered_pct": 97.9
+   },
+   "backend/app/approvals.py": {
+    "lines": 37,
+    "covered_pct": 81.1
+   },
+   "backend/app/core": {
+    "lines": 292,
+    "covered_pct": 94.2
+   },
+   "backend/app/database": {
+    "lines": 24,
+    "covered_pct": 100.0
+   },
+   "backend/app/graph": {
+    "lines": 360,
+    "covered_pct": 53.3
+   },
+   "backend/app/main.py": {
+    "lines": 96,
+    "covered_pct": 85.4
+   },
+   "backend/app/monitoring": {
+    "lines": 18,
+    "covered_pct": 100.0
+   },
+   "backend/app/optimization": {
+    "lines": 1003,
+    "covered_pct": 59.2
+   },
+   "backend/app/rag": {
+    "lines": 721,
+    "covered_pct": 66.2
+   },
+   "backend/app/schemas": {
+    "lines": 60,
+    "covered_pct": 100.0
+   },
+   "backend/app/services": {
+    "lines": 187,
+    "covered_pct": 94.7
+   },
+   "backend/app/simulation": {
+    "lines": 476,
+    "covered_pct": 66.6
+   },
+   "ml/demand_forecasting": {
+    "lines": 661,
+    "covered_pct": 41.5
+   },
+   "ml/evaluation": {
+    "lines": 53,
+    "covered_pct": 88.7
+   },
+   "ml/monitoring": {
+    "lines": 223,
+    "covered_pct": 64.6
+   },
+   "ml/shipment_delay": {
+    "lines": 570,
+    "covered_pct": 44.6
+   },
+   "ml/supplier_risk": {
+    "lines": 165,
+    "covered_pct": 9.1
+   }
+  }
+ }
+}

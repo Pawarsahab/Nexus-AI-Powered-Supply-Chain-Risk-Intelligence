@@ -1,0 +1,54 @@
+# Phase 15: what is checked, when a result needs attention, and when a model should be retrained.
+# scripts/monitor_models.py applies this policy; results go to ml.monitoring_results and ml.monitoring_decisions.
+policy_version: mon-1.0
+
+shipment_delay:
+  models: [shipment_delay]            # add shipment_delay_demo to watch the synthetic demo model too
+  first_month: "2017-07-01"           # the test period; earlier months were used to train and choose the model
+  min_shipments: 300                  # a month with fewer delivered shipments is reported but not judged
+  drift:                              # population stability index against the training period
+    watch: 0.10
+    act: 0.20
+    missing_share_act: 0.20           # change in the share of missing values
+  performance:                        # compared with the same model's validation period
+    max_roc_auc_drop: 0.02
+    max_brier_increase: 0.02
+    max_calibration_gap: 0.05         # |mean probability - observed late rate|
+    bootstrap: 300                    # a limit counts as broken only if the whole 95% interval is beyond it
+  challenger_min_gain: 0.005          # ROC-AUC a model retrained each month must gain to make retraining worthwhile
+
+demand_forecast:
+  horizon_weeks: 4
+  origins: ["2017-10-30", "2017-11-27", "2017-12-25"]   # replays after the October 2017 break
+  max_wape_increase: 0.25             # over the stored backtest WAPE, in WAPE points
+  min_gain_over_naive: 0.0            # the model must not be worse than the naive forecast
+  min_share_of_units: 0.80            # of what was sold, the part that had a forecast at all
+  useless_wape: 1.0                   # forecasting zero every week scores exactly 1.0
+
+supplier_risk:
+  min_spearman: 0.2                   # rank correlation of the score with the next 3 months' late rate
+
+# The decision for each model, from the checks above.
+#   stop_using:  limits are broken as for retrain, and no candidate model does better than no forecast at all
+#   retrain:     a performance limit is broken in this many periods in a row
+#   investigate: inputs drifted, or one period broke a limit, while the score still works
+#   keep:        nothing needs attention
+# "retrain" is a recommendation. scripts/train_delay_model.py trains a candidate, the promotion gate in
+# configs/delay_model.yaml decides whether it may replace the current version, and a person runs both.
+decision:
+  consecutive_periods: 2
+
+# NFR-OBS-2, NFR-COST-1. The free tier costs nothing; the estimate shows what the same tokens would cost on
+# Groq's paid tier. Prices in USD per million tokens, reported by pricingsaas.com as of 2026-12-01 (Groq's own
+# page could not be read by a script). Check them before relying on the cost figures.
+llm:
+  price_per_million:
+    openai/gpt-oss-20b: {prompt: 0.17, completion: 0.36}
+    openai/gpt-oss-120b: {prompt: 0.33, completion: 0.71}
+  # A question that has used this much gets no further model calls and is answered from the tables.
+  max_tokens_per_question: 20000
+  max_cost_usd_per_question: 0.02
+  max_seconds_per_question: 45          # for all model calls and their retries, so NFR-PERF-4 (60 s) still holds
+  # Free-tier limits (console.groq.com/docs/rate-limits, read 2026-12-11), used for the usage gauge.
+  free_tokens_per_day: 200000
+  free_requests_per_day: 1000

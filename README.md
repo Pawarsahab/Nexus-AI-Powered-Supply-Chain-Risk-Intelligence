@@ -4,17 +4,17 @@
 
 NEXUS is an AI-powered supply chain risk intelligence platform: delay prediction, supplier risk, demand and inventory forecasting, network analytics, optimization, scenario simulation and an evidence-backed AI analyst. Every number comes from SQL, statistics, ML or a solver; the LLM only explains.
 
-> Status: **Phase 14 of 16 (Next.js frontend)**. See `docs/progress.md`.
+> Status: **Phase 15 of 16 (testing, evaluation and monitoring)**. See `docs/progress.md`.
 
 ## Repository layout
 
 ```
 backend/        FastAPI app (from Phase 3/13): api, core, database, schemas, services,
                 models, analytics, agents, graph, optimization, simulation, alerts, rag, jobs
-frontend/       Next.js app: 13 pages over the API (see frontend/README.md)
+frontend/       Next.js app: 14 pages over the API (see frontend/README.md)
 data/           raw/ (public, downloaded), staging/, processed/, synthetic/  -- not committed
 pipelines/      profiling (Phase 2), etl (Phase 3), eda (Phase 4)
-ml/             shipment_delay, supplier_risk, demand_forecasting, evaluation
+ml/             shipment_delay, supplier_risk, demand_forecasting, evaluation, monitoring
 scripts/        command-line entry points
 configs/        dataset sources, data dictionary metadata, later model/synthetic configs
 reports/        generated reports (reports/phase2, phase4, etl)
@@ -167,7 +167,7 @@ python scripts/api_benchmark.py --repeats 20          # reports/phase13/api_benc
 python -m pytest
 ```
 
-66 endpoints under `/api/v1` (`docs/api/endpoints.md`) wrap the Phase 4-12 services: KPIs, shipments and live delay scores, suppliers, forecasts and inventory, the network graph, optimisation runs and decisions, document questions, the multi-agent analyst and its traces, the executive report, alerts, scenarios, approvals, models, users and the audit log. Login gives a 15-minute access token and a rotating refresh token; every route declares its roles and the app will not start if one does not. Lists share one envelope with pagination, whitelisted sorting, search, CSV export, the filters applied and ignored, the data origin and the as-of date. Decisions in ADR 0011.
+71 endpoints under `/api/v1` (`docs/api/endpoints.md`) wrap the Phase 4-12 services: KPIs, shipments and live delay scores, suppliers, forecasts and inventory, the network graph, optimisation runs and decisions, document questions, the multi-agent analyst and its traces, the executive report, alerts, scenarios, approvals, models, users and the audit log. Login gives a 15-minute access token and a rotating refresh token; every route declares its roles and the app will not start if one does not. Lists share one envelope with pagination, whitelisted sorting, search, CSV export, the filters applied and ignored, the data origin and the as-of date. Decisions in ADR 0011.
 
 ## Phase 14: web interface (Windows PowerShell)
 
@@ -188,6 +188,26 @@ npm start                     # http://localhost:3001, log in with your NEXUS ac
 ```
 
 Pages: overview, shipments, suppliers, network, forecasting, inventory, optimization, scenarios, AI analyst, alerts, approvals, models and settings. Every page reads from the API and names the source of its data. Checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run e2e`. Decisions in ADR 0012.
+
+## Phase 15: testing, evaluation and monitoring (Windows PowerShell)
+
+Read `reports/phase15/evaluation_report.md` for the results. The Models page shows model health, and the Monitoring page
+(admin, analyst, data scientist) shows the analyst's use of Groq, response times and the last test results.
+
+```powershell
+pip install -r requirements-dev.txt
+alembic -c backend/alembic.ini upgrade head            # migration 0010
+python scripts/check.py --quick                        # lint, types, requirements: about 2 minutes
+python scripts/check.py                                # everything except the browser tests: about 10 minutes
+python scripts/monitor_models.py                       # data and model drift, about 30 s
+python scripts/load_test.py                            # starts its own API on port 8011, about 3 minutes
+python scripts/evaluate_agents_independent.py          # 74 questions to Groq, about 30 minutes, most of a day's free quota
+python scripts/evaluate_rag_independent.py --answers   # 30 document questions to Groq, about 8 minutes
+python scripts/evaluation_report.py                    # rebuilds the report from the stored results
+```
+
+`docs/requirements_traceability.md` lists every Phase 1 requirement with the tests that check it. Limits for drift and for
+tokens per question are in `configs/monitoring.yaml`.
 
 ## Data
 

@@ -12,7 +12,8 @@ from pathlib import Path
 
 from sqlalchemy import Engine
 
-from pipelines.etl import raw_load, synthetic as gen, synthetic_load, validate
+from pipelines.etl import raw_load, synthetic_load, validate
+from pipelines.etl import synthetic as gen
 from pipelines.etl.runs import load_run, run_sql_file
 
 ROOT = Path(__file__).resolve().parents[2]

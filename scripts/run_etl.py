@@ -15,19 +15,19 @@ import json
 import logging
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from backend.app.database.session import get_engine  # noqa: E402
-from pipelines.etl import pipeline  # noqa: E402
+from backend.app.database.session import get_engine
+from pipelines.etl import pipeline
 
 
 class JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
-        return json.dumps({"ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        return json.dumps({"ts": datetime.now(UTC).isoformat(timespec="seconds"),
                            "level": record.levelname, "logger": record.name, "msg": record.getMessage()})
 
 
@@ -55,8 +55,8 @@ def main() -> int:
     except pipeline.ValidationFailed as exc:
         log.error("validation failed: %s", exc)
         return 2
-    except Exception as exc:
-        log.exception("ETL failed: %s", exc)
+    except Exception:
+        log.exception("ETL failed")
         return 1
     summary["seconds"] = round(time.perf_counter() - t0, 1)
     out = ROOT / "reports" / "etl" / "last_run_summary.json"

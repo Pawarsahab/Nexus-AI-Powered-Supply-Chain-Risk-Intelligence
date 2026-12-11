@@ -34,3 +34,18 @@ def get_api_engine(kind: str = "read") -> Engine:
         opts += " -c default_transaction_read_only=on"
     return create_engine(get_settings().database_url, pool_pre_ping=True, pool_size=5, max_overflow=10,
                          connect_args={"options": opts})
+
+
+@lru_cache
+def get_agent_engine() -> Engine:
+    """Engine for the agents' tools (NFR-SEC-3). Every session runs as the nexus_readonly role and is
+    read-only: it can read the business tables and the document library, and cannot read users, tokens, the
+    audit log, traces or the synthetic truth, whatever SQL reaches it."""
+    import yaml
+
+    from backend.app.core.config import ROOT
+
+    timeouts = yaml.safe_load((ROOT / "configs" / "api.yaml").read_text(encoding="utf-8"))["statement_timeout_ms"]
+    opts = f"-c statement_timeout={int(timeouts['read'])} -c role=nexus_readonly -c default_transaction_read_only=on"
+    return create_engine(get_settings().database_url, pool_pre_ping=True, pool_size=5, max_overflow=10,
+                         connect_args={"options": opts})

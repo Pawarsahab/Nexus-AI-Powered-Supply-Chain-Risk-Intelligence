@@ -165,7 +165,7 @@ def run(engine: Engine, cfg: dict | None = None, as_of: date | str | None = None
     d = date.fromisoformat(str(as_of or cfg["as_of"]))
     ev = evaluate(engine, cfg, d, rules)
     counts = sync(engine, ev, d, cfg)
-    by = {}
+    by: dict = {}
     for c in ev["candidates"]:
         by.setdefault(c["alert_type"], {}).setdefault(c["severity"], 0)
         by[c["alert_type"]][c["severity"]] += 1

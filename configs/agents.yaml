@@ -10,8 +10,8 @@ limits:
 
 # Which specialist agent owns which tool (tool routing).
 agents:
-  analytics_agent: [kpi_summary, kpi_trend]
-  risk_agent: [supplier_risk, supplier_performance, shipment_delay_risk, active_alerts]
+  analytics_agent: [kpi_summary, kpi_trend, delivery_performance]
+  risk_agent: [supplier_risk, supplier_performance, shipment_delay_risk, shipment_status, active_alerts]
   forecast_agent: [demand_forecast, inventory_risk]
   network_agent: [network_critical_nodes]
   optimization_agent: [optimization_summary, pending_proposals, scenario_results, simulate_scenario]

@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from pipelines.profiling import dataco, report  # noqa: E402
+from pipelines.profiling import dataco, report
 
 log = logging.getLogger("profile_dataco")
 

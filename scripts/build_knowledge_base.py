@@ -12,8 +12,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from backend.app.database.session import get_engine  # noqa: E402
-from backend.app.rag import corpus, index  # noqa: E402
+from backend.app.database.session import get_engine
+from backend.app.rag import corpus, index
 
 
 def main() -> None:

@@ -14,10 +14,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from backend.app.database.session import get_engine  # noqa: E402
-from backend.app.graph import algorithms as A  # noqa: E402
-from backend.app.graph import analysis, report  # noqa: E402
-from backend.app.graph.network import load_config  # noqa: E402
+from backend.app.database.session import get_engine
+from backend.app.graph import algorithms as A
+from backend.app.graph import analysis, report
+from backend.app.graph.network import load_config
 
 
 def main() -> None:

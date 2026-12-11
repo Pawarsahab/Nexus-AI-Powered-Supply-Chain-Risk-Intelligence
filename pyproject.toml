@@ -1,0 +1,40 @@
+# Settings of the code checks (NFR-MAINT-1). Run them all with: python scripts/check.py
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+extend-exclude = ["notebooks", "data", "mlruns", "artifacts", "frontend"]
+
+[tool.ruff.lint]
+# Chosen for real mistakes first: undefined names, unused code, bug patterns, security patterns, outdated syntax, import order.
+select = ["E4", "E7", "E9", "F", "W", "I", "B", "UP", "S", "PLE", "RUF100", "LOG", "TRY401"]
+ignore = [
+    "B905",            # zip() of lists of different length is used on purpose (a list with itself shifted by one)
+    "B008",            # FastAPI declares dependencies as default arguments
+    "E701", "E702",    # short one-line statements are used on purpose in solver and report code
+    "E731",            # small named lambdas
+    "E741",
+    "S101",            # assert states an internal invariant
+    "S110",            # each swallowed exception has a comment or a fallback
+    "S311",            # random is used for simulation and sampling, never for secrets
+    "S603", "S607",    # subprocess gets fixed argument lists, never a shell
+    "S608",            # SQL is assembled only from constants and whitelists; values are bound (tested in test_security_integration.py)
+    "S310",            # urllib is called with fixed https or localhost addresses
+    "S301",            # joblib loads only model files this project wrote
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "E402"]
+"scripts/*" = ["E402"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["backend/app", "ml"]
+ignore_missing_imports = true
+disable_error_code = ["import-untyped"]
+# pandas is used without type stubs: they reported 4,168 errors here, nearly all about the stubs themselves
+check_untyped_defs = false
+warn_unused_ignores = true
+explicit_package_bases = true
+
+[tool.coverage.run]
+source = ["backend/app", "ml"]

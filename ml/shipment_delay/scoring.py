@@ -9,7 +9,7 @@ The single-shipment API arrives in Phase 13 and calls score_shipments() with one
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
@@ -23,27 +23,27 @@ from ml.shipment_delay.registry import ROOT, load
 REPORT_DIR = ROOT / "reports" / "ml" / "batches"
 
 
-def psi(expected: np.ndarray, actual: np.ndarray) -> float:
+def psi(expected, actual) -> float:
     """Population stability index between two share vectors (same bins)."""
     e = np.clip(np.asarray(expected, float), 1e-4, None)
     a = np.clip(np.asarray(actual, float), 1e-4, None)
-    e, a = e / e.sum(), a / a.sum()
+    e, a = e / np.sum(e), a / np.sum(a)
     return float(np.sum((a - e) * np.log(a / e)))
 
 
 def drift_report(bundle: DelayModelBundle, X: pd.DataFrame, p: np.ndarray) -> dict:
-    out = {"numeric_psi": {}, "categorical_psi": {}}
+    out: dict = {"numeric_psi": {}, "categorical_psi": {}}
     for c, ref in bundle.reference["numeric"].items():
         inner = np.asarray(ref["edges"], float)
         x = X[c].astype(float).dropna().to_numpy()
         act = np.bincount(np.searchsorted(inner, x, side="right"), minlength=len(inner) + 1)
-        out["numeric_psi"][c] = round(psi(ref["shares"], act / max(act.sum(), 1)), 4)
+        out["numeric_psi"][c] = round(psi(ref["shares"], act / max(int(act.sum()), 1)), 4)
     for c, ref in bundle.reference["categorical"].items():
         cur = X[c].astype(str).value_counts(normalize=True)
         keys = sorted(set(ref) | set(cur.index))
         out["categorical_psi"][c] = round(psi([ref.get(k, 0) for k in keys], [cur.get(k, 0) for k in keys]), 4)
     allpsi = {**out["numeric_psi"], **out["categorical_psi"]}
-    out["max_psi_feature"] = max(allpsi, key=allpsi.get) if allpsi else None
+    out["max_psi_feature"] = max(allpsi, key=lambda k: allpsi[k]) if allpsi else None
     out["features_psi_over_0_2"] = sorted(k for k, v in allpsi.items() if v > 0.2)
     out["score_distribution"] = {"mean": round(float(p.mean()), 4),
                                  "quantiles": np.round(np.quantile(p, np.linspace(0, 1, 11)), 4).tolist()}
@@ -69,7 +69,7 @@ def score_shipments(engine: Engine, bundle: DelayModelBundle, shipment_ids: list
 def run_batch(engine: Engine, name: str, date_from: str, date_to: str, batch_id: str | None = None,
               data: pd.DataFrame | None = None) -> dict:
     model_id, bundle = load(engine, name)
-    batch_id = batch_id or f"{name}-{datetime.now(timezone.utc):%Y%m%dT%H%M%S}"
+    batch_id = batch_id or f"{name}-{datetime.now(UTC):%Y%m%dT%H%M%S}"
     scores, X = score_shipments(engine, bundle, date_from=date_from, date_to=date_to, data=data)
     rows = [{"s": int(r.shipment_id), "m": model_id, "p": float(r.probability), "c": int(r.predicted_class),
              "b": r.risk_band, "t": json.dumps(r.top_features + [{"intervention": r.intervention}]), "batch": batch_id}
@@ -95,6 +95,7 @@ def run_batch(engine: Engine, name: str, date_from: str, date_to: str, batch_id:
 
 def _log_batch_to_mlflow(name: str, summary: dict, path: Path) -> None:
     import mlflow
+
     from ml.shipment_delay.registry import _setup
     _setup(f"{name}-batches")
     with mlflow.start_run(run_name=summary["batch_id"]):

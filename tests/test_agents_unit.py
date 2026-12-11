@@ -99,3 +99,48 @@ def test_fullwidth_citation_brackets_are_accepted():
 def test_spaced_citation_tags_are_accepted_and_tidied():
     assert checks.check("Risk score 66.6 [ T1 ]", RES, "q") == []
     assert checks.tidy_tags("66.6 [ T1 ] and \u3010T1\u3011") == "66.6 [T1] and [T1]"
+
+
+def test_a_refusal_may_repeat_names_from_the_question_but_not_claims():
+    q = "Why is order #45231 late, and why is S-115-789 at SKU 12345 out of stock for a 30-day window? Is the score 92.5?"
+    assert checks.check("There is no order #45231 and no SKU 12345 or S-115-789 in the data for a 30-day window.", RES, q) == []
+    assert checks.check("Yes, the score is 92.5.", RES, q) != []                      # a figure, not a name
+    assert checks.check("SKU 12345 has 45231 units in stock and 54321 on order [T1].", RES, "stock of SKU 12345?") != []
+    assert checks.check("The order is 30% late.", RES, q) != []
+
+
+def test_rules_read_months_orders_and_years():
+    plan = lambda q: router.plan_rules(q, router.classify_rules(q), [], CFG)
+    assert plan("net sales for August 2017 please") == [{"tool": "kpi_trend", "args": {"metric": "sales_net", "month_from": "2017-08", "month_to": "2017-08"}}]
+    assert plan("compare revenue in January 2018 with December 2017")[0]["args"] == {"metric": "sales_net", "month_from": "2017-12", "month_to": "2018-01"}
+    assert plan("on-time rate in 2016")[0]["args"] == {"metric": "otd_pct", "month_from": "2016-01", "month_to": "2016-12"}
+    assert plan("where is shipment #45231?") == [{"tool": "shipment_status", "args": {"number": 45231}}]
+    assert all(s["tool"] != "shipment_status" for s in plan("status of purchase order 12"))
+
+
+def test_months_are_understood_however_the_model_writes_them():
+    from backend.app.agents.tools import DeliveryArgs, TrendArgs
+    for given, want in (("March 2016", "2016-03"), ("2016-03-01", "2016-03"), ("2016-3", "2016-03"), ("Mar 2016", "2016-03"), ("Mar-2016", "2016-03")):
+        assert TrendArgs(month_from=given).month_from == want
+    year = TrendArgs(month_from="2016", month_to="2016")
+    assert (year.month_from, year.month_to) == ("2016-01", "2016-12")
+    assert router.check_plan([{"tool": "kpi_trend", "args": {"month_from": "last month; DROP TABLE"}}], CFG)[0] == [{"tool": "kpi_trend", "args": {}}]
+    assert DeliveryArgs(group_by="country").group_by == "region"
+
+
+def test_rules_find_late_shipments_by_days_and_place():
+    plan = lambda q: router.plan_rules(q, router.classify_rules(q), [], CFG)[0]
+    assert plan("How many shipments were delayed more than 48 hours in January 2018?") == {
+        "tool": "delivery_performance", "args": {"month_from": "2018-01", "month_to": "2018-01", "late_by_more_than_days": 2}}
+    assert plan("Why are deliveries later in Europe? Compare the delays")["args"] == {"group_by": "market"}
+
+
+def test_a_plan_keeps_the_month_and_the_market_the_question_names():
+    steps, notes = router.check_plan([{"tool": "kpi_trend", "args": {"metric": "otd_pct", "month_from": "the 11th month", "group_by": "region"}}], CFG)
+    assert "NOT take into account" in notes[0] and "region" in notes[0]
+    assert router.fit_question(steps, "What % was on time in November 2016?")[0] == [
+        {"tool": "kpi_trend", "args": {"metric": "otd_pct", "month_from": "2016-11", "month_to": "2016-11"}}]
+    assert router.fit_question(steps, "on time % for Africa in 2017")[0] == [
+        {"tool": "delivery_performance", "args": {"group_by": "market", "month_from": "2017-01", "month_to": "2017-12"}}]
+    good = [{"tool": "kpi_trend", "args": {"metric": "sales_net", "month_from": "2017-03"}}]
+    assert router.fit_question(good, "sales in March 2017") == (good, [])

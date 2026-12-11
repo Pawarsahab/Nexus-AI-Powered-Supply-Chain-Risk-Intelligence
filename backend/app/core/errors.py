@@ -14,13 +14,13 @@ import logging
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import DataError, OperationalError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 log = logging.getLogger("nexus.api")
 
 _CODES = {400: "bad_request", 401: "unauthorized", 403: "forbidden", 404: "not_found", 405: "method_not_allowed",
-          409: "conflict", 413: "too_large", 422: "validation_error", 429: "rate_limited", 500: "internal_error",
+          409: "conflict", 411: "length_required", 413: "too_large", 422: "validation_error", 429: "rate_limited", 500: "internal_error",
           503: "unavailable", 504: "timeout"}
 
 
@@ -59,6 +59,11 @@ def _body(request: Request, status: int, code: str, message: str, details: list 
             "request_id": getattr(request.state, "request_id", None)}
 
 
+def response(request: Request, status: int, message: str, headers: dict | None = None) -> JSONResponse:
+    """An error in the standard shape, for code that runs outside a route."""
+    return JSONResponse(_body(request, status, _CODES.get(status, "error"), message), status, headers=headers)
+
+
 def install(app: FastAPI) -> None:
     @app.exception_handler(ApiError)
     async def _api(request: Request, e: ApiError):
@@ -76,6 +81,11 @@ def install(app: FastAPI) -> None:
                     "type": err.get("type")} for err in e.errors()]
         return JSONResponse(_body(request, 422, "validation_error", "the request is not valid", details), 422)
 
+    @app.exception_handler(DataError)
+    async def _data(request: Request, e: DataError):
+        # a number beyond the column's range or a zero byte in a text: the caller's value, not our failure
+        return JSONResponse(_body(request, 422, "validation_error", "a value is out of range or not valid"), 422)
+
     @app.exception_handler(OperationalError)
     async def _db(request: Request, e: OperationalError):
         timeout = "statement timeout" in str(e).lower() or "canceling statement" in str(e).lower()
@@ -88,5 +98,5 @@ def install(app: FastAPI) -> None:
     @app.exception_handler(Exception)
     async def _any(request: Request, e: Exception):
         log.error("unhandled error", extra={"request_id": getattr(request.state, "request_id", None),
-                                            "error": type(e).__name__}, exc_info=True)
+                                            "error": type(e).__name__}, exc_info=e)
         return JSONResponse(_body(request, 500, "internal_error", "something went wrong; quote the request_id"), 500)
