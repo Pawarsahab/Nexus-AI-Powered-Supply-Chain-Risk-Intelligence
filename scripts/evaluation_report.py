@@ -73,7 +73,7 @@ def main() -> None:
     reqs = requirements()
     st = Counter(r.get("status", "met") for r in reqs.values())
     area("Requirements", "partly" if st["partly"] or st["later"] else "pass", f"{st['met']} of {len(reqs)} Phase 1 requirements met",
-         f"{st['partly']} partly, {st['later']} left for Phase 16; each names the tests that check it")
+         f"{st['partly']} partly, {st['later']} not started; each names the tests that check it")
 
     # ---------------------------------------------------------------- models
     by = {m["model"]: m for m in mon["models"]}

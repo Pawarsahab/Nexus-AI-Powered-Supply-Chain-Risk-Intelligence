@@ -9,6 +9,7 @@ import os
 import secrets
 import time
 import uuid
+from pathlib import Path
 
 import pytest
 from sqlalchemy import text
@@ -39,7 +40,8 @@ if _ready:
 
 def test_health_is_public(client):
     r = client.get(f"{P}/health")
-    assert r.status_code == 200 and r.json()["status"] == "ok" and r.json()["schema_revision"] == "0010"
+    newest = max(f.name[:4] for f in (Path(__file__).resolve().parents[1] / "backend/alembic/versions").glob("0*.py"))
+    assert r.status_code == 200 and r.json()["status"] == "ok" and r.json()["schema_revision"] == newest
     assert r.headers["X-Content-Type-Options"] == "nosniff" and r.headers["X-Frame-Options"] == "DENY"
     assert len(r.headers["X-Request-ID"]) >= 8
 

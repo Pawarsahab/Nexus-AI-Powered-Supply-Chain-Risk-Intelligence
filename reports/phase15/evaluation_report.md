@@ -1,6 +1,6 @@
 # NEXUS evaluation report
 
-Phase 15, generated 2026-12-11 15:04 UTC by `scripts/evaluation_report.py` from the stored results next to this file.
+Phase 15, generated 2026-12-12 08:03 UTC by `scripts/evaluation_report.py` from the stored results next to this file.
 
 Suppliers, purchase orders, stock, carriers and documents are synthetic; orders and delivery dates are real (DataCo). A result about synthetic data shows that the method works, not how a real supplier behaves.
 
@@ -8,8 +8,8 @@ Suppliers, purchase orders, stock, carriers and documents are synthetic; orders 
 
 | Area | Result | Finding | Detail |
 | --- | --- | --- | --- |
-| Automatic tests | pass | 324 passed (backend), 40 passed (website) | 77.7% of the service and analytics code is run by tests (target 70%) |
-| Requirements | partly | 99 of 101 Phase 1 requirements met | 1 partly, 1 left for Phase 16; each names the tests that check it |
+| Automatic tests | pass | 353 passed (backend), 42 passed (website) | 77.7% of the service and analytics code is run by tests (target 70%) |
+| Requirements | partly | 100 of 101 Phase 1 requirements met | 1 partly, 0 not started; each names the tests that check it |
 | Shipment delay model | pass | Held its accuracy in all 7 months after training | ROC AUC 0.770 to 0.790; a rule that only looks at the shipping mode reaches 0.771 to 0.787 |
 | Demand forecast | fail | Not reliable after October 2017 | missed by 191% of the units sold in the latest period; each product then sells for a week or two and stops |
 | Supplier risk score | partly | Did not rank suppliers by later lateness in 16 of 27 periods | kept as a labelled heuristic, not a prediction; purchase orders are synthetic |
@@ -25,14 +25,14 @@ Suppliers, purchase orders, stock, carriers and documents are synthetic; orders 
 | ruff | All checks passed! | yes |
 | mypy | Success: no issues found | yes |
 | requirements | 101 requirements, every one has an existing test or is marked for a later phase | yes |
-| backend tests | 324 passed | yes |
-| website tests | Tests 40 passed (40) | yes |
+| backend tests | 353 passed | yes |
+| website tests | Tests 42 passed (42) | yes |
 | website types | no problems | yes |
 | website lint | no problems | yes |
 | python packages | No known vulnerabilities found, 4 ignored | yes |
 | website packages | found 0 vulnerabilities | yes |
 | website build | no problems | yes |
-| browser tests | 17 passed (3.2m) | yes |
+| browser tests | 17 passed (3.7m) | yes |
 
 Tests run 77.7% of the lines in services and analytics (target 70%) and 43.9% in `ml/`, where training and report code runs from scripts instead.
 

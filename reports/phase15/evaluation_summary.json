@@ -1,17 +1,17 @@
 {
- "generated_at": "2026-12-11T15:04:10+00:00",
+ "generated_at": "2026-12-12T08:03:05+00:00",
  "areas": [
   {
    "area": "Automatic tests",
    "result": "pass",
-   "headline": "324 passed (backend), 40 passed (website)",
+   "headline": "353 passed (backend), 42 passed (website)",
    "detail": "77.7% of the service and analytics code is run by tests (target 70%)"
   },
   {
    "area": "Requirements",
    "result": "partly",
-   "headline": "99 of 101 Phase 1 requirements met",
-   "detail": "1 partly, 1 left for Phase 16; each names the tests that check it"
+   "headline": "100 of 101 Phase 1 requirements met",
+   "detail": "1 partly, 0 not started; each names the tests that check it"
   },
   {
    "area": "Shipment delay model",
