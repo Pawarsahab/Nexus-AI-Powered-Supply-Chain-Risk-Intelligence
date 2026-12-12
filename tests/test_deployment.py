@@ -103,6 +103,20 @@ def test_images_run_without_root_and_contain_no_secrets():
     assert ignore[1] == "*" and "**/.env*" in ignore and "!data" not in ignore
 
 
+def test_images_copy_only_what_a_fresh_clone_has():
+    """Git keeps no empty folders: the website image once copied one and could not be built from a clone."""
+    stored = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
+    for f in ("api", "web"):
+        for ln in (ROOT / "docker" / f"{f}.Dockerfile").read_text(encoding="utf-8").splitlines():
+            if not ln.startswith("COPY "):
+                continue
+            for src in ln.split()[1:-1]:
+                if "/.next/" in src or src.startswith("--from"):
+                    continue
+                src = src.replace("/web/", "frontend/", 1) if src.startswith("/web/") else src
+                assert any(x == src or x.startswith(f"{src}/") for x in stored), f"{f}: {src} is not in the repository"
+
+
 def test_production_requirements_are_exact():
     lines = [ln for ln in (ROOT / "backend" / "requirements.txt").read_text(encoding="utf-8").splitlines() if ln and ln[0] != "#"]
     assert all(re.fullmatch(r"[A-Za-z0-9_.-]+==[\w.]+", ln) for ln in lines)

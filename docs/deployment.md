@@ -71,7 +71,7 @@ certificate. They need nothing from a particular provider, only a Linux virtual 
 
 | Option | Fits? |
 | --- | --- |
-| **Virtual machine** (Oracle Always Free, or any paid 4 GB machine) | Yes, recommended. Follow the section above. Both images also build for ARM processors, which Oracle's free machines use. Oracle's free allowance was reported as 2 cores and 12 GB in 2026; check the current terms. |
+| **Virtual machine** (Oracle Always Free, or any paid 4 GB machine) | Yes, recommended. Follow the section above. Oracle's free machines use ARM processors. Building the images for ARM was started but not finished on the development computer, so test that first. Oracle's free allowance was reported as 2 cores and 12 GB in 2026; check the current terms. |
 | **Managed containers and database** (for example Cloud Run with Cloud SQL) | Possible, with changes: model files must move to object storage, and setup, jobs and backups become separate jobs. The database is the main cost. |
 | **Free web hosting** (512 MB) | No. The API alone uses about 360 MB before the first heavy question, and there is no place for the database and the jobs. |
 
