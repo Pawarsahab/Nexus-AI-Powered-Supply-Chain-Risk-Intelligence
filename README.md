@@ -13,7 +13,7 @@ explains.
 
 | Module | What you get | Method |
 | --- | --- | --- |
-| Shipments | Probability of delay for each shipment, the reasons, and what to do | LightGBM, SHAP |
+| Shipments | Probability of delay for each shipment, the reasons, and what to do | Logistic regression (chosen over random forest and LightGBM), SHAP |
 | Suppliers | Monthly risk score, trend, alternatives | Weighted indicators, backtested |
 | Demand and inventory | Forecasts with ranges, safety stock, stockout risk | Rolling backtest, best method per product group |
 | Network | Weak points, alternative routes, effect of losing a node | NetworkX |
@@ -94,4 +94,4 @@ reports/    generated reports of each phase
 docs/       guides, decisions, data documentation
 ```
 
-Built with Python 3.14, FastAPI, PostgreSQL 16 with pgvector, Next.js 16, LightGBM, OR-Tools, LangGraph and Docker Compose.
+Built with Python 3.14, FastAPI, PostgreSQL 16 with pgvector, Next.js 16, scikit-learn, LightGBM, OR-Tools, LangGraph and Docker Compose.

@@ -8,7 +8,7 @@ out, and what should we do about it.
 
 - **Data:** 65,752 real orders (180,519 order lines) from the public DataCo dataset, with a labelled synthetic supply side, loaded
   through 42 quality checks.
-- **Models:** delay prediction with reasons (LightGBM, SHAP), supplier risk score, demand forecast, each compared with a simple
+- **Models:** delay prediction with reasons (logistic regression, SHAP), supplier risk score, demand forecast, each compared with a simple
   baseline and monitored month by month.
 - **Decisions:** purchase, transfer and routing plans from a solver (OR-Tools), checked by independent code, approved by a person.
 - **AI analyst:** LangGraph agents with 17 fixed read-only tools. Every figure is compared with its source before it is shown.
@@ -20,7 +20,7 @@ out, and what should we do about it.
 Use the lines that fit the job. Each number is measured in this repository; say "personal project" and that part of the data is
 synthetic.
 
-> **NEXUS, supply chain risk intelligence platform** (personal project) | Python, FastAPI, PostgreSQL, Next.js, LightGBM,
+> **NEXUS, supply chain risk intelligence platform** (personal project) | Python, FastAPI, PostgreSQL, Next.js, scikit-learn,
 > OR-Tools, LangGraph, Docker
 >
 > - Built a full-stack platform (71 API endpoints, 14 pages, role-based access, audit log) on 65,752 real orders, with a synthetic
