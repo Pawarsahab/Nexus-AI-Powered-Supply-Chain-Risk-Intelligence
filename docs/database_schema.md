@@ -78,14 +78,15 @@ erDiagram
 | `ml.monitoring_decisions` | table | 3 |  |  |
 | `ml.monitoring_results` | table | 47 | derived 47 |  |
 | `ml.risk_predictions` | table | 6,105 |  |  |
-| `app.agent_traces` | table | 138 |  |  |
+| `app.agent_traces` | table | 236 |  |  |
 | `app.alert_events` | table | 91 |  |  |
 | `app.alert_runs` | table | 4 |  |  |
 | `app.alert_settings` | table | 0 |  |  |
 | `app.alerts` | table | 32 |  |  |
 | `app.approval_requests` | table | 0 |  |  |
-| `app.audit_logs` | table | 255 |  |  |
-| `app.refresh_tokens` | table | 3 |  |  |
+| `app.audit_logs` | table | 416 |  |  |
+| `app.job_runs` | table | 0 |  | One row per run of a setup step (setup:...) or a scheduled job. |
+| `app.refresh_tokens` | table | 4 |  |  |
 | `app.scenario_simulations` | table | 17 |  |  |
 | `app.users` | table | 1 |  |  |
 | `etl.data_quality_results` | table | 252 |  | Result of every validation check per run; severity=error failures stop the pipeline. |
@@ -93,7 +94,7 @@ erDiagram
 | `synthetic_truth.supplier_profiles` | table | 37 |  | Hidden generator parameters. Used only to evaluate Module C backtests; scoring code must never read this table. |
 | `rag.chunks` | table | 451 |  |  |
 | `rag.documents` | table | 50 | synthetic 50 |  |
-| `rag.queries` | table | 201 |  |  |
+| `rag.queries` | table | 250 |  |  |
 
 ## Table details
 
@@ -1116,6 +1117,23 @@ Indexes: `approval_requests_pkey`
 Constraints: `audit_logs_user_id_fkey` FOREIGN KEY (user_id) REFERENCES app.users(user_id); `audit_logs_pkey` PRIMARY KEY (audit_id)
 
 Indexes: `audit_logs_pkey`, `ix_audit_action`, `ix_audit_created`, `ix_audit_user`
+
+### `app.job_runs` (table)
+
+One row per run of a setup step (setup:...) or a scheduled job.
+
+| column | type | null | comment |
+| --- | --- | --- | --- |
+| `run_id` | bigint | no |  |
+| `job` | text | no |  |
+| `status` | text | no |  |
+| `started_at` | timestamp with time zone | no |  |
+| `finished_at` | timestamp with time zone | yes |  |
+| `detail` | text | yes |  |
+
+Constraints: `job_runs_status_check` CHECK ((status = ANY (ARRAY['running'::text, 'succeeded'::text, 'failed'::text]))); `job_runs_pkey` PRIMARY KEY (run_id)
+
+Indexes: `ix_job_runs_job`, `job_runs_pkey`
 
 ### `app.refresh_tokens` (table)
 

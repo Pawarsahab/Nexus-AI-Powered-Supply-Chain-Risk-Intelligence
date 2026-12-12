@@ -303,7 +303,7 @@
    "version": "v1",
    "run_id": "b8266a82d89f44be82d5f764c6a13997",
    "mlflow_version": 1,
-   "artifact": "E:\\My Work\\nexus-supply-chain\\artifacts\\models\\shipment_delay\\v1\\model.joblib"
+   "artifact": "artifacts/models/shipment_delay/v1/model.joblib"
   },
   "promotion": "promoted to production: matches the strongest rule baseline within tolerance (no real lift) and adds per-shipment probabilities and drivers",
   "importance": {
@@ -704,7 +704,7 @@
    "version": "v1",
    "run_id": "6bfa0a000622420d9e338f8d169a4420",
    "mlflow_version": 1,
-   "artifact": "E:\\My Work\\nexus-supply-chain\\artifacts\\models\\shipment_delay_demo\\v1\\model.joblib"
+   "artifact": "artifacts/models/shipment_delay_demo/v1/model.joblib"
   },
   "promotion": "promoted to production: beats the strongest rule baseline on ROC-AUC and Brier",
   "importance": {

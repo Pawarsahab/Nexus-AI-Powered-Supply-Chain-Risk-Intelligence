@@ -11,7 +11,7 @@ Module G needs:
 - bounded retries (FR-G-5);
 - prompt-injection controls: retrieved documents are data (NFR security).
 
-The Phase 1 design names PostgreSQL with pgvector for chunks (`rag.documents`, `rag.chunks`). Rohit chose Groq's free tier as the LLM provider (2026-12-09), so the budget is zero. Groq's model list shows no embedding models, and the free and developer plans limit tokens per minute.
+The Phase 1 design names PostgreSQL with pgvector for chunks (`rag.documents`, `rag.chunks`). The project owner chose Groq's free tier as the LLM provider (2026-12-09), so the budget is zero. Groq's model list shows no embedding models, and the free and developer plans limit tokens per minute.
 
 ## Decision
 

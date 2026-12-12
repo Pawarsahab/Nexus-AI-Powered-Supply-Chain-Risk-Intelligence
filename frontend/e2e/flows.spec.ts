@@ -17,7 +17,9 @@ test("login, protected pages and logout", async ({ page, context }) => {
   expect(await page.evaluate(() => document.cookie + JSON.stringify(localStorage))).not.toMatch(/nexus_at|nexus_rt|eyJ/);
   expect((await page.request.post("/api/nexus/auth/refresh", { data: {} })).status()).toBe(404);
 
+  await expect(page.getByRole("dialog")).toBeVisible(); // the address opens an alert; closing it before it is open does nothing
   await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
   await page.getByRole("button", { name: "Log out" }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.goto("/suppliers");

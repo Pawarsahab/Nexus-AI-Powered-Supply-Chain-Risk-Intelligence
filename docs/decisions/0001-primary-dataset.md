@@ -1,6 +1,6 @@
 # ADR 0001: DataCo as the primary dataset, synthetic supply-side data
 
-- Status: proposed (Phase 2), pending Rohit's approval
+- Status: proposed (Phase 2), pending the project owner's approval
 - Date: 2026-12-07
 
 ## Context

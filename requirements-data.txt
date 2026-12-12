@@ -32,3 +32,15 @@ ortools>=9.12
 # Phase 11 (agents and executive report)
 langgraph>=1.0
 fpdf2>=2.8
+
+# Phase 13 (API)
+fastapi>=0.165
+uvicorn>=0.56
+argon2-cffi>=25.1
+PyJWT>=2.15
+email-validator>=2.4
+python-multipart>=0.0.34
+httpx>=0.29
+
+# Phase 16 (background jobs)
+apscheduler>=3.11,<4

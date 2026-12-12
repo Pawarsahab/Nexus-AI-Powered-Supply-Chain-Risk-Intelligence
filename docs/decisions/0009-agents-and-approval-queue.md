@@ -6,7 +6,7 @@ Status: accepted, 2026-12-09. Requirements: FR-G-1 to FR-G-6, FR-G-8; NFR-SEC (n
 
 Phase 11 turns the outputs of Phases 4 to 10 (KPIs, delay predictions, supplier risk, forecasts and inventory
 policy, network criticality, optimisation runs and proposals, the document library) into a question-answering
-assistant. The LLM is Groq's free tier (decided by Rohit on 2026-12-09): about 30 requests and 8K tokens a
+assistant. The LLM is Groq's free tier (decided by the project owner on 2026-12-09): about 30 requests and 8K tokens a
 minute, so every question must use few, small LLM calls, and the system must keep working when Groq is down.
 
 ## Decisions

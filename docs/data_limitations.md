@@ -119,3 +119,12 @@ Each limitation lists what was measured, what it means for NEXUS, and how later 
   Load was measured on one computer with the database beside the API. Groq can change or withdraw its models.
 - **Handling.** Every answer, grade and reason is stored so that a person can check them. The demand forecast carries a warning
   wherever it is used after October 2017. Nothing the analyst says changes data without a person's approval.
+
+## L20. What the deployment does and does not prove (Phase 16)
+
+- Everything was started from an empty disk in Docker on one Windows computer, with and without HTTPS (local certificate). It
+  has not run on a rented server or with a public certificate.
+- The scheduled jobs repeat their work on data that ends in January 2018. They show that the schedule works, not how NEXUS
+  behaves with new orders every day.
+- Backups stay on the same machine until someone copies them away.
+- Login limits are counted in the API's memory. They start again when it restarts and would not be shared between two copies.

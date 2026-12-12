@@ -1,0 +1,18 @@
+# Only what the images need; secrets and data never enter an image.
+*
+!backend
+!ml
+!pipelines
+!configs
+!scripts
+!frontend
+!docker
+!reports/phase15/evaluation_summary.json
+**/__pycache__
+**/*.pyc
+**/.env*
+frontend/node_modules
+frontend/.next
+frontend/test-results
+frontend/e2e
+frontend/tests

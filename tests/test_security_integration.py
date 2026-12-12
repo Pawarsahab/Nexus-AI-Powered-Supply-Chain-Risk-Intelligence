@@ -5,7 +5,6 @@ import json
 import os
 import re
 import subprocess
-import time
 
 import pytest
 from sqlalchemy import text
@@ -233,16 +232,23 @@ def test_request_statistics_use_route_templates_not_ids(client, users):
     assert not any("123" in k for k in rows)
 
 
-def test_login_takes_as_long_for_an_unknown_email(client):
-    """A clearly faster answer for unknown emails would tell an attacker which accounts exist."""
+def test_login_takes_as_long_for_an_unknown_email(client, monkeypatch):
+    """A clearly faster answer for unknown emails would tell an attacker which accounts exist. Nearly all the time goes into
+    the password hash, so the test checks that both cases compute one of the same cost; measured times vary with the load."""
+    from backend.app.core import security as sec
+    used = []
+
+    class Spy:
+        def verify(self, hash_, password):
+            used.append(hash_.rsplit("$", 2)[0])         # algorithm, version and cost settings, without salt and hash
+            return real.verify(hash_, password)
+
+        def __getattr__(self, name):
+            return getattr(real, name)
+    real = sec._ph
+    monkeypatch.setattr(sec, "_ph", Spy())
     u = new_user("analyst", "timing")
-    def ms(email):
-        out = []
-        for _ in range(4):
-            limiter.reset()
-            t = time.perf_counter()
-            client.post(f"{P}/auth/login", data={"username": email, "password": "wrong-password-123"})
-            out.append(time.perf_counter() - t)
-        return sorted(out)[1]
-    known, unknown = ms(u["email"]), ms("nobody.at.all@test.invalid")
-    assert unknown > 0.4 * known
+    for email in (u["email"], "nobody.at.all@test.invalid"):
+        limiter.reset()
+        assert client.post(f"{P}/auth/login", data={"username": email, "password": "wrong-password-123"}).status_code == 401
+    assert len(used) == 2 and used[0] == used[1] and used[0].startswith("$argon2id$")

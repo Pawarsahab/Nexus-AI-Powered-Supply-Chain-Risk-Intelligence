@@ -49,3 +49,6 @@ reports/phase15/logs/
 .coverage
 .mypy_cache/
 .ruff_cache/
+
+# Phase 16
+backups/

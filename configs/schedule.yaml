@@ -1,0 +1,17 @@
+# Phase 16: background jobs (backend/app/worker.py). Times are cron expressions in `timezone`.
+#
+# The DataCo data ends on 2018-01-31 and nothing new arrives, so each job repeats its work on the same data and replaces
+# its own earlier results. With a live feed, the dates would move and the jobs would stay the same.
+# Retraining is not scheduled on purpose: scripts/monitor_models.py says when a model needs it and a person decides (ADR 0013).
+
+timezone: UTC
+jobs:
+  score_shipments:
+    cron: "30 1 * * *"
+    command: [scripts/score_shipments.py, --from, "2018-01-01", --to, "2018-02-01", --batch-id, shipment_delay-replay-2018-01]
+  run_alerts:
+    cron: "0 2 * * *"
+    command: [scripts/run_alerts.py]
+  monitor_models:
+    cron: "0 3 * * sun"
+    command: [scripts/monitor_models.py, --no-challenger]

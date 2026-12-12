@@ -1,6 +1,6 @@
 """NEXUS API (Phase 13).
 
-    uvicorn backend.app.main:app --port 8000        # Swagger UI at http://127.0.0.1:8000/docs
+    uvicorn backend.app.main:app --port 8001        # Swagger UI at http://127.0.0.1:8001/docs
 
 Every route under /api/v1 needs a bearer token and a role, except health, login and refresh
 (deny by default, NFR-SEC-2): `create_app` refuses to start if a route forgets its role check.

@@ -12,7 +12,11 @@ for (const theme of ["light", "dark"] as const) {
     page.on("response", (r) => r.status() >= 400 && problems.push(`${at}: ${r.status()} ${r.url()}`));
     await page.addInitScript((t) => localStorage.setItem("nexus-theme", t), theme);
     await login(page, "admin");
-    for (const [path, title] of PAGES) {
+    // the number of a stored scenario differs between installations
+    const stored = (await (await page.request.get("/api/nexus/scenarios?page_size=1")).json()) as { data: { scenario_id: number }[] };
+    const scenario = stored.data[0].scenario_id;
+    for (const [template, title] of PAGES) {
+      const path = template.replace("{scenario}", String(scenario));
       at = path;
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toContainText(title);

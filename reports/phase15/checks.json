@@ -3,56 +3,56 @@
   "ruff": {
    "ok": true,
    "result": "All checks passed!",
-   "seconds": 0,
-   "at": "2026-12-11T13:29:43+00:00"
+   "seconds": 3,
+   "at": "2026-12-12T05:57:29+00:00"
   },
   "mypy": {
    "ok": true,
    "result": "Success: no issues found in 113 source files",
-   "seconds": 2,
-   "at": "2026-12-11T13:29:45+00:00"
+   "seconds": 8,
+   "at": "2026-12-12T05:57:37+00:00"
   },
   "requirements": {
    "ok": true,
    "result": "101 requirements, every one has an existing test or is marked for a later phase",
-   "seconds": 0,
-   "at": "2026-12-11T13:29:45+00:00"
+   "seconds": 1,
+   "at": "2026-12-12T05:57:38+00:00"
   },
   "backend tests": {
-   "ok": true,
-   "result": "324 passed in 5309.70s (1:28:29)",
-   "seconds": 5316,
-   "at": "2026-12-11T14:58:11+00:00"
+   "ok": false,
+   "result": "1 failed, 323 passed in 307.85s (0:05:07)",
+   "seconds": 323,
+   "at": "2026-12-12T06:03:01+00:00"
   },
   "website tests": {
    "ok": true,
    "result": "Tests  40 passed (40)",
-   "seconds": 7,
-   "at": "2026-12-11T14:58:19+00:00"
+   "seconds": 18,
+   "at": "2026-12-12T06:03:18+00:00"
   },
   "website types": {
    "ok": true,
    "result": "\u2713 Types generated successfully",
-   "seconds": 6,
-   "at": "2026-12-11T14:58:25+00:00"
+   "seconds": 12,
+   "at": "2026-12-12T06:03:30+00:00"
   },
   "website lint": {
    "ok": true,
    "result": "> eslint",
-   "seconds": 15,
-   "at": "2026-12-11T14:58:40+00:00"
+   "seconds": 30,
+   "at": "2026-12-12T06:04:01+00:00"
   },
   "python packages": {
    "ok": true,
    "result": "No known vulnerabilities found, 4 ignored",
-   "seconds": 11,
-   "at": "2026-12-11T14:58:51+00:00"
+   "seconds": 19,
+   "at": "2026-12-12T06:04:20+00:00"
   },
   "website packages": {
    "ok": true,
    "result": "found 0 vulnerabilities",
-   "seconds": 3,
-   "at": "2026-12-11T14:58:54+00:00"
+   "seconds": 8,
+   "at": "2026-12-12T06:04:28+00:00"
   },
   "website build": {
    "ok": true,

@@ -1,6 +1,6 @@
 # ADR 0003: Shipment delay model framing (Phase 5)
 
-Status: accepted, 2026-12-08 (Rohit asked to start Phase 5 without choosing an option; the recommended option was applied).
+Status: accepted, 2026-12-08 (the project owner asked to start Phase 5 without choosing an option; the recommended option was applied).
 
 ## Context
 

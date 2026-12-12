@@ -1,0 +1,39 @@
+# For a server with a domain name. Use it together with the main file:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# Caddy answers on ports 80 and 443 and gets and renews the HTTPS certificate by itself. No other port is open.
+
+services:
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      NEXUS_DOMAIN: ${NEXUS_DOMAIN:?set NEXUS_DOMAIN in .env, for example nexus.example.com}
+    ports:
+      - "${NEXUS_HTTP_PORT:-80}:80"
+      - "${NEXUS_HTTPS_PORT:-443}:443"
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      web: {condition: service_healthy}
+
+  db:
+    ports: !reset []
+
+  api:
+    environment:
+      NEXUS_ENV: production
+    ports: !reset []
+
+  web:
+    environment:
+      NEXUS_COOKIE_SECURE: "1"
+      NEXUS_TRUST_PROXY: "1"
+    ports: !reset []
+
+volumes:
+  caddy_data:

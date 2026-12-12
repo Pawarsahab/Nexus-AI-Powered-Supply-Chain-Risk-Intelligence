@@ -1,6 +1,6 @@
 # ADR 0002: Database layers, migrations and full-refresh ETL
 
-- Status: proposed (Phase 3), pending Rohit's approval
+- Status: proposed (Phase 3), pending the project owner's approval
 - Date: 2026-12-07
 
 ## Decisions

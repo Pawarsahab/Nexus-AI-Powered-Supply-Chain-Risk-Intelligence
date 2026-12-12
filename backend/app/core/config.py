@@ -9,6 +9,7 @@ import os
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import quote
 
 from dotenv import load_dotenv
 
@@ -28,7 +29,8 @@ class Settings:
 
     @property
     def database_url(self) -> str:
-        return (f"postgresql+psycopg://{self.postgres_user}:{self.postgres_password}"
+        # a password may hold characters that mean something in a URL
+        return (f"postgresql+psycopg://{quote(self.postgres_user, safe='')}:{quote(self.postgres_password, safe='')}"
                 f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}")
 
 

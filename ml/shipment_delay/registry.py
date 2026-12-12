@@ -109,7 +109,7 @@ def register(engine: Engine, bundle: DelayModelBundle, cfg: dict) -> dict:
             {"n": bundle.name, "v": bundle.version, "r": run_id, "m": json.dumps(summary, default=str),
              "d": data_snapshot(engine)}).scalar_one()
     return {"model_id": model_id, "version": bundle.version, "run_id": run_id,
-            "mlflow_version": mv.version, "artifact": str(model_path)}
+            "mlflow_version": mv.version, "artifact": model_path.relative_to(ROOT).as_posix()}
 
 
 def production(engine: Engine, name: str) -> dict | None:

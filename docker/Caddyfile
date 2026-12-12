@@ -1,0 +1,9 @@
+# Only the website is reachable from outside; it passes API calls on inside the Docker network.
+# Caddy replaces any X-Forwarded-For a visitor sends with the real address.
+{$NEXUS_DOMAIN} {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy web:3001 {
+		flush_interval -1
+	}
+}

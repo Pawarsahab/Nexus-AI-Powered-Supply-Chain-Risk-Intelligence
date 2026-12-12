@@ -4,7 +4,7 @@ Next.js 16 (App Router), TypeScript, Tailwind 4, Recharts and React Flow. Decisi
 
 ## Run
 
-Start the API first (see the Phase 14 section of `../README.md`), then:
+Start the API first (see `../docs/development.md`), then:
 
 ```powershell
 npm install

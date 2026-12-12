@@ -105,3 +105,24 @@ it("sends visitors without a session to the login page and remembers where they 
   expect(proxy(req("/alerts", { cookies: { nexus_rt: "r" } })).headers.get("location")).toBeNull();
   expect(proxy(req("/login", { cookies: { nexus_rt: "r" } })).headers.get("location")).toBe(`${SITE}/`);
 });
+
+describe("what a page view and a forwarded call carry", () => {
+  it("gives every page view its own script nonce and allows no inline script without it", () => {
+    const csp = () => proxy(req("/login")).headers.get("content-security-policy")!;
+    const [a, b] = [csp(), csp()];
+    expect(a).toMatch(/script-src 'self' 'nonce-[A-Za-z0-9+/=]{20,}' 'strict-dynamic'/);
+    expect(a.split("style-src")[0]).not.toContain("unsafe-inline");
+    expect(a).not.toBe(b);
+  });
+  it("believes a visitor address only behind our own proxy, and then only the last one", async () => {
+    const sent = async () => {
+      api.mockImplementation(async () => json(pair("1")));
+      await login(req("/api/session", { method: "POST", headers: { ...own, "x-forwarded-for": "6.6.6.6, 203.0.113.9" }, body: "{}" }));
+      return new Headers(api.mock.calls.at(-1)![1].headers).get("x-forwarded-for");
+    };
+    expect(await sent()).toBeNull();
+    vi.stubEnv("NEXUS_TRUST_PROXY", "1");
+    expect(await sent()).toBe("203.0.113.9");
+    vi.unstubAllEnvs();
+  });
+});

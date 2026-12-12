@@ -1,14 +1,45 @@
-# NEXUS local stack. Phase 3 adds PostgreSQL 16 with pgvector.
-# Later phases add backend, worker (APScheduler), MLflow and frontend services here.
+# NEXUS. `docker compose up -d` starts everything; `docker compose up -d db` starts only the database (for development).
 #
-# Host port defaults to 5433 because 5432 is often taken by another local Postgres.
+#   db      PostgreSQL 16 with pgvector
+#   setup   runs once at each start: migrations, the API's database login, and any missing data or model step
+#   api     FastAPI            http://127.0.0.1:8001
+#   web     Next.js            http://127.0.0.1:3001
+#   worker  scheduled jobs     configs/schedule.yaml
+#   backup  daily backup       ./backups (kept 7 days)
+#
+# Ports open on this computer only. For a server with a domain name and HTTPS add docker-compose.prod.yml (docs/deployment.md).
 
 name: nexus
+
+x-app: &app
+  image: nexus-api
+  build: {context: ., dockerfile: docker/api.Dockerfile}
+  init: true
+  security_opt: ["no-new-privileges:true"]
+  logging: &logs
+    driver: json-file
+    options: {max-size: 10m, max-file: "3"}
+
+# The owner's login: only setup and the jobs have it, because they change the schema and load data.
+x-owner-env: &owner-env
+  POSTGRES_HOST: db
+  POSTGRES_PORT: 5432
+  POSTGRES_DB: ${POSTGRES_DB:-nexus}
+  POSTGRES_USER: ${POSTGRES_USER:-nexus}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+  NEXUS_SYNTHETIC_SEED: ${NEXUS_SYNTHETIC_SEED:-42}
+  NEXUS_LOG_LEVEL: ${NEXUS_LOG_LEVEL:-INFO}
+
+x-job-volumes: &job-volumes
+  - ./data:/app/data
+  - ./artifacts:/app/artifacts
+  - ./reports/ml:/app/reports/ml
+  - nexus_mlruns:/app/mlruns
 
 services:
   db:
     image: pgvector/pgvector:pg16
-    container_name: nexus-postgres
+    container_name: ${NEXUS_DB_CONTAINER:-nexus-postgres}
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-nexus}
@@ -25,5 +56,109 @@ services:
       timeout: 5s
       retries: 20
 
+  setup:
+    <<: *app
+    command: ["python", "scripts/setup_system.py"]
+    restart: "no"
+    environment:
+      <<: *owner-env
+      NEXUS_DB_APP_PASSWORD: ${NEXUS_DB_APP_PASSWORD:-}
+    volumes: *job-volumes
+    depends_on:
+      db: {condition: service_healthy}
+
+  api:
+    <<: *app
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-nexus}
+      POSTGRES_USER: nexus_api          # a login that cannot change the schema, the audit log or the business data
+      POSTGRES_PASSWORD: ${NEXUS_DB_APP_PASSWORD:-}
+      NEXUS_JWT_SECRET: ${NEXUS_JWT_SECRET:-}
+      NEXUS_ENV: ${NEXUS_ENV:-development}
+      NEXUS_API_DOCS: ${NEXUS_API_DOCS:-0}
+      NEXUS_API_WARMUP: ${NEXUS_API_WARMUP:-1}
+      NEXUS_LOG_LEVEL: ${NEXUS_LOG_LEVEL:-INFO}
+      NEXUS_CORS_ORIGINS: ${NEXUS_CORS_ORIGINS:-http://localhost:3001}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      FORWARDED_ALLOW_IPS: "*"          # the website passes the visitor's address on; nothing else can reach this port
+    ports:
+      - "127.0.0.1:${NEXUS_API_PORT:-8001}:8001"
+    volumes:
+      - ./artifacts:/app/artifacts:ro
+      - ./reports/ml:/app/reports/ml:ro
+    tmpfs: [/tmp]
+    read_only: true
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8001/api/v1/health', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+    depends_on:
+      setup: {condition: service_completed_successfully}
+
+  web:
+    image: nexus-web
+    build: {context: ., dockerfile: docker/web.Dockerfile}
+    init: true
+    restart: unless-stopped
+    environment:
+      NEXUS_API_URL: http://api:8001
+      NEXUS_COOKIE_SECURE: ${NEXUS_COOKIE_SECURE:-0}
+      NEXUS_TRUST_PROXY: ${NEXUS_TRUST_PROXY:-0}
+    ports:
+      - "127.0.0.1:${NEXUS_WEB_PORT:-3001}:3001"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3001/login"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    depends_on:
+      api: {condition: service_healthy}
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "backend.app.worker"]
+    restart: unless-stopped
+    environment: *owner-env
+    volumes: *job-volumes
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,time,sys; sys.exit(time.time()-os.path.getmtime('/tmp/nexus-worker-alive') > 120)"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    depends_on:
+      setup: {condition: service_completed_successfully}
+
+  backup:
+    image: pgvector/pgvector:pg16        # the same PostgreSQL version as the database
+    command: ["sh", "/backup.sh", "daily"]
+    entrypoint: []
+    init: true
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGDATABASE: ${POSTGRES_DB:-nexus}
+      PGUSER: ${POSTGRES_USER:-nexus}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      KEEP_DAYS: ${NEXUS_BACKUP_KEEP_DAYS:-7}
+    volumes:
+      - ./docker/postgres/backup.sh:/backup.sh:ro
+      - ./backups:/backups
+      - ./artifacts:/artifacts
+    logging: *logs
+    depends_on:
+      setup: {condition: service_completed_successfully}
+
 volumes:
   nexus_pgdata:
+  nexus_mlruns:

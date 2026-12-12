@@ -38,9 +38,14 @@ export function clearSession(res: NextResponse): void {
 /** Headers about the caller, so the API's audit log and login limits see the browser and not this server. */
 export function callerHeaders(req: NextRequest): Record<string, string> {
   const h: Record<string, string> = {};
-  for (const k of ["x-forwarded-for", "user-agent", "x-request-id"]) {
+  for (const k of ["user-agent", "x-request-id"]) {
     const v = req.headers.get(k);
     if (v) h[k] = v;
+  }
+  // Anyone can send this header, so it counts only behind our own proxy, which puts the real address last.
+  if (process.env.NEXUS_TRUST_PROXY === "1") {
+    const ip = req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
+    if (ip) h["x-forwarded-for"] = ip;
   }
   return h;
 }
